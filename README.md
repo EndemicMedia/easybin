@@ -26,27 +26,48 @@ EasyBin is a Progressive Web App (PWA) that can be installed directly from the b
 ## Development
 
 ### Running Locally
-1. Clone this repository
-2. Open `index.html` in a web browser
-3. For development with live reloading, use a local server:
+1. Install dependencies:
    ```bash
-   npx serve -s
+   npm install
    ```
+2. Start the local server:
+   ```bash
+   npm start
+   ```
+3. Open http://localhost:5050.
 
-## License
+Live image analysis requires a valid provider API key. Configure it from the
+API Keys button in the app; keys are stored in browser localStorage.
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+Run the unit tests with:
+```bash
+npm test
+```
+
+Use `npm run test:all` for unit tests and desktop/mobile Chromium regressions.
+Live API calls are separate and explicitly authorized; see
+[testing requirements](docs/contributing.md#testing-requirements).
+
+Styling is compiled locally rather than using the Tailwind browser CDN. After
+changing utility classes in HTML or JavaScript, run `npm run build:css` and include
+the generated `src/css/utilities.css` in the deployment. The build uses Tailwind
+v3 to match the existing UI's CDN syntax, with class-based dark mode.
+
+With the server running, `npm run test:performance` measures three cold loads
+each on desktop and throttled mobile Chromium. It reports lab paint, layout-shift,
+long-task, and resource timings, not a Lighthouse score or field INP.
 
 ## Acknowledgments
-- Puter.ai for the AI image analysis API
+- Pollinations.ai, Google Gemini, and OpenRouter for image analysis
 - Tailwind CSS for the styling framework
 - Font Awesome for icons
 
 ## Documentation
 Detailed documentation can be found in the [docs/](docs/) directory:
-- [Implementation Details](docs/implementation.md)
-- [Roadmap](docs/roadmap.md)
-- [API Documentation](docs/api.md)
-- [Testing Documentation](docs/testing.md)
+- [Documentation index](docs/README.md)
+- [API Integration](docs/API-INTEGRATION.md)
+- [Production Deployment](docs/PRODUCTION-DEPLOYMENT.md)
 - [Contribution Guidelines](docs/contributing.md)
 - [Style Guide](docs/style-guide.md)
+
+No license file is currently included in this repository.

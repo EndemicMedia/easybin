@@ -1,13 +1,16 @@
-const CACHE_NAME = 'easybin-v1.1.0';
-const STATIC_CACHE = 'easybin-static-v1.1';
-const DYNAMIC_CACHE = 'easybin-dynamic-v1.1';
+const CACHE_NAME = 'easybin-v1.3.0';
+const STATIC_CACHE = 'easybin-static-v1.3';
+const DYNAMIC_CACHE = 'easybin-dynamic-v1.3';
 const IMAGE_CACHE = 'easybin-images-v1';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/offline.html',
   '/src/css/styles.css',
+  '/src/css/utilities.css',
   '/src/js/app.js',
+  '/src/js/config.js',
   '/src/js/translations.js',
   '/src/js/binStyles.js',
   '/src/js/analytics.js',
@@ -16,6 +19,7 @@ const STATIC_ASSETS = [
   '/src/js/modern-features.js',
   '/src/js/bento-integration.js',
   '/src/js/ai-provider-adapters.js',
+  '/src/js/ai-response-parser.js',
   '/src/js/ai-vision-client.js',
   '/src/js/api-key-manager.js',
   '/src/js/image-compression.js',
@@ -31,7 +35,6 @@ self.addEventListener('install', event => {
         console.log('Caching static assets');
         return cache.addAll(STATIC_ASSETS);
       })
-      .catch(err => console.log('Cache install failed:', err))
   );
   self.skipWaiting();
 });
@@ -43,7 +46,8 @@ self.addEventListener('activate', event => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
-          .filter(cacheName => cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE)
+          .filter(cacheName => cacheName.startsWith('easybin-') &&
+            ![STATIC_CACHE, DYNAMIC_CACHE, IMAGE_CACHE].includes(cacheName))
           .map(cacheName => caches.delete(cacheName))
       );
     })
@@ -57,8 +61,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   // Skip chrome-extension and browser-specific requests
-  if (event.request.url.startsWith('chrome-extension://') ||
-    event.request.url.startsWith('moz-extension://')) {
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) {
     return;
   }
 
@@ -68,20 +72,20 @@ self.addEventListener('fetch', event => {
         // Return cached version if available
         if (response) {
           // For static assets, return cache first
-          if (STATIC_ASSETS.some(asset => event.request.url.includes(asset))) {
+          if (STATIC_ASSETS.includes(requestUrl.pathname)) {
             return response;
           }
 
           // For dynamic content, update cache in background
-          fetch(event.request)
+          event.waitUntil(fetch(event.request)
             .then(fetchResponse => {
               if (fetchResponse && fetchResponse.status === 200) {
                 const responseClone = fetchResponse.clone();
-                caches.open(DYNAMIC_CACHE)
+                return caches.open(DYNAMIC_CACHE)
                   .then(cache => cache.put(event.request, responseClone));
               }
             })
-            .catch(() => { }); // Ignore network errors for background updates
+            .catch(error => console.warn('Background cache refresh failed:', error.message)));
 
           return response;
         }
@@ -96,8 +100,8 @@ self.addEventListener('fetch', event => {
 
             // Cache successful responses
             const responseClone = fetchResponse.clone();
-            caches.open(DYNAMIC_CACHE)
-              .then(cache => cache.put(event.request, responseClone));
+            event.waitUntil(caches.open(DYNAMIC_CACHE)
+              .then(cache => cache.put(event.request, responseClone)));
 
             return fetchResponse;
           })

@@ -151,7 +151,8 @@ class EasyBinModernFeatures {
     addProgressIndicators() {
         // Add circular progress to scan button
         const scanButton = document.getElementById('scan-button');
-        const scanText = scanButton.querySelector('#scan-button-text');
+        let progressTimers = [];
+        let completionTimer;
         
         // Add pulse ring for scanning state
         const pulseRing = document.createElement('div');
@@ -162,6 +163,10 @@ class EasyBinModernFeatures {
         // Enhanced showSpinner with MagicUI circular progress bar
         const originalShowSpinner = window.showSpinner;
         window.showSpinner = () => {
+            originalShowSpinner();
+            clearTimeout(completionTimer);
+            progressTimers.forEach(clearTimeout);
+            progressTimers = [];
             // Use scanning overlay in camera card instead of output div
             const scanningOverlay = document.getElementById('scanning-overlay');
             if (scanningOverlay) {
@@ -178,26 +183,26 @@ class EasyBinModernFeatures {
             // Initialize progress bar animation
             if (window.magicUI) {
                 // Simulate scanning progress stages
-                setTimeout(() => {
+                progressTimers.push(setTimeout(() => {
                     window.magicUI.setCircularProgress('#scan-progress', 25, 'Capturing...');
                     if (window.magicUI) {
                         window.magicUI.scrambleText('#scan-status', 'Capturing image...', 300);
                     }
-                }, 100);
+                }, 100));
                 
-                setTimeout(() => {
+                progressTimers.push(setTimeout(() => {
                     window.magicUI.setCircularProgress('#scan-progress', 60, 'Processing...');
                     if (window.magicUI) {
                         window.magicUI.scrambleText('#scan-status', 'Processing with AI...', 400);
                     }
-                }, 800);
+                }, 800));
                 
-                setTimeout(() => {
+                progressTimers.push(setTimeout(() => {
                     window.magicUI.setCircularProgress('#scan-progress', 85, 'Analyzing...');
                     if (window.magicUI) {
                         window.magicUI.scrambleText('#scan-status', 'Identifying item...', 300);
                     }
-                }, 1500);
+                }, 1500));
             }
             
             scanButton.disabled = true;
@@ -208,10 +213,14 @@ class EasyBinModernFeatures {
 
         const originalHideSpinner = window.hideSpinner;
         window.hideSpinner = () => {
+            originalHideSpinner();
+            progressTimers.forEach(clearTimeout);
+            progressTimers = [];
+            clearTimeout(completionTimer);
             // Complete progress bar animation
             if (window.magicUI) {
                 window.magicUI.setCircularProgress('#scan-progress', 100, 'Complete!');
-                setTimeout(() => {
+                completionTimer = setTimeout(() => {
                     // Hide scanning overlay after completion animation
                     const scanningOverlay = document.getElementById('scanning-overlay');
                     if (scanningOverlay) {
@@ -226,12 +235,6 @@ class EasyBinModernFeatures {
                     scanningOverlay.classList.add('hidden');
                     scanningOverlay.classList.remove('flex');
                 }
-            }
-            
-            // Show welcome state in results card if no results
-            const welcomeState = document.getElementById('welcome-state');
-            if (welcomeState && !document.querySelector('.ai-results')) {
-                welcomeState.classList.remove('hidden');
             }
             
             // Update environmental impact stats

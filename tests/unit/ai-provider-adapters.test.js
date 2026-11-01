@@ -4,13 +4,14 @@
  */
 
 describe('Provider Adapters', () => {
+    const adapters = require('../../src/js/ai-provider-adapters');
     const {
         PollinationsAdapter,
         HuggingFaceAdapter,
         JinaAdapter,
         OpenRouterAdapter,
         GeminiAdapter
-    } = require('../../src/js/ai-provider-adapters');
+    } = adapters;
 
     beforeEach(() => {
         // The adapters are now directly imported
@@ -163,6 +164,14 @@ describe('Provider Adapters', () => {
     });
 
     describe('Adapter Interface Consistency', () => {
+        test('should normalize raw base64 and data URL images consistently', () => {
+            const adapter = new PollinationsAdapter('gemini');
+
+            expect(adapter.getBase64Image('YWJj')).toBe('YWJj');
+            expect(adapter.getBase64Image('data:image/jpeg;base64,YWJj')).toBe('YWJj');
+            expect(adapter.getBase64Image('data:image/jpeg;base64')).toBe('data:image/jpeg;base64');
+        });
+
         test('all adapters should have formatRequest method', () => {
             const pollinations = new adapters.PollinationsAdapter('gemini');
             const huggingface = new adapters.HuggingFaceAdapter('moondream2');

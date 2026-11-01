@@ -9,7 +9,77 @@ describe('MultiProviderVisionClient', () => {
     beforeEach(() => {
         // Will be implemented after tests are defined
         const { MultiProviderVisionClient } = require('../../src/js/ai-vision-client');
+        jest.spyOn(MultiProviderVisionClient.prototype, 'loadPollinationsCatalog').mockResolvedValue([
+            { name: 'openai', paid_only: false, input_modalities: ['image'], output_modalities: ['text'] },
+            { name: 'gemini', paid_only: false, input_modalities: ['image'], output_modalities: ['text'] }
+        ]);
         client = new MultiProviderVisionClient();
+        // Remove backoff delay so failure-path tests don't hit Jest's timeout
+        client.retryDelayBase = 0;
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    describe('Pollinations catalog selection', () => {
+        test('resolves aliases and excludes paid-only, text-only, and unhealthy models', async () => {
+            client.loadPollinationsCatalog.mockResolvedValue([
+                { name: 'vision-nano', aliases: ['openai'], paid_only: false, input_modalities: ['text', 'image'], output_modalities: ['text'], health: { status: 'healthy' } },
+                { name: 'paid-vision', aliases: ['gemini'], paid_only: true, input_modalities: ['image'], output_modalities: ['text'] },
+                { name: 'text-only', paid_only: false, input_modalities: ['text'], output_modalities: ['text'] },
+                { name: 'down-vision', paid_only: false, input_modalities: ['image'], output_modalities: ['text'], health: { status: 'unhealthy' } }
+            ]);
+            global.fetch = jest.fn().mockResolvedValue({
+                ok: true,
+                json: async () => ({ choices: [{ message: { content: '{"items":[]}' } }] })
+            });
+
+            const result = await client.analyze('Identify waste', 'YWJj');
+            expect(JSON.parse(global.fetch.mock.calls[0][1].body).model).toBe('vision-nano');
+            expect(result.model).toBe('vision-nano');
+            expect(await client.resolvePollinationsProviders(client.providers)).toHaveLength(1);
+        });
+
+        test('discovers an eligible vision replacement when preferred aliases disappear', async () => {
+            client.loadPollinationsCatalog.mockResolvedValue([
+                { name: 'text-only', paid_only: false, input_modalities: ['text'], output_modalities: ['text'] },
+                { name: 'new-vision', paid_only: false, input_modalities: ['image'], output_modalities: ['text'] }
+            ]);
+            const providers = await client.resolvePollinationsProviders(client.providers);
+            expect(providers.map(provider => provider.model)).toEqual(['new-vision']);
+        });
+
+        test('fails explicitly without generation when catalog validation fails', async () => {
+            client.loadPollinationsCatalog.mockRejectedValue(new Error('Catalog unavailable'));
+            global.fetch = jest.fn();
+            await expect(client.analyze('Identify waste', 'YWJj')).rejects.toThrow('Catalog unavailable');
+            expect(global.fetch).not.toHaveBeenCalled();
+        });
+
+        test('remembers retired models across scans without marking authentication failures as retirement', async () => {
+            client.providers = [client.providers[0]];
+            global.fetch = jest.fn().mockResolvedValue({ status: 404, statusText: 'Not Found', ok: false });
+            await expect(client.analyze('Identify waste', 'YWJj')).rejects.toThrow();
+            await expect(client.analyze('Identify waste', 'YWJj')).rejects.toThrow();
+            expect(global.fetch.mock.calls.map(([, options]) => JSON.parse(options.body).model)).toEqual(['openai', 'gemini']);
+
+            client.unavailableModels.clear();
+            global.fetch.mockResolvedValue({ status: 401, statusText: 'Unauthorized', ok: false });
+            await expect(client.analyze('Identify waste', 'YWJj')).rejects.toThrow();
+            expect(client.unavailableModels.size).toBe(0);
+        });
+
+        test('caches catalog requests for 30 minutes and refreshes after expiry', async () => {
+            client.loadPollinationsCatalog.mockRestore();
+            global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] });
+            const clock = jest.spyOn(Date, 'now').mockReturnValue(1000);
+            await Promise.all([client.loadPollinationsCatalog(), client.loadPollinationsCatalog()]);
+            expect(global.fetch).toHaveBeenCalledTimes(1);
+            clock.mockReturnValue(1000 + client.catalogTTL);
+            await client.loadPollinationsCatalog();
+            expect(global.fetch).toHaveBeenCalledTimes(2);
+        });
     });
 
     describe('Provider Configuration', () => {
@@ -20,14 +90,14 @@ describe('MultiProviderVisionClient', () => {
                 expect.objectContaining({ name: 'pollinations-gemini' })
             );
             expect(providers).toContainEqual(
-                expect.objectContaining({ name: 'pollinations-bidara' })
+                expect.objectContaining({ name: 'pollinations-openai' })
             );
         });
 
         test('should order providers by priority', () => {
             const providers = client.getProviders();
-            expect(providers[0].name).toBe('pollinations-gemini');
-            expect(providers[1].name).toBe('pollinations-bidara');
+            expect(providers[0].name).toBe('pollinations-openai');
+            expect(providers[1].name).toBe('pollinations-gemini');
         });
 
         test('should have required fields for each provider', () => {
@@ -39,6 +109,73 @@ describe('MultiProviderVisionClient', () => {
                 expect(provider).toHaveProperty('timeout');
                 expect(provider).toHaveProperty('adapter');
             });
+        });
+
+        test('uses a single free vision router when an OpenRouter key is configured', async () => {
+            const { MultiProviderVisionClient } = require('../../src/js/ai-vision-client');
+            const routerClient = new MultiProviderVisionClient({
+                hasKey: provider => provider === 'openrouter',
+                getKey: provider => provider === 'openrouter' ? 'test-openrouter-key' : null
+            });
+            const routers = routerClient.getProviders().filter(provider => provider.name.startsWith('openrouter-'));
+
+            expect(routers).toHaveLength(1);
+            expect(routers[0].model).toBe('openrouter/free');
+            expect(routers[0].requiresAuth).toBe(true);
+
+            routerClient.providers = routers;
+            global.fetch = jest.fn().mockResolvedValue({
+                ok: true,
+                json: async () => ({ choices: [{ message: { content: '{"items":[]}' } }] })
+            });
+
+            const result = await routerClient.analyze('Identify waste', 'data:image/jpeg;base64,YWJj');
+            const [url, options] = global.fetch.mock.calls[0];
+            const payload = JSON.parse(options.body);
+
+            expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+            expect(options.headers.Authorization).toContain('test-openrouter-key');
+            expect(payload.model).toBe('openrouter/free');
+            expect(payload.messages[0].content[1].image_url.url).toBe('data:image/jpeg;base64,YWJj');
+            expect(result.provider).toBe('openrouter-free');
+        });
+    });
+
+    describe('Gemini Authentication', () => {
+        test('should send the Google key via x-goog-api-key header, not the URL', async () => {
+            // Build a client that has a Google key configured
+            const { MultiProviderVisionClient } = require('../../src/js/ai-vision-client');
+            const fakeKeyManager = {
+                hasKey: (p) => p === 'google',
+                getKey: (p) => (p === 'google' ? 'AIzaTESTKEY1234567890' : null)
+            };
+            const geminiClient = new MultiProviderVisionClient(fakeKeyManager);
+            geminiClient.retryDelayBase = 0;
+
+            // Force only the first (Gemini) provider to be attempted by making it succeed
+            const geminiProvider = geminiClient.getProviders().find(p => p.name.includes('google-gemini'));
+            expect(geminiProvider).toBeDefined();
+            expect(geminiProvider.authType).toBe('google-header');
+
+            const mockFetch = jest.fn().mockResolvedValue({
+                ok: true,
+                json: () => Promise.resolve({
+                    candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }]
+                })
+            });
+            global.fetch = mockFetch;
+
+            // Put Gemini first so it's the provider that's exercised
+            geminiClient.providers = [geminiProvider];
+
+            await geminiClient.analyze('test prompt', 'base64image');
+
+            const [calledUrl, calledOptions] = mockFetch.mock.calls[0];
+            // Key must NOT be in the URL
+            expect(calledUrl).not.toContain('AIzaTESTKEY1234567890');
+            expect(calledUrl).not.toContain('?key=');
+            // Key MUST be in the x-goog-api-key header
+            expect(calledOptions.headers['x-goog-api-key']).toBe('AIzaTESTKEY1234567890');
         });
     });
 
@@ -53,7 +190,7 @@ describe('MultiProviderVisionClient', () => {
             await client.analyze('test prompt', 'base64image');
 
             const firstCall = mockFetch.mock.calls[0];
-            expect(firstCall[0]).toContain('text.pollinations.ai');
+            expect(firstCall[0]).toContain('gen.pollinations.ai');
         });
 
         test('should fallback to secondary provider on primary failure', async () => {
@@ -115,7 +252,7 @@ describe('MultiProviderVisionClient', () => {
             const result = await client.analyze('test prompt', 'base64image');
 
             expect(mockFetch).toHaveBeenCalledTimes(2);
-            expect(result.provider).not.toBe('pollinations-gemini');
+            expect(result.provider).not.toBe('pollinations-openai');
         });
 
         test('should wait before retrying on rate limit', async () => {
@@ -138,6 +275,25 @@ describe('MultiProviderVisionClient', () => {
         });
     });
 
+    describe('Non-retryable Client Errors', () => {
+        test.each([400, 401, 402, 403, 404, 429])('should not retry HTTP %i responses', async status => {
+            const provider = client.getProviders()[0];
+            client.providers = [provider];
+            global.fetch = jest.fn().mockResolvedValue({
+                status,
+                statusText: 'Unavailable',
+                text: async () => 'Invalid request',
+                ok: false
+            });
+
+            await expect(client.analyze('test prompt', 'base64image')).rejects.toMatchObject({
+                attemptedProviders: [provider.name]
+            });
+
+            expect(global.fetch).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe('Health Tracking', () => {
         test('should track successful requests per provider', async () => {
             const mockFetch = jest.fn().mockResolvedValue({
@@ -149,7 +305,7 @@ describe('MultiProviderVisionClient', () => {
             await client.analyze('test prompt', 'base64image');
 
             const stats = client.getProviderStats();
-            expect(stats['pollinations-gemini'].success).toBeGreaterThan(0);
+            expect(stats['pollinations-openai'].success).toBeGreaterThan(0);
         });
 
         test('should track failed requests per provider', async () => {
@@ -219,7 +375,7 @@ describe('MultiProviderVisionClient', () => {
 
             await expect(client.analyze('test prompt', 'base64image'))
                 .rejects
-                .toThrow(/all providers/i);
+                .toThrow(/all vision providers/i);
         });
 
         test('should include attempted providers in error', async () => {

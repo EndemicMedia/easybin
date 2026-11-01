@@ -112,7 +112,7 @@ class SecurityManager {
     validateIntegrity() {
         // Check if all external scripts loaded successfully
         const externalResources = [
-            { name: 'Tailwind CSS', selector: 'script[src*="tailwindcss"]' },
+            { name: 'Tailwind CSS', selector: 'link[href*="utilities.css"]' },
             { name: 'Font Awesome', selector: 'link[href*="font-awesome"]' },
             { name: 'Puter.js', selector: 'script[src*="puter.com"]' }
         ];
@@ -264,8 +264,10 @@ class SecurityManager {
     }
 }
 
-// Auto-initialize security manager
-SecurityManager.init();
-
 // Export for global access
 window.SecurityManager = SecurityManager;
+
+// Initialize after exporting so deferred execution preserves the live instance.
+SecurityManager.init();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { SecurityManager };

@@ -4,77 +4,56 @@ const { defineConfig, devices } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.js',
+  testIgnore: ['**/api-keys-e2e.spec.js', '**/ai-integration.spec.js', '**/live-api.spec.js'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  retries: 0,
+  // Cap local workers so the single static dev server isn't overwhelmed by the
+  // full parallel suite (which caused page.goto load timeouts).
+  workers: process.env.CI ? 1 : 2,
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:5050',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
 
   projects: [
-    // Desktop Browsers - Core Testing
+    // Desktop Chromium — primary test target (has fake camera, permission grants,
+    // and all browser features the app relies on).
     {
       name: 'chromium',
       use: { 
         ...devices['Desktop Chrome'],
-        permissions: ['camera']
-      },
-    },
-    {
-      name: 'firefox', 
-      use: { 
-        ...devices['Desktop Firefox']
-        // Note: Firefox doesn't support camera permissions in Playwright testing
-      },
-    },
-    {
-      name: 'webkit',
-      use: { 
-        ...devices['Desktop Safari']
-        // Note: Safari doesn't support camera permissions in Playwright testing
+        permissions: ['camera'],
+        launchOptions: {
+          // Provide a fake camera + auto-accept the permission prompt so the
+          // camera-dependent flows can run in headless CI.
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream'
+          ]
+        }
       },
     },
 
-    // Mobile Browsers - PWA Testing
+    // Mobile Chromium — same engine, validates responsive layout / touch viewports.
     {
       name: 'mobile-chrome',
       use: { 
-        ...devices['Pixel 5']
-        // Note: Mobile Chrome doesn't support camera permissions in Playwright testing
-      },
-    },
-    {
-      name: 'mobile-safari',
-      use: { 
-        ...devices['iPhone 12']
-        // Note: Mobile Safari doesn't support camera permissions in Playwright testing
-      },
-    },
-
-    // Tablet - Responsive Testing  
-    {
-      name: 'tablet',
-      use: { 
-        ...devices['iPad Pro']
-        // Note: iPad doesn't support camera permissions in Playwright testing
-      },
-    },
-
-    // Edge Cases - Different Screen Sizes
-    {
-      name: 'mobile-small',
-      use: { 
-        ...devices['iPhone SE']
-        // Note: iPhone SE doesn't support camera permissions in Playwright testing
+        ...devices['Pixel 5'],
+        permissions: ['camera'],
+        launchOptions: {
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream'
+          ]
+        }
       },
     },
   ],
 
   webServer: {
-    command: 'npx serve -s . -p 5050',
+    command: 'node tools/server.js',
     port: 5050,
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

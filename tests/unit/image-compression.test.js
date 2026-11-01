@@ -1,7 +1,7 @@
 // Unit tests for image compression functionality
 // Tests the compression utility without requiring browser environment
 
-const { compressImage, getRecommendedSettings } = require('../../image-compression');
+const { compressImage, getRecommendedSettings } = require('../../src/js/image-compression');
 
 // Mock canvas and video for Node.js testing
 function createMockCanvas(width, height) {

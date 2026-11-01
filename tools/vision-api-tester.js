@@ -18,7 +18,7 @@ require('dotenv').config();
 
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
 const GEMINI_KEY = process.env.GOOGLE_GEMINI_API_KEY;
-const DEFAULT_IMAGE = path.join(__dirname, 'tests', 'fixtures', 'plastic-bottle.jpg');
+const DEFAULT_IMAGE = path.join(__dirname, '..', 'tests', 'fixtures', 'plastic-bottle.jpg');
 
 // ============================================================================
 // OPENROUTER FUNCTIONS

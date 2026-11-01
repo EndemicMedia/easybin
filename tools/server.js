@@ -1,7 +1,9 @@
 const express = require('express');
+const compression = require('compression');
 const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5050;
+app.use(compression());
 
 // CORS middleware
 app.use((req, res, next) => {
@@ -26,8 +28,8 @@ app.use((req, res, next) => {
     // Relaxed CSP to allow external resources
     res.setHeader('Content-Security-Policy',
         "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' https://js.puter.com https://api.puter.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; " +
-        "connect-src 'self' https://api.puter.com https://js.puter.com https://ipapi.co https://text.pollinations.ai ws: wss:; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.puter.com https://api.puter.com https://cdn.jsdelivr.net; " +
+        "connect-src 'self' https://api.puter.com https://js.puter.com https://ipapi.co https://text.pollinations.ai https://gen.pollinations.ai https://generativelanguage.googleapis.com https://openrouter.ai ws: wss:; " +
         "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; " +
         "img-src 'self' data: blob:; " +
@@ -39,8 +41,11 @@ app.use((req, res, next) => {
     next();
 });
 
+// Project root is one level up from this file (tools/), independent of CWD
+const ROOT = path.join(__dirname, '..');
+
 // Serve static files
-app.use(express.static('.', {
+app.use(express.static(ROOT, {
     setHeaders: (res, path, stat) => {
         if (path.endsWith('.js')) {
             res.set('Content-Type', 'application/javascript');
@@ -50,11 +55,13 @@ app.use(express.static('.', {
 
 // SPA fallback - serve index.html for all routes
 app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
+    res.sendFile(path.join(ROOT, 'index.html'));
 });
 
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
     console.log(`🚀 EasyBin server running at http://localhost:${PORT}`);
     console.log('✅ CORS enabled for external scripts');
     console.log('🔒 Security headers configured');
 });
+
+module.exports = app;

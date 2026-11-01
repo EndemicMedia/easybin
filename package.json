@@ -4,12 +4,15 @@
   "description": "Smart waste sorting application",
   "main": "index.html",
   "scripts": {
+    "build:css": "tailwindcss -i src/css/tailwind.css -o src/css/utilities.css --minify",
     "test": "jest --testPathIgnorePatterns='.*\\.spec\\.js$'",
     "test:watch": "jest --watch --testPathIgnorePatterns='.*\\.spec\\.js$'",
     "test:e2e": "playwright test tests/e2e.spec.js",
-    "test:ai": "playwright test tests/ai-integration.spec.js --workers=1",
+    "test:e2e:all": "playwright test",
+    "test:ai": "EASYBIN_LIVE_API=1 playwright test --config=playwright.live.config.js",
+    "test:performance": "node tools/performance-audit.js",
     "test:coverage": "jest --coverage --testPathIgnorePatterns='.*\\.spec\\.js$'",
-    "test:all": "npm run test && npm run test:e2e && npm run test:ai",
+    "test:all": "npm run test && npm run test:e2e:all",
     "serve": "npx serve -s . -p 5050",
     "dev": "npx live-server --port=5050",
     "start": "node tools/server.js",
@@ -21,6 +24,7 @@
     "vision:speed:gemini": "node tools/vision-api-tester.js speed gemini"
   },
   "dependencies": {
+    "compression": "^1.8.1",
     "dotenv": "^17.2.3",
     "express": "^4.18.2"
   },
@@ -30,9 +34,19 @@
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "playwright": "^1.54.1",
-    "tailwindcss": "^4.1.17"
+    "tailwindcss": "^3.4.17"
   },
   "jest": {
+    "collectCoverageFrom": [
+      "src/js/*.js",
+      "tools/server.js"
+    ],
+    "coverageThreshold": {
+      "./src/js/ai-response-parser.js": { "lines": 100, "branches": 95 },
+      "./src/js/ai-vision-client.js": { "lines": 90, "branches": 80 },
+      "./src/js/api-key-manager.js": { "lines": 80, "branches": 80 },
+      "./tools/server.js": { "lines": 85 }
+    },
     "testEnvironment": "jsdom",
     "setupFilesAfterEnv": [
       "<rootDir>/tests/setup.js"

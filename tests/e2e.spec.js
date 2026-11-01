@@ -6,15 +6,28 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('EasyBin E2E Tests', () => {
   test.beforeEach(async ({ page, browserName }) => {
+    await page.route('https://js.puter.com/**', route => route.abort());
+    await page.route('https://gen.pollinations.ai/text/models', route =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { name: 'test-vision', aliases: ['openai'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] },
+          { name: 'test-vision-fallback', aliases: ['gemini'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] }
+        ])
+      })
+    );
     // Grant camera permissions (only supported in Chromium)
-    try {
-      if (browserName === 'chromium') {
-        await page.context().grantPermissions(['camera'], { origin: 'http://localhost:5050' });
-      }
-    } catch (error) {
-      console.log(`Camera permission not supported in ${browserName}: ${error.message}`);
+    if (browserName === 'chromium') {
+      await page.context().grantPermissions(['camera'], { origin: 'http://localhost:5050' });
     }
     await page.goto('http://localhost:5050');
+  });
+
+  test.afterEach(async ({ page }) => {
+    await page.evaluate(() => {
+      const stream = document.querySelector('#camera')?.srcObject;
+      if (stream) stream.getTracks().forEach(track => track.stop());
+    });
   });
 
   test('loads homepage correctly', async ({ page }) => {
@@ -26,16 +39,17 @@ test.describe('EasyBin E2E Tests', () => {
     await expect(page.locator('#app-title-text')).toContainText('EasyBin');
     await expect(page.locator('#app-title-text')).toHaveClass(/aurora-text/);
 
-    // Check essential UI elements are visible
-    await expect(page.locator('#scan-button')).toBeVisible();
+    // Check essential UI elements
     await expect(page.locator('#open-camera-button')).toBeVisible();
 
     // Camera should be hidden initially (manual initialization)
     await expect(page.locator('#camera')).toHaveClass(/hidden/);
 
-    // Scan button should be disabled initially and have rainbow button class
-    await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
-    await expect(page.locator('#scan-button')).toHaveClass(/rainbow-button/);
+    // Scan button is hidden until the camera is opened (lives in a hidden container)
+    // and uses the shimmer-button style.
+    await expect(page.locator('#identify-button-container')).toHaveClass(/hidden/);
+    await expect(page.locator('#scan-button')).toBeHidden();
+    await expect(page.locator('#scan-button')).toHaveClass(/shimmer-button/);
 
     // Check MagicUI components are present
     const neonCards = page.locator('.neon-gradient-card');
@@ -146,119 +160,107 @@ test.describe('EasyBin E2E Tests', () => {
   });
 
   test('camera initialization workflow works', async ({ page, browserName }) => {
-    // Wait for page to load first
-    await expect(page.locator('#app-title-text')).toContainText('EasyBin');
-    await page.waitForTimeout(3000); // Allow MagicUI components to initialize
-
-    // Skip camera tests for browsers that don't support camera permissions
-    if (browserName !== 'chromium') {
-      console.log(`Skipping camera test for ${browserName} - camera access not available`);
-      return;
-    }
-
-    // Initial state: camera hidden, scan disabled, open camera visible
+    test.skip(browserName !== 'chromium', 'Requires Chromium fake camera');
     await expect(page.locator('#camera')).toHaveClass(/hidden/);
-    await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
+    await expect(page.locator('#scan-button')).toBeHidden();
     await expect(page.locator('#open-camera-button')).toBeVisible();
-
-    // Click Open Camera button
     await page.click('#open-camera-button');
-
-    // Wait for either camera to show or permission denied state to appear
-    try {
-      // Wait for camera to become visible or loading state
-      await page.waitForSelector('#camera:not(.hidden), #camera-loading:not(.hidden), #camera-permission-denied:not(.hidden)', { timeout: 15000 });
-
-      // Check if permission was denied
-      const permissionDenied = await page.locator('#camera-permission-denied').isVisible();
-      if (permissionDenied) {
-        console.log('ℹ️ Camera permission denied - this is expected in test environment');
-        // Scan button should remain disabled
-        await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
-        return;
-      }
-
-      // Check if camera is now visible
-      const cameraVisible = await page.locator('#camera').isVisible();
-      if (cameraVisible) {
-        await expect(page.locator('#scan-button')).not.toHaveAttribute('disabled');
-        console.log('✅ Camera initialization workflow completed');
-      } else {
-        console.log('ℹ️ Camera loading state - scan button should remain disabled');
-        await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
-      }
-    } catch (error) {
-      console.log('ℹ️ Camera initialization timed out - this is expected in test environment without real camera');
-      // Verify scan button is still disabled
-      await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
-    }
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+    await expect(page.locator('#camera')).toBeVisible();
+    await expect(page.locator('#scan-button')).toBeVisible();
+    await expect(page.locator('#scan-button')).toBeEnabled();
+    await expect(page.locator('#camera-permission-denied')).toBeHidden();
   });
 
-  test('fallback AI system works after camera setup', async ({ page, browserName }) => {
-    // Wait for page to load first
-    await expect(page.locator('#app-title-text')).toContainText('EasyBin');
-    await page.waitForTimeout(3000); // Allow MagicUI components to initialize
+  test('reports missing provider credentials after camera scan', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Requires Chromium fake camera');
+    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
+      route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { message: 'Unauthorized' } })
+      })
+    );
+    await page.click('#open-camera-button');
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+    await page.click('#scan-button');
+    await expect(page.locator('#output')).toContainText('requires an API key', { timeout: 10000 });
+    await expect(page.locator('#scan-button')).toBeEnabled();
+  });
 
-    // Skip camera tests for browsers that don't support camera permissions
-    if (browserName !== 'chromium') {
-      console.log(`Skipping camera test for ${browserName} - camera access not available`);
-      return;
-    }
+  test('routes image analysis through the OpenRouter free router', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Camera stream requires Chromium fake device');
+    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
+      route.fulfill({ status: 429, body: 'Rate limited' })
+    );
+    await page.route('https://openrouter.ai/api/v1/chat/completions', route =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          choices: [{ message: { content: JSON.stringify({
+            items: [{
+              itemName: 'Free Router Test Bottle',
+              primaryBin: 'recyclable',
+              primaryConfidence: 0.95,
+              secondaryBin: 'general-waste',
+              secondaryConfidence: 0.05,
+              material: 'PET',
+              reasoning: 'Mocked free-router result.',
+              isContaminated: false,
+              position: 'center'
+            }]
+          }) } }]
+        })
+      })
+    );
 
-    const messages = [];
-    page.on('console', msg => {
-      messages.push(msg.text());
+    await page.locator('#api-keys-button').click();
+    await page.locator('#openrouter-key').fill('sk-or-v1-test-key-not-a-real-secret');
+    await page.locator('#save-api-keys').click();
+    await expect(page.locator('#active-providers-list')).toContainText('OpenRouter (Free vision router)');
+    await expect(page.locator('#active-providers-list')).toContainText('3 providers configured to try');
+    await page.locator('#close-api-keys-modal').click();
+    await page.locator('#open-camera-button').click();
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+
+    const requestPromise = page.waitForRequest('https://openrouter.ai/api/v1/chat/completions');
+    await page.locator('#scan-button').click();
+    const payload = (await requestPromise).postDataJSON();
+    expect(payload.model).toBe('openrouter/free');
+    expect(payload.messages[0].content[1].image_url.url).toMatch(/^data:image\/jpeg;base64,/);
+    await expect(page.locator('#item-name')).toContainText('Free Router Test Bottle');
+  });
+
+  test('excludes paid-only Pollinations vision models before scanning', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Camera stream requires Chromium fake device');
+    await page.route('https://gen.pollinations.ai/text/models', route =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { name: 'eligible-vision', aliases: ['openai'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] },
+          { name: 'paid-vision', aliases: ['gemini'], paid_only: true, input_modalities: ['image'], output_modalities: ['text'] }
+        ])
+      })
+    );
+    const requestedModels = [];
+    await page.route('https://gen.pollinations.ai/v1/chat/completions', route => {
+      requestedModels.push(route.request().postDataJSON().model);
+      return route.fulfill({ status: 429, body: 'Rate limited' });
     });
-
-    // Initialize camera first
-    await page.click('#open-camera-button');
-
-    // Wait for camera initialization or permission denied state
-    try {
-      await page.waitForSelector('#camera:not(.hidden), #camera-permission-denied:not(.hidden)', { timeout: 15000 });
-
-      const permissionDenied = await page.locator('#camera-permission-denied').isVisible();
-      if (permissionDenied) {
-        console.log('ℹ️ Camera permission denied - testing fallback without real camera');
-        // For testing purposes, we'll simulate the scan button being enabled
-        // This would normally require camera access, but we can test the fallback AI
-        return;
-      }
-
-      const cameraVisible = await page.locator('#camera').isVisible();
-      if (!cameraVisible) {
-        console.log('ℹ️ Camera not available - testing fallback without real camera');
-        return;
-      }
-
-      // Only proceed if camera is actually working
-      await expect(page.locator('#scan-button')).not.toHaveAttribute('disabled');
-
-      // Click scan - should use fallback AI
-      await page.click('#scan-button');
-      await page.waitForTimeout(8000); // Wait for AI processing and MagicUI animations
-
-      // Should see fallback AI results (with morphing text animations)
-      await expect(page.locator('#item-name')).toContainText('Detected Item');
-
-      console.log('✅ Fallback AI system working after camera setup');
-
-    } catch (error) {
-      console.log('ℹ️ Camera setup failed - this is expected in test environment');
-      // Test passes as camera functionality is environment-dependent
-    }
+    await page.locator('#open-camera-button').click();
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#output [role="alert"]')).toBeVisible();
+    expect(requestedModels).toEqual(['eligible-vision']);
   });
 
-  test('full AI workflow with real API call', async ({ page, browserName }) => {
+  test('full AI workflow with mocked provider response', async ({ page, browserName }) => {
     // Wait for page to load
     await expect(page.locator('#app-title-text')).toContainText('EasyBin');
     await page.waitForTimeout(3000);
 
     // Skip on non-Chromium
-    if (browserName !== 'chromium') {
-      console.log(`Skipping full workflow test for ${browserName}`);
-      return;
-    }
+    test.skip(browserName !== 'chromium', 'Requires Chromium canvas camera');
 
     console.log('🧪 Testing full AI workflow with mocked camera...');
 
@@ -297,51 +299,102 @@ test.describe('EasyBin E2E Tests', () => {
     await page.waitForTimeout(2000);
 
     // Verify camera is visible
-    const cameraVisible = await page.locator('#camera').isVisible();
-    if (!cameraVisible) {
-      console.log('⚠️ Camera mock failed - skipping');
-      return;
-    }
+    await expect(page.locator('#camera')).toBeVisible();
 
     console.log('✅ Camera mocked successfully');
 
-    // Verify scan button is enabled
-    await expect(page.locator('#scan-button')).not.toHaveAttribute('disabled');
+    // Verify scan button is now visible (camera active)
+    await expect(page.locator('#scan-button')).toBeVisible({ timeout: 5000 });
 
-    // Click scan (will call real AI API)
-    console.log('📸 Scanning test image...');
+    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                items: [{
+                  itemName: 'Test Plastic Bottle',
+                  primaryBin: 'recyclable',
+                  primaryConfidence: 0.96,
+                  secondaryBin: 'general-waste',
+                  secondaryConfidence: 0.04,
+                  material: 'PET',
+                  reasoning: 'Mocked provider response for the scan flow.',
+                  isContaminated: false,
+                  position: 'center'
+                }]
+              })
+            }
+          }]
+        })
+      })
+    );
+
+    console.log('📸 Scanning test image with mocked provider...');
     await page.click('#scan-button');
+    await expect(page.locator('#item-name')).toContainText('Test Plastic Bottle');
+    await expect(page.locator('#bin-header')).toBeVisible();
+    await expect(page.locator('#item-confidence')).toContainText('96%');
+    await expect.poll(() => page.evaluate(() => {
+      const history = JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]');
+      return history[0]?.item.itemName;
+    })).toBe('Test Plastic Bottle');
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
+    )).toBe(1);
+    await page.selectOption('#language-select', 'de');
+    await page.selectOption('#country-select', 'de');
+    await expect(page.locator('#item-name')).toContainText('Test Plastic Bottle');
+    await page.reload();
+    expect(await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
+    )).toBe(1);
+    await page.locator('#history-button').click();
+    await expect(page.locator('#history-modal .history-item')).toHaveCount(1);
+    await expect(page.locator('#history-modal .history-item')).toContainText('Test Plastic Bottle');
+  });
 
-    // Wait for AI response (up to 30 seconds)
-    try {
-      await page.waitForSelector('#item-name', { timeout: 30000 });
+  test('malformed AI output is rejected and the next scan can recover', async ({ page }) => {
+    let count = 0;
+    await page.route('https://gen.pollinations.ai/v1/chat/completions', route => {
+      count++;
+      return route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({ choices: [{ message: {
+          content: count === 1 ? '{"items":[{"itemName":"Invalid","primaryBin":"unknown","primaryConfidence":8}]}'
+            : '{"items":[{"itemName":"Recovered Bottle","primaryBin":"recyclable","primaryConfidence":0.9}]}'
+        } }] })
+      });
+    });
+    await page.locator('#open-camera-button').click();
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#output [role="alert"]')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('trashSeparatorHistory_v2'))).toBeNull();
+    await expect(page.locator('#scan-button')).toBeVisible();
+    await expect(page.locator('#scan-button')).toBeEnabled();
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#item-name')).toContainText('Recovered Bottle');
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
+    )).toBe(1);
+    expect(count).toBe(2);
+  });
 
-      // Verify results are displayed
-      const itemName = await page.locator('#item-name').textContent();
-      const binHeader = await page.locator('#bin-header').isVisible();
-
-      console.log(`✅ AI Analysis Complete:`);
-      console.log(`   Item: ${itemName}`);
-      console.log(`   Bin displayed: ${binHeader}`);
-
-      expect(itemName).toBeTruthy();
-      expect(itemName.length).toBeGreaterThan(0);
-      expect(binHeader).toBeTruthy();
-
-      // Verify confidence score is shown
-      const hasConfidence = await page.locator('text=/\\d+%/').isVisible();
-      console.log(`   Confidence shown: ${hasConfidence}`);
-
-    } catch (error) {
-      console.log('⚠️ AI workflow test timed out or failed');
-      console.log('   This may happen if:');
-      console.log('   - Pollinations API is down');
-      console.log('   - Network is slow');
-      console.log('   - Rate limit reached');
-      console.log('   Error:', error.message);
-
-      // Don't fail the test - API availability varies
-      // The test setup itself is valid
-    }
+  test('Puter response uses the same parser and saves history once', async ({ page }) => {
+    await page.evaluate(() => {
+      window.puter = { ai: { chat: async () => ({ message: {
+        content: '```json\n{"items":[{"itemName":"Puter Bottle","primaryBin":"recyclable","primaryConfidence":0.92}]}\n```'
+      } }) } };
+    });
+    await page.locator('#open-camera-button').click();
+    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#item-name')).toContainText('Puter Bottle');
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
+    )).toBe(1);
   });
 });

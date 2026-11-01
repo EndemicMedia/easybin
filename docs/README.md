@@ -8,13 +8,12 @@ Complete documentation for the EasyBin smart waste sorting application.
 
 ### Core Documentation
 - **[API Integration Guide](./API-INTEGRATION.md)** - Multi-provider vision API setup and browser APIs
-- **[Testing Guide](./TESTING.md)** - Complete testing reference (unit, E2E, cross-browser, API)
 - **[Production Deployment](./PRODUCTION-DEPLOYMENT.md)** - Deployment guide and best practices
 - **[Contributing Guidelines](./contributing.md)** - How to contribute to the project
 - **[Style Guide](./style-guide.md)** - Code style and conventions
 
 ### API References
-- **[Pollinations API](./POLLINATIONS-APIDOCS.md)** - Complete Pollinations API reference
+- **[Pollinations API](./POLLINATIONS-NEWAPIDOCS.md)** - Current Pollinations API reference
 - **[Vision API Tester](./VISION-API-TESTER.md)** - Testing utility documentation
 
 ### Future Planning
@@ -40,15 +39,19 @@ cd easybin
 npm install
 ```
 
-#### Create `.env` (Optional)
+#### Configure API keys
+
+The app stores user-provided provider keys in browser localStorage. A project
+root `.env` file is only used by the developer API tester:
 ```bash
 OPENROUTER_API_KEY=sk-or-v1-...
 GOOGLE_GEMINI_API_KEY=AIzaSy...
+POLLINATIONS_API_KEY=...
 ```
 
 #### Run Development Server
 ```bash
-npm run serve
+npm start
 # Open http://localhost:5050
 ```
 
@@ -60,7 +63,7 @@ npm test
 # E2E tests
 npm run test:e2e
 
-# All tests
+# All deterministic unit/browser tests (no live generation)
 npm run test:all
 ```
 
@@ -69,11 +72,13 @@ npm run test:all
 ## 🏗️ Architecture
 
 ### Vision API System
-- **2 free providers** (Pollinations)
+- **Up to 2 eligible Pollinations vision models** (catalog-checked, non-paid-only; API key required)
 - **4 Google Gemini models** (with API key)
-- **6 OpenRouter free models** (with API key)
+- **OpenRouter free vision router** (with API key)
 - Automatic fallback rotation
 - User-configurable API keys
+- Pollinations catalog caching and retired-model exclusion
+- Direct browser requests today; a server-side credentials proxy is still planned
 
 ### Key Files
 - `src/js/api-key-manager.js` - Browser localStorage key management
@@ -104,39 +109,31 @@ easybin/
 # Unit tests
 npm test
 
-# E2E tests (requires dev server)
+# E2E tests (starts the dev server automatically)
 npm run test:e2e
 
-# AI integration tests
-npm run test:ai
+# Opt-in live contract test (requires authorized process-environment key)
+EASYBIN_LIVE_PROVIDERS=openrouter npm run test:ai
+
+# Lab performance audit (start npm start first)
+npm run test:performance
 
 # Vision API testing
 npm run vision:list:gemini
 npm run vision:speed:gemini
 ```
 
-See [TESTING.md](./TESTING.md) for complete testing guide.
+See [VISION-API-TESTER.md](./VISION-API-TESTER.md) for the API tester commands.
+See [testing requirements](./contributing.md#testing-requirements) for coverage
+gates, live-test cost controls, and performance measurement limitations.
 
 ---
 
 ## 📖 Documentation Structure
 
-### Current Documentation (8 files)
-- `README.md` - This file
-- `API-INTEGRATION.md` - Complete API reference
-- `TESTING.md` - Testing guide
-- `PRODUCTION-DEPLOYMENT.md` - Deployment guide
-- `POLLINATIONS-APIDOCS.md` - Pollinations API reference
-- `VISION-API-TESTER.md` - Tool documentation
-- `contributing.md` - Contribution guidelines
-- `style-guide.md` - Code style guide
-
-### Future Reference (2 files)
-- `roadmap.md` - Future features roadmap
-- `REDESIGN-GUIDE.md` - Future UI redesign plans
-
-### Archive
-- `archive/` - Historical documentation
+The links above list the current guides. `POLLINATIONS-APIDOCS.md` is an older
+reference; use `POLLINATIONS-NEWAPIDOCS.md` for current endpoint and
+authentication details. Historical documents are kept under `archive/`.
 
 ---
 
@@ -152,11 +149,6 @@ See [contributing.md](./contributing.md) for detailed guidelines.
 
 ---
 
-## 📄 License
-
-See LICENSE file for details.
-
 ---
 
-**Last Updated:** January 12, 2026  
-**Status:** Production Ready
+No license file is currently included in this repository.

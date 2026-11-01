@@ -15,13 +15,18 @@ test.describe('CSP and Resource Loading Tests', () => {
     await page.goto('http://localhost:5050');
     await page.waitForTimeout(3000);
     
-    // Check if TailwindCSS loaded properly
+    await expect(page.locator('link[href="src/css/utilities.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src*="tailwindcss"]')).toHaveCount(0);
+    await expect(page.locator('#api-keys-modal')).toBeHidden();
     const tailwindLoaded = await page.evaluate(() => {
-      // Check if Tailwind classes are applied
-      const body = document.body;
-      const computedStyle = window.getComputedStyle(body);
-      return computedStyle.display !== '';
+      const probe = document.createElement('div');
+      probe.className = 'bg-blue-600';
+      document.body.appendChild(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color === 'rgb(37, 99, 235)';
     });
+    expect(tailwindLoaded).toBe(true);
     
     console.log('TailwindCSS loaded:', tailwindLoaded);
     console.log('CSP violations:', cspViolations);
@@ -54,29 +59,16 @@ test.describe('CSP and Resource Loading Tests', () => {
     expect(headers['x-content-type-options']).toBe('nosniff');
   });
   
-  test('Fallback AI system works with proper headers', async ({ page, context }) => {
-    await context.grantPermissions(['camera'], { origin: 'http://localhost:5050' });
-    
-    const messages = [];
-    page.on('console', msg => {
-      messages.push(msg.text());
-    });
-    
-    await page.goto('http://localhost:5050');
-    await page.waitForTimeout(3000);
-    
-    // Click Open Camera
-    await page.click('#open-camera-button');
-    await page.waitForTimeout(3000);
-    
-    // Click scan button
-    await page.click('#scan-button');
-    await page.waitForTimeout(3000);
-    
-    // Should see fallback AI working
-    expect(messages.some(msg => msg.includes('Fallback AI Response'))).toBeTruthy();
-    await expect(page.locator('#item-name')).toContainText('Detected Item');
-    
-    console.log('✅ Fallback AI system works with security headers');
+  test('CSP allows the AI vision endpoints', async ({ page }) => {
+    const response = await page.goto('http://localhost:5050');
+    const csp = response.headers()['content-security-policy'];
+
+    // The multi-provider vision client connects to these endpoints at scan time;
+    // the CSP connect-src must allow them or scanning would be blocked.
+    expect(csp).toBeTruthy();
+    expect(csp).toContain('connect-src');
+    expect(csp).toContain('gen.pollinations.ai');
+
+    console.log('✅ CSP allows AI vision endpoints');
   });
 });

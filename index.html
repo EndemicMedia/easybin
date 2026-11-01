@@ -18,8 +18,7 @@
     <meta name="apple-mobile-web-app-title" content="EasyBin">
 
     <!-- External Resources with Integrity -->
-    <!-- Tailwind CSS v4 Browser Build (Production) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="src/css/utilities.css">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
@@ -50,10 +49,9 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="src/css/styles.css">
-    <link rel="stylesheet" href="magicui-extracted.css">
 
     <!-- Security Module -->
-    <script src="src/js/security.js"></script>
+    <script defer src="src/js/security.js"></script>
 </head>
 
 <body class="bg-gradient-to-br from-gray-50 via-white to-blue-50 font-sans md:overflow-hidden overflow-x-hidden">
@@ -168,7 +166,8 @@
             <!-- Open Camera Button -->
             <div id="open-camera-container" class="absolute inset-0 flex items-center justify-center">
                 <button id="open-camera-button"
-                    class="shimmer-button px-8 py-4 text-xl font-bold shadow-lg hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none">
+                    class="shimmer-button px-8 py-4 text-xl font-bold shadow-lg hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none"
+                    aria-label="Open camera to scan an item">
                     <i class="fas fa-video mr-3" aria-hidden="true"></i>
                     Open Camera
                 </button>
@@ -518,7 +517,7 @@
         <div class="container mx-auto px-4">
             <div class="flex flex-col sm:flex-row justify-between items-center space-y-1 sm:space-y-0">
                 <div class="flex items-center space-x-2">
-                    <span>&copy; 2025 EasyBin</span>
+                    <span>&copy; 2025-2026 EasyBin</span>
                     <span class="text-gray-400">|</span>
                     <span id="footer-tagline">Smart waste sorting made simple</span>
                 </div>
@@ -538,20 +537,25 @@
     </footer>
 
     <!-- JavaScript files -->
-    <script src="src/js/error-monitor.js"></script>
-    <script src="src/js/analytics.js"></script>
-    <script src="src/js/translations.js"></script>
-    <script src="src/js/binStyles.js"></script>
-    <script src="src/js/image-compression.js"></script>
+    <!-- All app scripts use `defer` so they execute in order AFTER the full DOM
+         (including modals defined later in the body) has been parsed. Without this,
+         top-level getElementById lookups (e.g. the API keys modal) resolve to null. -->
+    <script defer src="src/js/error-monitor.js"></script>
+    <script defer src="src/js/analytics.js"></script>
+    <script defer src="src/js/config.js"></script>
+    <script defer src="src/js/translations.js"></script>
+    <script defer src="src/js/binStyles.js"></script>
+    <script defer src="src/js/image-compression.js"></script>
 
     <!-- Multi-Provider Vision API -->
-    <script src="src/js/ai-provider-adapters.js"></script>
-    <script src="src/js/ai-vision-client.js"></script>
-    <script src="src/js/api-key-manager.js"></script>
+    <script defer src="src/js/ai-provider-adapters.js"></script>
+    <script defer src="src/js/ai-response-parser.js"></script>
+    <script defer src="src/js/ai-vision-client.js"></script>
+    <script defer src="src/js/api-key-manager.js"></script>
 
-    <script src="src/js/app.js"></script>
-    <script src="src/js/modern-features.js"></script>
-    <script src="src/js/bento-integration.js"></script>
+    <script defer src="src/js/app.js"></script>
+    <script defer src="src/js/modern-features.js"></script>
+    <script defer src="src/js/bento-integration.js"></script>
 
     <!-- PWA Service Worker Registration -->
     <script>
@@ -788,7 +792,8 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400">
                         Get yours at <a href="https://openrouter.ai/keys" target="_blank"
                             class="text-blue-600 dark:text-blue-400 hover:underline">openrouter.ai/keys</a>.
-                        Free tier: 50 requests/day. Adds 6 free vision models.
+                        Uses the free vision router to select a currently available image-capable model.
+                        An API key is required; account rate limits apply.
                     </p>
                 </div>
 
@@ -832,15 +837,20 @@
 
             <!-- Modal Footer -->
             <div
-                class="sticky bottom-0 bg-white/95 dark:bg-gray-900/95 border-t border-gray-200 dark:border-gray-700 p-6 rounded-b-2xl flex gap-3">
-                <button id="save-api-keys"
-                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
-                    💾 Save Keys
-                </button>
-                <button id="clear-api-keys"
-                    class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200">
-                    🗑️ Clear All
-                </button>
+                class="sticky bottom-0 bg-white/95 dark:bg-gray-900/95 border-t border-gray-200 dark:border-gray-700 p-6 rounded-b-2xl">
+                <p id="api-keys-validation-message"
+                    class="text-sm text-red-600 dark:text-red-400 mb-3"
+                    style="display: none;" role="alert"></p>
+                <div class="flex gap-3">
+                    <button id="save-api-keys"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+                        💾 Save Keys
+                    </button>
+                    <button id="clear-api-keys"
+                        class="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200">
+                        🗑️ Clear All
+                    </button>
+                </div>
             </div>
         </div>
     </div>

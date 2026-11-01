@@ -28,6 +28,75 @@
 - Update existing tests when modifying functionality
 - Include test coverage for edge cases
 
+### Deterministic validation
+
+```bash
+npm run build:css
+npm run test:coverage -- --runInBand
+npm run test:e2e:all
+```
+
+Playwright starts the local Express server automatically. Default browser tests
+run on desktop and mobile Chromium with fake cameras and synthetic API keys.
+They do not load `.env`. Mobile Chromium emulation is not Safari coverage.
+`npm run test:all` combines unit and browser tests, without live generation.
+
+Parser tests import the production parser. Per-module coverage gates protect
+the parser, AI client, key manager, and static server. Whole-source coverage
+still includes untested UI modules; a passing gate is not full feature coverage.
+Do not catch assertion failures or return early to report a successful test.
+Declare genuinely unsupported scenarios with explicit skips.
+
+The offline regression installs a real service worker and uses real Cache
+Storage. It explicitly injects worker fetch failure because Chromium's
+context-level offline emulation does not reliably block service-worker fetches.
+It checks cached, styled shell reload and the uncached-navigation fallback.
+It does not establish working offline AI or pending-scan synchronization.
+
+### Opt-in live vision contracts
+
+Provide authorized keys through your shell or CI secret injection, not source
+files or chat. Then run:
+
+```bash
+# Requires OPENROUTER_API_KEY in the process environment
+EASYBIN_LIVE_PROVIDERS=openrouter npm run test:ai
+
+# Requires POLLINATIONS_API_KEY in the process environment
+EASYBIN_LIVE_PROVIDERS=pollinations npm run test:ai
+```
+
+Without a provider selector, both providers are required. The dedicated live
+configuration does not load `.env`, start a browser/server, retry requests, or
+record credential-bearing traces. Each selected provider makes at most one
+inference request using a fixture and the production prompt/client/parser.
+Missing credentials, failed catalog discovery, auth/quota failures, and invalid
+output fail an enabled run. Unselected providers are explicitly skipped.
+
+OpenRouter uses `openrouter/free`. Pollinations uses a catalog-eligible,
+non-paid-only image model, which **does not guarantee zero cost**; verify account
+allowances before enabling it. These tests check response contracts, not a
+classification-accuracy benchmark or browser CORS compatibility.
+
+Legacy mixed credential/browser specs are excluded from default discovery:
+`api-keys-e2e.spec.js` and `ai-integration.spec.js`. Use the new key-settings and
+live-contract suites instead.
+
+### Performance checks
+
+Start `npm start` in another terminal, then run `npm run test:performance`.
+Defaults are three fresh contexts per profile with the browser cache disabled.
+Mobile uses 4x CPU throttling, 1.6 Mbps download, and 150 ms network latency.
+Set `PERFORMANCE_URL` for an authorized deployed target or `PERFORMANCE_RUNS`
+(1–10) to change the sample count.
+
+The JSON output contains medians and individual samples, including failed
+requests and resource timings. Cross-origin transfer sizes may be unavailable
+without Timing-Allow-Origin. Long-task blocking is observed over the load plus
+five seconds; it is **not** Lighthouse TBT. Synthetic LCP/CLS measurements and a
+small sample do not establish field Core Web Vitals or INP. Compare runs under
+the same conditions, without concurrent browser/test workloads.
+
 ## Documentation Standards
 - Update relevant documentation when adding new features
 - Document public APIs and configuration options

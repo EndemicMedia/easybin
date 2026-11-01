@@ -4,57 +4,69 @@ Complete guide for EasyBin's multi-provider vision API architecture with user AP
 
 ## Overview
 
-EasyBin uses a multi-provider vision API system with intelligent fallback rotation. Users can optionally configure their own API keys for premium providers.
+EasyBin uses a multi-provider vision API system with fallback rotation. Users
+configure the provider API keys needed for live image analysis.
 
-**Without API Keys:** 2 free providers  
-**With API Keys:** Up to 12 providers total
+The client can try two Pollinations models, four Google Gemini models, and the
+OpenRouter free vision router. Live analysis requires valid credentials for the selected
+provider; Google and OpenRouter models are added only when their keys are set.
 
 ---
 
 ## Provider Architecture
 
-### Free Providers (Always Available)
+### Pollinations (API key required)
 
-1. **Puter.ai** - Primary provider (when available)
-   - Endpoint: `puter.ai.chat()`
-   - Geolocation: `puter.geo.get()`
-   - Loaded from: `https://js.puter.com/v2/`
-   - Fallback: Automatically falls back to Pollinations if unavailable
+- `openai` and `gemini` are preferred aliases, not guaranteed model availability.
+- Before scanning, the public catalog is cached for 30 minutes and aliases are
+  resolved to canonical IDs. Only entries explicitly marked `paid_only: false`,
+  accepting image input, producing text, and not marked unhealthy are eligible.
+- If neither alias is eligible, up to two eligible catalog models are used.
+- Catalog failure skips Pollinations with an explicit warning and tries the
+  other configured providers. Paid-only candidates are never used as a
+  catalog-failure fallback.
+- Retired models (404/410 or model-unavailable 400/422 responses) are excluded
+  for the client session. Authentication and quota errors do not retire models.
 
-2. **Pollinations (Gemini)** - Free fallback provider
-3. **Pollinations (Bidara)** - Secondary free provider
-
-### Premium Providers (Require API Keys)
+This mirrors Colorverse's catalog-aware selection, adapted for waste-image
+analysis. Non-paid-only is an access classification, not zero pricing. Account
+allowances and credits still determine whether a request incurs charges.
 
 #### Google Gemini (4 models)
-- `gemini-flash-lite-latest` - 1.6s ⚡⚡⚡ (Fastest)
-- `gemini-2.5-flash-lite` - 2.3s ⚡⚡
-- `gemini-flash-latest` - 3.2s ⚡⚡
-- `gemini-2.5-flash` - 4.8s ⚡
+- `gemini-flash-lite-latest`
+- `gemini-2.5-flash-lite`
+- `gemini-flash-latest`
+- `gemini-2.5-flash`
 
-#### OpenRouter (6 free models)
-- `allenai/molmo-2-8b:free` - 3.0s (Best quality)
-- `google/gemma-3-12b-it:free` - 4.1s (Detailed)
-- `google/gemma-3-4b-it:free` - 3.1s
-- `qwen/qwen-2.5-vl-7b-instruct:free` - 3.8s
-- `nvidia/nemotron-nano-12b-v2-vl:free` - 3.4s
-- `google/gemma-3-27b-it:free` - 3.4s (Largest context)
+#### OpenRouter (free vision router)
+
+`openrouter/free` selects a currently available free model that supports the
+image input in the request. The router and its selected models are zero-priced,
+but an OpenRouter API key and account-specific rate limits still apply.
+See [OpenRouter's free router documentation](https://openrouter.ai/openrouter/free).
+
+Free pricing does not imply keyless access. Pollinations model pricing,
+free allowances, and paid-only restrictions must be checked separately in the
+[live model catalog](https://gen.pollinations.ai/text/models).
 
 ---
 
 ## Getting API Keys
 
 ### Google Gemini
-1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
+1. Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
 2. Create a new API key
 3. Format: `AIzaSy...`
-4. Free tier available
+
+### Pollinations
+1. Visit [Pollinations](https://enter.pollinations.ai/)
+2. Create an API key and configure any required account access or credits
+3. Enter the key in the app's API Keys dialog
 
 ### OpenRouter
 1. Visit [OpenRouter Keys](https://openrouter.ai/keys)
 2. Create a new API key
 3. Format: `sk-or-v1-...`
-4. Free tier: 50 requests/day
 
 ---
 
@@ -63,17 +75,20 @@ EasyBin uses a multi-provider vision API system with intelligent fallback rotati
 ### For Users (Browser)
 
 1. Click the 🔑 button in the navbar
-2. Enter your API key(s)
+2. Enter a Pollinations, Google Gemini, or OpenRouter API key
 3. Click "Save Keys"
-4. Keys are stored securely in browser localStorage
-5. Providers activate automatically
+4. Keys are stored in browser localStorage and sent directly to the chosen provider
+5. Google and OpenRouter models activate automatically when their keys are configured
 
 ### For Developers (Testing)
 
-Create `.env` file in project root:
+The developer vision API tester can load a project-root `.env` file. The
+dedicated live contract tests instead use process-environment credentials and
+require explicit authorization; see [testing requirements](./contributing.md#testing-requirements).
 ```bash
 OPENROUTER_API_KEY=sk-or-v1-...
 GOOGLE_GEMINI_API_KEY=AIzaSy...
+POLLINATIONS_API_KEY=...
 ```
 
 **Note:** `.env` is already in `.gitignore` - never commit API keys!
@@ -91,7 +106,7 @@ npm run vision:list:gemini
 
 # Test specific model
 npm run vision:test:gemini models/gemini-flash-lite-latest
-npm run vision:test:openrouter allenai/molmo-2-8b:free
+npm run vision:test:openrouter openrouter/free
 
 # Speed comparison
 npm run vision:speed:gemini
@@ -105,13 +120,18 @@ See [VISION-API-TESTER.md](./VISION-API-TESTER.md) for detailed documentation.
 
 ### Core Components
 
+Both the Puter and multi-provider scan paths use `src/js/ai-response-parser.js`.
+Invalid bins, missing names, and out-of-range/non-finite confidence values are
+rejected before rendering or history persistence. Successful scans are saved
+once; changing language or region only re-renders the existing result.
+
 **`api-key-manager.js`**
 - Manages API keys in browser localStorage
 - Methods: `getKey()`, `setKey()`, `removeKey()`, `clearAll()`
-- No server transmission
+- The browser sends keys directly to the selected provider API
 
 **`ai-provider-adapters.js`**
-- `PollinationsAdapter` - Free provider
+- `PollinationsAdapter` - Pollinations OpenAI-compatible API
 - `OpenRouterAdapter` - OpenAI-compatible format
 - `GeminiAdapter` - Google Gemini format
 - All extend `BaseAdapter`
@@ -120,7 +140,7 @@ See [VISION-API-TESTER.md](./VISION-API-TESTER.md) for detailed documentation.
 - `MultiProviderVisionClient` - Main orchestrator
 - Dynamic provider configuration based on API keys
 - Automatic fallback rotation
-- Health tracking and rate limit detection
+- Health tracking and provider fallback on request failures
 
 **`app.js`**
 - API keys modal UI integration
@@ -133,97 +153,72 @@ See [VISION-API-TESTER.md](./VISION-API-TESTER.md) for detailed documentation.
 
 Providers are tried in this order:
 
-1. **Pollinations (Gemini)** - Free, fast
-2. **Pollinations (Bidara)** - Free, fallback
-3. **Google Gemini Flash-Lite** - 1.6s (if key configured)
-4. **Google Gemini 2.5 Flash-Lite** - 2.3s (if key configured)
-5. **Google Gemini Flash** - 3.2s (if key configured)
-6. **Google Gemini 2.5 Flash** - 4.8s (if key configured)
-7. **OpenRouter Molmo** - 3.0s (if key configured)
-8. **OpenRouter Gemma 3-12B** - 4.1s (if key configured)
-9. **OpenRouter Gemma 3-4B** - 3.1s (if key configured)
-10. **OpenRouter Qwen VL** - 3.8s (if key configured)
-11. **OpenRouter Nemotron** - 3.4s (if key configured)
-12. **OpenRouter Gemma 3-27B** - 3.4s (if key configured)
+1. Eligible Pollinations `openai`
+2. Eligible Pollinations `gemini`, or eligible discovered replacements when neither alias qualifies
+3. Google Gemini models in the order listed above (when a Google key is configured)
+4. OpenRouter `openrouter/free` (when an OpenRouter key is configured)
 
 ---
 
 ## Security
 
-- ✅ API keys stored in browser localStorage only
-- ✅ Never transmitted to any server except target API
+- API keys are stored in browser localStorage and sent directly to their provider
+- localStorage is not encrypted; keys are accessible to scripts running on this origin
 - ✅ Password-masked input fields
 - ✅ User can clear keys anytime
-- ✅ `.env` file in `.gitignore`
+- `.env` is used by local developer tools; never commit API keys
 
-**Note:** Keys are visible in browser DevTools but only accessible to same origin.
+Keys are visible in browser DevTools and should not be entered on shared or
+untrusted devices.
+
+Unlike Colorverse's active Worker-proxy path, EasyBin still calls providers
+directly from the browser. A server-side proxy with secret bindings, validated
+vision payloads, access controls, and usage limits remains planned. Do not copy
+Colorverse's content API URL or deploy shared credentials to the frontend.
 
 ---
 
 ## Troubleshooting
 
-### "No providers configured"
-- Check that API keys are entered correctly
-- Verify keys are saved (check browser localStorage)
-- Refresh the page
+### HTTP 401, 402, or 403
+- Check that the selected provider key is valid and saved
+- For Pollinations, confirm the account has the access/credits required by its current plan
+- These authorization or payment errors are not retried; the client moves to the next provider
 
 ### "Rate limit exceeded"
-- Free tier limits reached
-- System will automatically try next provider
+- Provider rate limit reached; system will try the next provider
 - Consider upgrading API plan or using multiple keys
 
 ### "API key required but not configured"
 - Provider requires authentication
 - Add API key in settings modal
-- Or disable that provider
 
 ### Slow responses
 - Check network connection
 - Some models are slower than others
-- Use Gemini Flash-Lite for fastest results (1.6s)
+- Transient failures are retried up to two times before trying the next provider
 
 ---
 
 ## Performance Tips
 
-1. **Use Gemini Flash-Lite** for fastest responses (1.6s)
-2. **Configure both keys** for maximum resilience
-3. **Monitor rate limits** in provider dashboards
-4. **Test models** before production use
+1. Configure more than one provider for fallback
+2. Monitor provider usage and rate limits in provider dashboards
+3. Test model availability before production use
 
 ---
 
 ## Related Documentation
 
 - [VISION-API-TESTER.md](./VISION-API-TESTER.md) - Testing utility guide
-- [POLLINATIONS-APIDOCS.md](./POLLINATIONS-APIDOCS.md) - Pollinations API details
-- [TEST-GUIDE.md](./TEST-GUIDE.md) - Testing strategy
+- [POLLINATIONS-NEWAPIDOCS.md](./POLLINATIONS-NEWAPIDOCS.md) - Current Pollinations API details
 
 ---
 
-## Vision API Integration
+## Region Detection
 
-### Puter.ai API
-- **Endpoint**: `puter.ai.chat()`
-- **Purpose**: Primary AI vision API for waste image analysis
-- **Loading**: Dynamically loaded from `https://js.puter.com/v2/`
-- **Request Format**:
-  - Prompt with structured JSON response requirements
-  - Image data as base64-encoded string
-- **Response Format**: JSON object containing:
-  - `items` array with identification results
-  - Item properties: `itemName`, `primaryBin`, `primaryConfidence`, `secondaryBin`, `secondaryConfidence`, `material`, `reasoning`, `isContaminated`, `position`
-- **Error Handling**: Returns error object when identification fails
-- **Fallback**: Automatically falls back to Pollinations.AI if Puter.js is not available
-
-### Puter Geo API
-- **Endpoint**: `puter.geo.get()`
-- **Purpose**: Primary geolocation service for country detection
-- **Usage**: Detects user's country for region-specific waste sorting rules
-- **Fallback Chain**:
-  1. Puter Geo API (primary)
-  2. ipapi.co service (secondary)
-  3. Browser locale (final fallback)
+The app uses Puter geolocation if a `puter.geo` global is available, then
+falls back to `ipapi.co` and the browser locale.
 
 ---
 
@@ -270,7 +265,7 @@ Providers are tried in this order:
 
 ### Navigator API
 - **Geolocation:**
-  - Primary: Puter Geo API (`puter.geo.get()`)
+  - Primary: Puter Geo API (`puter.geo.get()`) when available
   - Secondary: ipapi.co service
   - Final fallback: Browser locale
   - Detects country code for region-specific sorting rules

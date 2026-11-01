@@ -9,6 +9,30 @@ const {
 } = require('./helpers');
 
 describe('AI Response Parser', () => {
+    test.each([
+        content => content,
+        content => ({ content }),
+        content => ({ text: content }),
+        content => ({ message: { content } }),
+        content => JSON.parse(content)
+    ])('normalizes supported provider response envelopes', wrap => {
+        const content = '{"items":[{"itemName":"Bottle","primaryBin":"recyclable","primaryConfidence":0.9}]}';
+        expect(parseAIResponse(wrap(content)).items[0].itemName).toBe('Bottle');
+    });
+
+    test.each([null, undefined, {}, '', '   ', { content: 12 }, 'null', '{"items":{}}'])(
+        'rejects missing or invalid response content: %p', response => {
+            expect(() => parseAIResponse(response)).toThrow(/Invalid response/);
+        }
+    );
+
+    test.each([NaN, Infinity, -Infinity])('rejects non-finite confidence: %p', primaryConfidence => {
+        expect(() => validateItem({ itemName: 'Bottle', primaryBin: 'recyclable', primaryConfidence }, 0)).toThrow(/primaryConfidence/);
+    });
+
+    test.each([null, {}, { primaryBin: 'recyclable', primaryConfidence: 0.8, itemName: ' ' }])(
+        'rejects malformed items: %p', item => expect(() => validateItem(item, 0)).toThrow()
+    );
 
     describe('parseAIResponse', () => {
 

@@ -25,6 +25,8 @@ let currentLanguage = 'en';
 let lastAIResponse = null;
 let lastResultItems = null;
 let lastImageDataUrl = null;
+let identifyButtonHideTimer;
+let identifyButtonShowTimer;
 
 // --- UI Update Functions ---
 function showSpinner() {
@@ -104,13 +106,9 @@ function hideSpinner() {
     const loadingOverlay = document.getElementById('ai-loading-overlay');
     if (loadingOverlay) {
         loadingOverlay.remove();
-    } else {
-        // Fallback: clear outputDiv if overlay wasn't used
-        outputDiv.innerHTML = `<div id="app-status" class="text-center text-sm text-gray-500 py-2">
-                                <i class="fas fa-leaf text-green-500 mr-1" aria-hidden="true"></i>
-                                Ready to scan
-                              </div>`;
     }
+    clearTimeout(identifyButtonHideTimer);
+    clearTimeout(identifyButtonShowTimer);
 
     scanButton.disabled = false; // Re-enable button after attempt
     updateAppStatus('Ready to scan', 'info');
@@ -120,7 +118,7 @@ function hideSpinner() {
     const identifyButtonContainer = document.getElementById('identify-button-container');
     if (video && !video.classList.contains('hidden') && identifyButtonContainer) {
         console.log("Scheduling identify button to reappear after 1 second delay");
-        setTimeout(() => {
+        identifyButtonShowTimer = setTimeout(() => {
             console.log("Showing identify button after delay");
             // Clear any existing animation classes
             identifyButtonContainer.classList.remove('animate-fade-out', 'animate-fade-in');
@@ -373,6 +371,37 @@ function generateBinDetails(binType, material, country) {
     };
 }
 
+// Escape a string for safe insertion into innerHTML. Used for AI-provided
+// values (item material, position, failure name) that would otherwise allow
+// HTML/script injection if the model returns markup.
+function escapeHTML(value) {
+    if (value === null || value === undefined) return value;
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Detect AI failures caused by missing/insufficient API credentials so we can
+// show actionable guidance instead of a generic error. The free Pollinations
+// tier now requires an API key (and credits) for vision requests, surfacing as
+// HTTP 401 (UNAUTHORIZED) or 402 (PAYMENT_REQUIRED / "Insufficient balance").
+function isAuthOrPaymentError(message) {
+    if (!message) return false;
+    return /\b401\b|\b402\b|\b403\b|unauthorized|authentication required|insufficient balance|payment[_ ]required|api key/i
+        .test(String(message));
+}
+
+// Briefly draw attention to the API Keys button so users know where to fix it.
+function highlightApiKeysButton() {
+    const btn = document.getElementById('api-keys-button');
+    if (!btn) return;
+    btn.classList.add('animate-pulse', 'ring-2', 'ring-yellow-400');
+    setTimeout(() => btn.classList.remove('animate-pulse', 'ring-2', 'ring-yellow-400'), 6000);
+}
+
 // Helper function to generate appropriate instruction text
 function generateInstructionText(item, details) {
     const t_ui = translations[currentLanguage] || translations.en;
@@ -421,8 +450,9 @@ function generateInstructionText(item, details) {
 
         // Replace placeholders
         instructionText = instructionText.replace('{binName}', targetBinName);
-        // Use material name from UI language translations if available
-        const uiMaterialName = t_ui?.[`material${material?.charAt(0).toUpperCase() + material?.slice(1)}`] || material || 'material';
+        // Use material name from UI language translations if available.
+        // Escape the AI-provided material fallback before it enters innerHTML.
+        const uiMaterialName = t_ui?.[`material${material?.charAt(0).toUpperCase() + material?.slice(1)}`] || escapeHTML(material) || 'material';
         instructionText = instructionText.replace('{material}', uiMaterialName);
     }
 
@@ -438,7 +468,7 @@ function generateInstructionText(item, details) {
     return { instructionText };
 }
 
-function updateUIText(lang) {
+function updateUIText(lang = currentLanguage) {
     const t = translations[lang] || translations.en; // Fallback to English
     if (!t) {
         console.warn(`Language "${lang}" not found.`);
@@ -698,7 +728,7 @@ function displayAIResults(items) {
             positionText = t.positions[position];
         }
 
-        positionEl.innerHTML = `<strong>${t.aiPositionPrefix || "Detected at:"}</strong> ${positionText}`;
+        positionEl.innerHTML = `<strong>${t.aiPositionPrefix || "Detected at:"}</strong> ${escapeHTML(positionText)}`;
         lastInsertedElement.insertAdjacentElement('afterend', positionEl);
         lastInsertedElement = positionEl;
     }
@@ -733,8 +763,6 @@ function displayAIResults(items) {
     resultCard.classList.remove('hidden');
     resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-    // --- Save *successful* result to history ---
-    saveResultToHistory(item, lastImageDataUrl);
 }
 
 // Helper to create dynamic elements consistently
@@ -773,7 +801,7 @@ function displayFailureResult(failureName, failureReasoning) {
 
     binHeader.innerHTML = `
         <i class="fas fa-question-circle fa-3x mb-3"></i>
-        <span class="block text-2xl font-bold leading-tight bin-name-region">${failureName}</span>
+        <span class="block text-2xl font-bold leading-tight bin-name-region">${escapeHTML(failureName)}</span>
         <div class="bin-material text-sm font-medium mt-2 opacity-90"></div>
     `;
 
@@ -902,8 +930,8 @@ function saveResultToHistory(itemData, imageDataUrl) {
             };
 
             history.unshift(historyEntry); // Add to the beginning
-            // Keep fewer items by default (30 instead of 50)
-            while (history.length > 30) { history.pop(); }
+            const maxHistoryItems = window.AppConfig.MAX_HISTORY_ITEMS;
+            while (history.length > maxHistoryItems) { history.pop(); }
 
             try {
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
@@ -1500,21 +1528,14 @@ async function callPollinationsAI(prompt, imageData) {
     try {
         console.log(`[${requestId}] Calling Multi-Provider Vision API...`);
 
-        // imageData is already a data URL string from canvas.toDataURL()
-        let base64Image;
-        if (typeof imageData === 'string' && imageData.startsWith('data:')) {
-            // imageData is already a data URL, extract clean base64
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        } else {
-            // If it's a blob, convert it
-            base64Image = await blobToBase64(imageData);
-        }
+        const imageDataUrl = typeof imageData === 'string'
+            ? imageData
+            : await blobToBase64(imageData);
 
         console.log(`[${requestId}] Calling multi-provider vision client...`);
 
         // Use multi-provider client which will try all providers with rotation
-        const result = await visionClient.analyze(prompt, base64Image);
+        const result = await visionClient.analyze(prompt, imageDataUrl);
 
         console.log(`[${requestId}] SUCCESS: Used provider ${result.provider}, response time: ${result.responseTime}ms`);
         console.log(`[${requestId}] Response content length: ${result.content.length} chars`);
@@ -1525,7 +1546,7 @@ async function callPollinationsAI(prompt, imageData) {
             timestamp: result.timestamp,
             requestId: requestId,
             responseTime: result.responseTime,
-            requestSize: base64Image.length
+            requestSize: imageDataUrl.length
         };
 
     } catch (error) {
@@ -1564,15 +1585,40 @@ function blobToBase64(blob) {
     });
 }
 
+function handleAIResponse(response) {
+    try {
+        const aiResult = window.AIResponseParser.parseAIResponse(response);
+        lastAIResponse = aiResult;
+        displayAIResults(aiResult.items);
+        const item = aiResult.items[0];
+        if (!item) return;
+        if (item.primaryBin === 'error') {
+            window.easyBinAnalytics?.trackScanFailure(item.reasoning || 'AI identification failed', userCountry, currentLanguage);
+            return;
+        }
+        saveResultToHistory(item, lastImageDataUrl);
+        window.easyBinAnalytics?.trackScanSuccess(
+            item.itemName, item.primaryConfidence, item.primaryBin, userCountry, currentLanguage
+        );
+    } catch (error) {
+        console.error('AI response processing failed:', error);
+        displayError('errorAIStructure');
+        lastResultItems = null;
+        lastAIResponse = null;
+    }
+}
+
 // --- Scan Button Action ---
 scanButton.onclick = function () {
+    if (scanButton.disabled) return;
+    clearTimeout(identifyButtonShowTimer);
     // Hide identify button during processing with animation
     const identifyButtonContainer = document.getElementById('identify-button-container');
     if (identifyButtonContainer) {
         console.log("Hiding identify button for processing");
         identifyButtonContainer.classList.remove('animate-fade-in');
         identifyButtonContainer.classList.add('animate-fade-out');
-        setTimeout(() => {
+        identifyButtonHideTimer = setTimeout(() => {
             identifyButtonContainer.classList.add('hidden');
             identifyButtonContainer.classList.remove('animate-fade-out');
             console.log("Identify button hidden");
@@ -1611,56 +1657,7 @@ scanButton.onclick = function () {
             setTimeout(() => { if (snapshotOverlay.parentNode === cameraContainer) { cameraContainer.removeChild(snapshotOverlay); } }, 400);
         }, 150);
 
-        // --- AI Prompt ---
-        const prompt = `Analyze the item(s) in the image for waste sorting purposes based on common recycling rules (consider US, German, Italian, Brazilian variations if possible, but prioritize general rules). Identify the primary item(s). For each item identified, provide:
-1.  \`itemName\`: A concise name for the item (e.g., "Plastic Bottle", "Aluminum Can").
-2.  \`primaryBin\`: The most likely disposal bin type ('recyclable', 'organic', 'general-waste', 'hazardous').
-3.  \`primaryConfidence\`: Confidence score (0.0 to 1.0) for the primaryBin.
-4.  \`secondaryBin\`: Next likely bin type.
-5.  \`secondaryConfidence\`: Confidence score (0.0 to 1.0) for secondaryBin.
-6.  \`material\`: Specific material if identifiable (e.g., 'PET', 'Aluminum', 'Paper', 'Glass', 'Plastic').
-7.  \`reasoning\`: Brief explanation for the primaryBin choice.
-8.  \`isContaminated\`: Boolean (true/false) indicating likely contamination (e.g., food residue).
-9.  \`position\`: Approximate position in image (e.g., 'center', 'top-left').
-
-**IMPORTANT:** Return the response ONLY as a valid JSON object containing a list called "items".
-*   If you successfully identify one or more items, list them in the "items" array.
-*   **If you cannot confidently identify any item suitable for sorting, return a single item object in the list like this:**
-    \`\`\`json
-    {
-      "items": [
-        {
-          "itemName": "Identification Failed",
-          "primaryBin": "error",
-          "primaryConfidence": 0.0,
-          "secondaryBin": null,
-          "secondaryConfidence": 0.0,
-          "material": null,
-          "reasoning": "Could not recognize a distinct item clearly enough for sorting. Please try again with a clearer image or different angle.",
-          "isContaminated": false,
-          "position": "unknown"
-        }
-      ]
-    }
-    \`\`\`
-*   Do not include any text before or after the JSON object.
-
-Example for a successful identification:
-{
-  "items": [
-    {
-      "itemName": "Aluminum Can",
-      "primaryBin": "recyclable",
-      "primaryConfidence": 0.98,
-      "secondaryBin": "general-waste",
-      "secondaryConfidence": 0.02,
-      "material": "Aluminum",
-      "reasoning": "Clean aluminum can, typically recyclable.",
-      "isContaminated": false,
-      "position": "center"
-    }
-  ]
-}`;
+        const prompt = window.AppConfig.AI_VISION_PROMPT;
 
         console.log("Sending prompt to AI...");
 
@@ -1668,64 +1665,21 @@ Example for a successful identification:
         if (typeof puter !== 'undefined' && puter.ai) {
             console.log("Using Puter.ai for analysis");
             puter.ai.chat(prompt, imageData)
-                .then(response => {
-                    console.log("Raw AI Response Received:", response);
-                    let aiResult;
-                    let responseContent = '';
-                    try {
-                        if (typeof response === 'string') {
-                            responseContent = response;
-                        } else if (typeof response === 'object' && response !== null) {
-                            responseContent = response.content || response.text || (response.message && response.message.content) || JSON.stringify(response); // Handle various structures
-                        } else { throw new Error("Unexpected AI response format."); }
-
-                        responseContent = String(responseContent).trim().replace(/^```json\s*|```$/g, '').trim();
-
-                        if (!responseContent) { throw new Error("Received empty content from AI after cleaning."); }
-
-                        aiResult = JSON.parse(responseContent);
-                        console.log("Parsed AI Result:", aiResult);
-
-                        if (!aiResult || typeof aiResult !== 'object' || !Array.isArray(aiResult.items)) {
-                            throw new Error("Invalid JSON structure: 'items' array not found or invalid.");
-                        }
-
-                        lastAIResponse = aiResult;
-                        displayAIResults(aiResult.items);
-
-                        // Track successful scan
-                        if (window.easyBinAnalytics && aiResult.items && aiResult.items.length > 0) {
-                            const item = aiResult.items[0];
-                            if (item.primaryBin !== 'error') {
-                                window.easyBinAnalytics.trackScanSuccess(
-                                    item.itemName,
-                                    item.primaryConfidence,
-                                    item.primaryBin,
-                                    userCountry,
-                                    currentLanguage
-                                );
-                            } else {
-                                window.easyBinAnalytics.trackScanFailure(item.reasoning || 'AI identification failed', userCountry, currentLanguage);
-                            }
-                        }
-
-                    } catch (parseError) {
-                        console.error('AI Processing/Parsing Error:', parseError);
-                        console.error('Problematic AI Response Content:', responseContent);
-                        displayError("errorAIStructure", `${parseError.message}. Response: ${responseContent.substring(0, 100)}...`);
-                        lastResultItems = null;
-                        lastAIResponse = null;
-                    }
-                })
+                .then(handleAIResponse)
                 .catch(error => {
                     console.error('AI Call Error:', error);
                     const currentLang = languageSelect.value || 'en';
-                    displayError("errorAIAnalyze", error.message || (translations[currentLang]?.errorUnknownAI || 'Unknown AI error.'));
+                    if (isAuthOrPaymentError(error.message)) {
+                        displayError("errorAIAuthRequired");
+                        highlightApiKeysButton();
+                    } else {
+                        displayError("errorAIAnalyze", error.message || (translations[currentLang]?.errorUnknownAI || 'Unknown AI error.'));
+                    }
                     lastResultItems = null;
                     lastAIResponse = null;
                 })
                 .finally(() => {
-                    // Spinner is managed by displayAIResults/displayError
+                    hideSpinner();
                     scanButton.disabled = false;
                 });
         } else {
@@ -1734,45 +1688,15 @@ Example for a successful identification:
 
             // Call Pollinations.AI for real vision analysis
             callPollinationsAI(prompt, imageData)
-                .then(fallbackResponse => {
-                    console.log("Pollinations AI Response:", fallbackResponse);
-
-                    try {
-                        const aiResult = JSON.parse(fallbackResponse.content);
-                        lastAIResponse = fallbackResponse;
-
-                        if (aiResult.items && aiResult.items.length > 0) {
-                            displayAIResults(aiResult.items);
-
-                            // Save to history (for successful scans)
-                            const item = aiResult.items[0];
-                            if (item.primaryBin !== 'error') {
-                                saveResultToHistory(item, lastImageDataUrl);
-
-                                // Track successful scan
-                                if (window.easyBinAnalytics) {
-                                    window.easyBinAnalytics.trackScanSuccess(
-                                        item.itemName,
-                                        item.primaryConfidence,
-                                        item.primaryBin,
-                                        userCountry,
-                                        currentLanguage
-                                    );
-                                }
-                            }
-                        } else {
-                            displayError("errorAINoItemFound");
-                            lastResultItems = null;
-                        }
-                    } catch (parseError) {
-                        console.error('Pollinations AI JSON Parse Error:', parseError);
-                        displayError("errorAIStructure");
-                        lastResultItems = null;
-                    }
-                })
+                .then(handleAIResponse)
                 .catch(apiError => {
                     console.error("Pollinations AI API Error:", apiError);
-                    displayError("errorAIAnalyze", apiError.message);
+                    if (isAuthOrPaymentError(apiError.message)) {
+                        displayError("errorAIAuthRequired");
+                        highlightApiKeysButton();
+                    } else {
+                        displayError("errorAIAnalyze", apiError.message);
+                    }
                     lastResultItems = null;
                 })
                 .finally(() => {
@@ -2128,22 +2052,52 @@ if (saveKeysButton) {
         const pollinationsKeyInput = document.getElementById('pollinations-key');
         const pollinationsKey = pollinationsKeyInput ? pollinationsKeyInput.value.trim() : '';
 
-        if (openrouterKey) {
-            apiKeyManager.setKey('openrouter', openrouterKey);
-        } else {
-            apiKeyManager.removeKey('openrouter');
+        // Validate any non-empty key before saving so users catch typos / wrong-provider
+        // keys instead of getting silent auth failures later.
+        const toValidate = [
+            ['openrouter', openrouterKey],
+            ['google', googleKey],
+            ['pollinations', pollinationsKey]
+        ];
+        for (const [provider, key] of toValidate) {
+            if (!key) continue;
+            const result = apiKeyManager.validateKeyFormat(provider, key);
+            if (!result.valid) {
+                const originalText = saveKeysButton.textContent;
+                saveKeysButton.textContent = '⚠️ Invalid key';
+                saveKeysButton.classList.add('ring-2', 'ring-red-400');
+                const statusEl = document.getElementById('api-keys-validation-message');
+                if (statusEl) {
+                    statusEl.textContent = result.message;
+                    statusEl.style.display = 'block';
+                } else {
+                    console.warn(`Invalid ${provider} key: ${result.message}`);
+                }
+                setTimeout(() => {
+                    saveKeysButton.textContent = originalText;
+                    saveKeysButton.classList.remove('ring-2', 'ring-red-400');
+                }, 3000);
+                return; // Abort save on first invalid key
+            }
         }
 
-        if (googleKey) {
-            apiKeyManager.setKey('google', googleKey);
-        } else {
-            apiKeyManager.removeKey('google');
-        }
+        // Clear any previous validation message
+        const statusEl = document.getElementById('api-keys-validation-message');
+        if (statusEl) statusEl.style.display = 'none';
 
-        if (pollinationsKey) {
-            apiKeyManager.setKey('pollinations', pollinationsKey);
-        } else {
-            apiKeyManager.removeKey('pollinations');
+        try {
+            apiKeyManager.setKeys({
+                openrouter: openrouterKey,
+                google: googleKey,
+                pollinations: pollinationsKey
+            });
+        } catch (error) {
+            console.error('Unable to persist API keys:', error);
+            if (statusEl) {
+                statusEl.textContent = 'Unable to save API keys in this browser. Check storage settings and try again.';
+                statusEl.style.display = 'block';
+            }
+            return;
         }
 
         // Reinitialize vision client
@@ -2162,7 +2116,17 @@ if (saveKeysButton) {
 if (clearKeysButton) {
     clearKeysButton.addEventListener('click', () => {
         if (confirm('Are you sure you want to clear all API keys?')) {
-            apiKeyManager.clearAll();
+            try {
+                apiKeyManager.clearAll();
+            } catch (error) {
+                console.error('Unable to clear API keys:', error);
+                const statusEl = document.getElementById('api-keys-validation-message');
+                if (statusEl) {
+                    statusEl.textContent = 'Unable to clear API keys from this browser. Check storage settings and try again.';
+                    statusEl.style.display = 'block';
+                }
+                return;
+            }
             if (openrouterKeyInput) openrouterKeyInput.value = '';
             if (googleGeminiKeyInput) googleGeminiKeyInput.value = '';
             const pollinationsKeyInput = document.getElementById('pollinations-key');
@@ -2207,19 +2171,12 @@ function updateActiveProvidersList() {
 
     let html = '<div class="space-y-1">';
 
-    // Free providers (always available)
+    const pollinationsConfigured = configuredKeys.includes('pollinations');
     html += '<div class="flex items-center gap-2">';
-    html += '<span class="text-green-600 dark:text-green-400">✓</span>';
-    html += '<span>Pollinations (Free)</span>';
+    html += `<span class="${pollinationsConfigured ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}">${pollinationsConfigured ? '✓' : '○'}</span>`;
+    html += `<span>Pollinations (2 models; API key ${pollinationsConfigured ? 'configured' : 'required'})</span>`;
     html += '</div>';
-
-    // Pollinations with API key
-    if (configuredKeys.includes('pollinations')) {
-        html += '<div class="flex items-center gap-2">';
-        html += '<span class="text-green-600 dark:text-green-400">✓</span>';
-        html += '<span>Pollinations (With API Key - Better Rate Limits)</span>';
-        html += '</div>';
-    }
+    html += '<p class="text-xs text-gray-500 dark:text-gray-400">Pollinations candidates are checked against the live catalog. Only healthy, non-paid-only image models are used; free allowances depend on your account.</p>';
 
     // Google Gemini
     if (configuredKeys.includes('google')) {
@@ -2233,16 +2190,15 @@ function updateActiveProvidersList() {
     if (configuredKeys.includes('openrouter')) {
         html += '<div class="flex items-center gap-2">';
         html += '<span class="text-green-600 dark:text-green-400">✓</span>';
-        html += '<span>OpenRouter (6 free models)</span>';
+        html += '<span>OpenRouter (Free vision router)</span>';
         html += '</div>';
     }
 
     const totalProviders = providers.length;
-    html += `</div><div class="mt-2 text-xs text-gray-500 dark:text-gray-400">Total: ${totalProviders} providers available</div>`;
+    html += `</div><div class="mt-2 text-xs text-gray-500 dark:text-gray-400">Total: ${totalProviders} providers configured to try</div>`;
 
     activeProvidersList.innerHTML = html;
 }
 
 // Initialize
 updateActiveProvidersList();
-

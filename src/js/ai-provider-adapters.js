@@ -10,6 +10,15 @@ class BaseAdapter {
         }
     }
 
+    getBase64Image(imageData) {
+        if (!imageData.startsWith('data:')) {
+            return imageData;
+        }
+
+        const separatorIndex = imageData.indexOf(',');
+        return separatorIndex === -1 ? imageData : imageData.slice(separatorIndex + 1);
+    }
+
     parseResponse(response) {
         if (!response) {
             throw new Error('Response is required');
@@ -18,7 +27,7 @@ class BaseAdapter {
 }
 
 /**
- * Adapter for Pollinations.AI API (Gemini/Bidara models)
+ * Adapter for Pollinations.AI vision models
  * Uses OpenAI-compatible format
  */
 class PollinationsAdapter extends BaseAdapter {
@@ -30,12 +39,7 @@ class PollinationsAdapter extends BaseAdapter {
     formatRequest(prompt, imageData) {
         super.formatRequest(prompt, imageData);
 
-        // Clean base64 if it has data URL prefix
-        let base64Image = imageData;
-        if (imageData.startsWith('data:')) {
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        }
+        const base64Image = this.getBase64Image(imageData);
 
         return {
             model: this.model,
@@ -94,12 +98,7 @@ class HuggingFaceAdapter extends BaseAdapter {
     formatRequest(prompt, imageData) {
         super.formatRequest(prompt, imageData);
 
-        // Clean base64 if it has data URL prefix
-        let base64Image = imageData;
-        if (imageData.startsWith('data:')) {
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        }
+        const base64Image = this.getBase64Image(imageData);
 
         // Hugging Face format
         return {
@@ -140,12 +139,7 @@ class JinaAdapter extends BaseAdapter {
     formatRequest(prompt, imageData) {
         super.formatRequest(prompt, imageData);
 
-        // Clean base64 if it has data URL prefix
-        let base64Image = imageData;
-        if (imageData.startsWith('data:')) {
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        }
+        const base64Image = this.getBase64Image(imageData);
 
         return {
             image: base64Image,
@@ -180,12 +174,7 @@ class OpenRouterAdapter extends BaseAdapter {
     formatRequest(prompt, imageData) {
         super.formatRequest(prompt, imageData);
 
-        // Clean base64 if it has data URL prefix
-        let base64Image = imageData;
-        if (imageData.startsWith('data:')) {
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        }
+        const base64Image = this.getBase64Image(imageData);
 
         // OpenAI-compatible format (OpenRouter uses this)
         return {
@@ -244,12 +233,7 @@ class GeminiAdapter extends BaseAdapter {
     formatRequest(prompt, imageData) {
         super.formatRequest(prompt, imageData);
 
-        // Clean base64 if it has data URL prefix
-        let base64Image = imageData;
-        if (imageData.startsWith('data:')) {
-            const base64Match = imageData.match(/,(.+)$/);
-            base64Image = base64Match ? base64Match[1] : imageData;
-        }
+        const base64Image = this.getBase64Image(imageData);
 
         // Gemini API format
         return {

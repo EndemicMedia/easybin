@@ -1,5 +1,52 @@
 # Roadmap
 
+## Implementation and Validation Priorities
+
+### Implemented in the current worktree
+- [x] Shared scan prompt and image-data normalization helpers
+- [x] OpenRouter free vision router instead of rotating hardcoded free model IDs
+- [x] Pollinations catalog-based image-model selection, excluding paid-only and unhealthy entries
+- [x] Cached catalog requests and session-level exclusion of retired Pollinations models
+- [x] Atomic API-key saving and explicit browser-storage failure feedback
+- [x] Deterministic browser tests for scan success and authentication failure
+- [x] Shared production response parser with coverage gates; scan recovery,
+  synthetic-key persistence/storage errors, and single-entry history regressions
+- [x] Separate explicitly authorized live vision contract suite
+- [x] Locally compiled utility CSS, HTTP compression, and repeatable lab performance audit
+- [x] Cache the offline fallback and local utility CSS; exercise real worker/cache
+  behavior with an explicit simulated network outage
+- [x] Aligned setup, API, deployment, and API-tester documentation
+
+These are implementation milestones, not deployment claims. Changes must be
+committed, reconciled with the remote branch, and pushed before they are available
+to other users.
+
+### Remaining release requirements
+- [ ] Server-side AI proxy, following Colorverse's credentials separation;
+  validate image requests and enforce origin, access, and usage limits
+- [ ] Authenticated vision tests using authorized keys; separately verify
+  Pollinations account allowances and OpenRouter free-model quotas
+- [ ] Verify current direct Gemini model availability and remove retired IDs
+- [ ] Complete mobile/browser regression runs and eliminate remaining
+  success-shaped skips/catches in tests
+- [ ] Wire and test IndexedDB history storage; the pending history module is
+  not currently loaded or used by the app
+- [ ] Repair and verify offline navigation and pending-scan synchronization;
+  online AI analysis is not available offline
+- [ ] Align and harden production CSP/CORS before public server deployment
+- [ ] Validate batch scanning, environmental statistics, and feedback end to
+  end; existing UI modules do not establish production readiness
+- [ ] Resolve project licensing before describing the project as MIT-licensed
+- [ ] Integrate upstream changes, commit reviewed work, push, and validate the deployed site
+
+### Colorverse parity scope
+
+Catalog caching, alias resolution, non-paid-only filtering, and retired-model
+memory are mirrored for Pollinations. EasyBin additionally requires image input
+and fails closed when eligibility cannot be verified. Colorverse's proxy,
+provider cooldowns, analytics, and catalog generation are not copied; only a
+minimal vision-specific credentials proxy is planned.
+
 ## Future Feature Considerations
 
 ### 🎯 High-Value Features
@@ -81,8 +128,8 @@
 ### 🎨 UI/UX Improvements
 
 #### Modern Interface
-- MagicUI framework integration (see [REDESIGN-GUIDE.md](./REDESIGN-GUIDE.md))
-- Bento Grid layout implementation
+- Existing vanilla-JavaScript effects and Bento Grid layout need mobile and accessibility validation
+- Framework migration remains optional (see [REDESIGN-GUIDE.md](./REDESIGN-GUIDE.md))
 - Enhanced animations and transitions
 - Improved mobile experience
 
@@ -147,5 +194,5 @@
 
 ---
 
-**Last Updated:** January 12, 2026  
+**Last Updated:** November 1, 2026
 **Status:** Active Planning Document

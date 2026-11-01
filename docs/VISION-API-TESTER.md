@@ -16,27 +16,27 @@ GOOGLE_GEMINI_API_KEY=AIzaSy...
 
 ```bash
 # List free OpenRouter vision models
-node vision-api-tester.js list openrouter
+node tools/vision-api-tester.js list openrouter
 
 # List Gemini vision models
-node vision-api-tester.js list gemini
+node tools/vision-api-tester.js list gemini
 ```
 
 ### Test Specific Model
 
 ```bash
 # Test OpenRouter model
-node vision-api-tester.js test openrouter allenai/molmo-2-8b:free
+node tools/vision-api-tester.js test openrouter openrouter/free
 
 # Test Gemini model
-node vision-api-tester.js test gemini models/gemini-flash-lite-latest
+node tools/vision-api-tester.js test gemini models/gemini-flash-lite-latest
 ```
 
 ### Speed Comparison
 
 ```bash
 # Compare Gemini models by speed
-node vision-api-tester.js speed gemini
+node tools/vision-api-tester.js speed gemini
 ```
 
 ## Features
@@ -59,11 +59,11 @@ Results show:
 
 ```bash
 # Discovery workflow
-node vision-api-tester.js list gemini
-node vision-api-tester.js test gemini models/gemini-flash-lite-latest
-node vision-api-tester.js speed gemini
+node tools/vision-api-tester.js list gemini
+node tools/vision-api-tester.js test gemini models/gemini-flash-lite-latest
+node tools/vision-api-tester.js speed gemini
 
 # Find best OpenRouter model
-node vision-api-tester.js list openrouter
-node vision-api-tester.js test openrouter google/gemma-3-12b-it:free
+node tools/vision-api-tester.js list openrouter
+node tools/vision-api-tester.js test openrouter openrouter/free
 ```

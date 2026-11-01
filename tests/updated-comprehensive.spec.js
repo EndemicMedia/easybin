@@ -11,14 +11,15 @@ test.describe('Updated Comprehensive Tests', () => {
 
   test('Application loads with correct initial state', async ({ page }) => {
     // Essential UI elements
-    await expect(page.locator('#app-title-text')).toContainText('Smart Trash Separator');
+    await expect(page.locator('#app-title-text')).toContainText('EasyBin');
     await expect(page.locator('#open-camera-button')).toBeVisible();
-    await expect(page.locator('#scan-button')).toBeVisible();
     await expect(page.locator('#history-button')).toBeVisible();
     
-    // Initial camera state (manual initialization)
+    // Initial camera state (manual initialization): camera hidden and the scan
+    // button hidden inside its container until the user opens the camera.
     await expect(page.locator('#camera')).toHaveClass(/hidden/);
-    await expect(page.locator('#scan-button')).toHaveAttribute('disabled');
+    await expect(page.locator('#identify-button-container')).toHaveClass(/hidden/);
+    await expect(page.locator('#scan-button')).toBeHidden();
     
     console.log('✅ Application loads with correct initial state');
   });
@@ -37,11 +38,11 @@ test.describe('Updated Comprehensive Tests', () => {
   
   test('Country selection works', async ({ page }) => {
     // Change country
-    await page.selectOption('#country-select', 'DE');
+    await page.selectOption('#country-select', 'de');
     
     // Verify selection persisted
     const selectedValue = await page.locator('#country-select').inputValue();
-    expect(selectedValue).toBe('DE');
+    expect(selectedValue).toBe('de');
     
     console.log('✅ Country selection works');
   });
