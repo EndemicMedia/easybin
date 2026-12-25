@@ -4,8 +4,12 @@ compatibility_date = "2026-10-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://endemicmedia.github.io"
-FREE_SCANS_PER_DAY = "10"
-TOTAL_SCANS_PER_DAY = "200"
+FREE_SCANS_PER_DAY = "50"
+TOTAL_SCANS_PER_DAY = "1000"
+# From the Polar dashboard. Both are public identifiers, not secrets.
+# Empty means no subscriptions yet: everyone gets the free allowance.
+POLAR_ORGANIZATION_ID = ""
+POLAR_BENEFIT_ID = ""
 
 [[durable_objects.bindings]]
 name = "SCANS"

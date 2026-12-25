@@ -62,6 +62,9 @@
         async analyze(prompt, imageDataUrl, language) {
             const { endpoint, timeoutMs, retryDelayMs } = this.options;
             const body = JSON.stringify(buildScanRequest(prompt, imageDataUrl, { ...this.options, language }));
+            const licenseKey = this.options.licenseKey?.();
+            const headers = { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' };
+            if (licenseKey) headers['X-License-Key'] = licenseKey;
 
             // One retry, only for gateway/overload errors: every attempt costs quota.
             for (let attempt = 1; ; attempt++) {
@@ -69,7 +72,7 @@
                 try {
                     response = await fetch(endpoint, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' },
+                        headers,
                         body,
                         signal: AbortSignal.timeout(timeoutMs)
                     });

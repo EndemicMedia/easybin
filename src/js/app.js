@@ -468,6 +468,8 @@ function updateUIText(lang = currentLanguage) {
     document.getElementById('instructions-text').innerHTML = `<strong>${t.instructionsTitle || 'How to use:'}</strong> ${t.instructionsText || 'Point your camera...'}`;
     document.getElementById('scan-button-text').textContent = t.scanButtonText || 'Identify Item';
     document.getElementById('history-button-text').textContent = t.historyButtonText || 'Scan History';
+    const upgradeLabel = document.getElementById('upgrade-button-text');
+    if (upgradeLabel) upgradeLabel.textContent = t.upgradeButtonText || 'Upgrade';
     // Update modal title and empty message if modal elements exist
     const modalTitle = document.getElementById('history-modal-title');
     const emptyState = document.getElementById('history-empty-state');
@@ -1534,7 +1536,9 @@ historyModal.addEventListener('click', function (event) {
 // Vision client (Relay; no user key needed)
 const visionClient = new RelayVisionClient({
     endpoint: window.AppConfig.SCAN_ENDPOINT,
-    model: window.AppConfig.SCAN_MODEL
+    model: window.AppConfig.SCAN_MODEL,
+    // The key goes only to our proxy, never to Relay itself.
+    licenseKey: () => (window.AppConfig.UPGRADE_URL ? window.Upgrade.licenseKey() : null)
 });
 
 function handleAIResponse(response) {
@@ -1575,6 +1579,7 @@ function showScanError(error) {
     }
     lastResultItems = null;
     lastAIResponse = null;
+    if (error.code === 'limit') window.Upgrade.open();
 }
 
 scanButton.onclick = function () {

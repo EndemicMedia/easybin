@@ -47,6 +47,7 @@
       "./src/js/relay-client.js": { "lines": 95, "branches": 85 },
       "./src/js/impact.js": { "lines": 95, "branches": 80 },
       "./proxy/scan-proxy.js": { "lines": 95, "branches": 80 },
+      "./src/js/upgrade.js": { "lines": 90, "branches": 70 },
       "./tools/server.js": { "lines": 85 }
     },
     "testEnvironment": "jsdom",

@@ -22,6 +22,7 @@ const STATIC_ASSETS = [
   'src/js/relay-client.js',
   'src/js/ai-response-parser.js',
   'src/js/impact.js',
+  'src/js/upgrade.js',
   'src/js/image-compression.js',
   'manifest.json'
 ];

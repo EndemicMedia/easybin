@@ -69,3 +69,9 @@ test.each([
     fetch.mockResolvedValue(ok(body));
     await expect(client().analyze('p', IMAGE)).rejects.toMatchObject({ code: 'failed' });
 });
+
+test('sends a subscription key only when there is one', async () => {
+    fetch.mockResolvedValue(answer);
+    await new RelayVisionClient({ endpoint: 'https://proxy.test/scan', model: 'm', licenseKey: () => 'K' }).analyze('p', IMAGE);
+    expect(fetch.mock.calls[0][1].headers['X-License-Key']).toBe('K');
+});

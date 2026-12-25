@@ -15,6 +15,13 @@ const appConfig = {
     SCAN_MODEL: 'deepseek-v4.1-flash',
 
     /**
+     * Subscription checkout (Polar checkout link) and customer portal. The
+     * Upgrade button appears once UPGRADE_URL is set; it needs the proxy.
+     */
+    UPGRADE_URL: '',
+    PORTAL_URL: '',
+
+    /**
      * AI vision prompt sent with every scan.
      * Update here to iterate on classification quality without touching
      * the core scan logic in app.js.

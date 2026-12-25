@@ -95,5 +95,50 @@ test('default limits apply when none are configured, and unknown clients share o
     const take = jest.spyOn(quota, 'take');
     const anonymous = new Request('https://proxy.test/', { method: 'POST', headers: { Origin: ORIGIN }, body: scanBody });
     await handleScan(anonymous, { ALLOWED_ORIGINS: ORIGIN }, { quota, fetchImpl: upstream(), now: new Date('2026-12-25T00:00:00Z') });
-    expect(take.mock.calls).toEqual([['2026-12-25:unknown', 10], ['2026-12-25:total', 200]]);
+    expect(take.mock.calls).toEqual([['2026-12-25:unknown', 50], ['2026-12-25:total', 1000]]);
+});
+
+describe('subscriptions', () => {
+    const paid = { ...env, FREE_SCANS_PER_DAY: '0', POLAR_ORGANIZATION_ID: 'org', POLAR_BENEFIT_ID: 'benefit' };
+    const withKey = (key, url = 'https://proxy.test/scan', body = scanBody) => new Request(url, {
+        method: 'POST', headers: { Origin: ORIGIN, 'X-License-Key': key }, body
+    });
+    const services = polar => jest.fn(async url =>
+        url.includes('polar.sh') ? polar() : new Response('{"content":[]}', { status: 200 }));
+    const granted = () => new Response('{"status":"granted"}', { status: 200 });
+
+    test('a valid key scans without using any allowance', async () => {
+        const quota = memoryQuota();
+        const fetchImpl = services(granted);
+        const response = await handleScan(withKey('K'), paid, { quota, fetchImpl });
+        expect(response.status).toBe(200);
+        expect(response.headers.get('X-License-Status')).toBe('active');
+        expect(quota.used.size).toBe(0);
+        const [url, init] = fetchImpl.mock.calls[0];
+        expect(url).toBe('https://api.polar.sh/v1/customer-portal/license-keys/validate');
+        expect(JSON.parse(init.body)).toEqual({ key: 'K', organization_id: 'org', benefit_id: 'benefit' });
+        expect(fetchImpl.mock.calls[1][1].body).not.toContain('"K"');
+    });
+
+    test.each([
+        ['revoked', () => new Response('{}', { status: 404 }), 'invalid'],
+        ['disabled', () => new Response('{"status":"disabled"}', { status: 200 }), 'invalid'],
+        ['Polar error', () => new Response('', { status: 500 }), 'unknown'],
+        ['Polar down', () => { throw new Error('down'); }, 'unknown']
+    ])('a key that cannot be confirmed gets only the free allowance (%s)', async (_, polar, status) => {
+        const fetchImpl = services(polar);
+        const limited = await handleScan(withKey('K'), paid, { quota: memoryQuota(), fetchImpl });
+        expect(limited.status).toBe(429);
+        const free = await handleScan(withKey('K'), { ...paid, FREE_SCANS_PER_DAY: '1' }, { quota: memoryQuota(), fetchImpl });
+        expect(free.headers.get('X-License-Status')).toBe(status);
+    });
+
+    test('checks a key on request, without spending or needing a picture', async () => {
+        const check = async (key, settings = paid) => (await handleScan(
+            withKey(key, 'https://proxy.test/license', ''), settings, { quota: memoryQuota(), fetchImpl: services(granted) })).json();
+        expect(await check('K')).toEqual({ status: 'active' });
+        expect(await check('x'.repeat(201))).toEqual({ status: 'invalid' });
+        expect(await check('')).toEqual({ status: 'invalid' });
+        expect(await check('K', env)).toEqual({ status: 'unknown' });
+    });
 });

@@ -1,7 +1,8 @@
 /**
  * Quota proxy in front of Relay. It holds the Relay key, enforces a free daily
- * limit per client address and in total, and builds the upstream request
- * itself, so it cannot be used as a general-purpose model endpoint.
+ * limit per client address and for all free users together, lets subscribers
+ * through without a limit, and builds the upstream request itself, so it cannot
+ * be used as a general-purpose model endpoint.
  */
 const appConfig = require('../src/js/config');
 const { buildScanRequest } = require('../src/js/relay-client');
@@ -11,6 +12,32 @@ const MAX_BODY_BYTES = 1_500_000;
 
 function nextUtcMidnight(now) {
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+}
+
+/**
+ * Asks Polar whether a subscription key is valid. The endpoint is public, so no
+ * secret is involved. Polar answers 404 once a subscription has ended.
+ * @returns {Promise<'active'|'invalid'|'unknown'>}
+ */
+async function licenseStatus(key, env, fetchImpl) {
+    if (!env.POLAR_ORGANIZATION_ID) return 'unknown';
+    if (key.length > 200) return 'invalid';
+    try {
+        const response = await fetchImpl(`${env.POLAR_API || 'https://api.polar.sh'}/v1/customer-portal/license-keys/validate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                key,
+                organization_id: env.POLAR_ORGANIZATION_ID,
+                ...(env.POLAR_BENEFIT_ID ? { benefit_id: env.POLAR_BENEFIT_ID } : {})
+            })
+        });
+        if (response.status === 404 || response.status === 422) return 'invalid';
+        if (!response.ok) return 'unknown';
+        return (await response.json()).status === 'granted' ? 'active' : 'invalid';
+    } catch (_) {
+        return 'unknown';
+    }
 }
 
 function reply(status, body, cors, extra = {}) {
@@ -25,7 +52,8 @@ const fail = (status, code, message, cors, extra) =>
 
 /**
  * @param {Request} request
- * @param {object} env  RELAY_API_KEY, ALLOWED_ORIGINS, FREE_SCANS_PER_DAY, TOTAL_SCANS_PER_DAY
+ * @param {object} env  RELAY_API_KEY, ALLOWED_ORIGINS,
+ *   FREE_SCANS_PER_DAY, TOTAL_SCANS_PER_DAY, POLAR_ORGANIZATION_ID, POLAR_BENEFIT_ID
  * @param {object} deps quota.take(name, limit) -> bool, quota.refund(name)
  */
 async function handleScan(request, env, { quota, fetchImpl = fetch, now = new Date() }) {
@@ -36,12 +64,18 @@ async function handleScan(request, env, { quota, fetchImpl = fetch, now = new Da
     const cors = {
         'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'content-type, anthropic-version',
-        'Access-Control-Expose-Headers': 'X-RateLimit-Reset',
+        'Access-Control-Allow-Headers': 'content-type, anthropic-version, x-license-key',
+        'Access-Control-Expose-Headers': 'X-RateLimit-Reset, X-License-Status',
         Vary: 'Origin'
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return fail(405, 'method_not_allowed', 'Use POST', cors);
+
+    const key = (request.headers.get('X-License-Key') || '').trim();
+    const license = key ? await licenseStatus(key, env, fetchImpl) : null;
+    if (new URL(request.url).pathname.endsWith('/license')) {
+        return reply(200, { status: license || 'invalid' }, cors);
+    }
 
     const text = await request.text();
     if (text.length > MAX_BODY_BYTES) return fail(413, 'too_large', 'Image too large', cors);
@@ -59,17 +93,23 @@ async function handleScan(request, env, { quota, fetchImpl = fetch, now = new Da
         return fail(400, 'invalid_request', 'Expected one image', cors);
     }
 
-    const reset = { 'X-RateLimit-Reset': nextUtcMidnight(now) };
-    const day = now.toISOString().slice(0, 10);
-    const client = `${day}:${request.headers.get('CF-Connecting-IP') || 'unknown'}`;
-    const total = `${day}:total`;
+    // Subscribers have no limit. Everyone else, including a lapsed or
+    // unverifiable key, uses the free allowance.
+    const charged = [];
+    if (license !== 'active') {
+        const reset = { 'X-RateLimit-Reset': nextUtcMidnight(now) };
+        const day = now.toISOString().slice(0, 10);
+        const client = `${day}:${request.headers.get('CF-Connecting-IP') || 'unknown'}`;
+        const total = `${day}:total`;
 
-    if (!await quota.take(client, Number(env.FREE_SCANS_PER_DAY || 10))) {
-        return fail(429, 'daily_cap_exceeded', 'Free daily limit reached', cors, reset);
-    }
-    if (!await quota.take(total, Number(env.TOTAL_SCANS_PER_DAY || 200))) {
-        await quota.refund(client);
-        return fail(429, 'daily_cap_exceeded', 'Daily limit for all users reached', cors, reset);
+        if (!await quota.take(client, Number(env.FREE_SCANS_PER_DAY || 50))) {
+            return fail(429, 'daily_cap_exceeded', 'Free daily limit reached', cors, reset);
+        }
+        if (!await quota.take(total, Number(env.TOTAL_SCANS_PER_DAY || 1000))) {
+            await quota.refund(client);
+            return fail(429, 'daily_cap_exceeded', 'Daily limit for all free users reached', cors, reset);
+        }
+        charged.push(client, total);
     }
 
     let upstream;
@@ -89,13 +129,12 @@ async function handleScan(request, env, { quota, fetchImpl = fetch, now = new Da
 
     // Failed scans are not charged to the user or the total.
     if (!upstream || !upstream.ok) {
-        await quota.refund(client);
-        await quota.refund(total);
+        for (const name of charged) await quota.refund(name);
         return fail(503, 'upstream_unavailable', 'The service is busy', cors);
     }
     return new Response(await upstream.text(), {
         status: 200,
-        headers: { 'Content-Type': 'application/json', ...cors }
+        headers: { 'Content-Type': 'application/json', ...cors, ...(license ? { 'X-License-Status': license } : {}) }
     });
 }
 
