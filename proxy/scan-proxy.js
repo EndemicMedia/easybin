@@ -14,27 +14,28 @@ function nextUtcMidnight(now) {
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
 }
 
+// Membership states Whop treats as paid up. past_due is its payment grace period.
+const PAID_STATUSES = ['active', 'trialing', 'completed', 'past_due'];
+
 /**
- * Asks Polar whether a subscription key is valid. The endpoint is public, so no
- * secret is involved. Polar answers 404 once a subscription has ended.
+ * Asks Whop whether a license key belongs to a paid membership of our product.
+ * A cancelled subscription stays active until the paid period ends.
  * @returns {Promise<'active'|'invalid'|'unknown'>}
  */
 async function licenseStatus(key, env, fetchImpl) {
-    if (!env.POLAR_ORGANIZATION_ID) return 'unknown';
+    if (!env.WHOP_API_KEY || !env.WHOP_PRODUCT_ID) return 'unknown';
     if (key.length > 200) return 'invalid';
     try {
-        const response = await fetchImpl(`${env.POLAR_API || 'https://api.polar.sh'}/v1/customer-portal/license-keys/validate`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                key,
-                organization_id: env.POLAR_ORGANIZATION_ID,
-                ...(env.POLAR_BENEFIT_ID ? { benefit_id: env.POLAR_BENEFIT_ID } : {})
-            })
+        const response = await fetchImpl(`${env.WHOP_API || 'https://api.whop.com/api/v1'}/memberships/${encodeURIComponent(key)}`, {
+            headers: { Authorization: `Bearer ${env.WHOP_API_KEY}` }
         });
-        if (response.status === 404 || response.status === 422) return 'invalid';
+        if (response.status === 404) return 'invalid';
         if (!response.ok) return 'unknown';
-        return (await response.json()).status === 'granted' ? 'active' : 'invalid';
+        const membership = await response.json();
+        // Whop also looks memberships up by id; only the license key itself counts.
+        const ours = membership.license_key === key &&
+            (membership.product_id || membership.product?.id) === env.WHOP_PRODUCT_ID;
+        return ours && PAID_STATUSES.includes(membership.status) ? 'active' : 'invalid';
     } catch (_) {
         return 'unknown';
     }
@@ -53,7 +54,7 @@ const fail = (status, code, message, cors, extra) =>
 /**
  * @param {Request} request
  * @param {object} env  RELAY_API_KEY, ALLOWED_ORIGINS,
- *   FREE_SCANS_PER_DAY, TOTAL_SCANS_PER_DAY, POLAR_ORGANIZATION_ID, POLAR_BENEFIT_ID
+ *   FREE_SCANS_PER_DAY, TOTAL_SCANS_PER_DAY, WHOP_API_KEY, WHOP_PRODUCT_ID
  * @param {object} deps quota.take(name, limit) -> bool, quota.refund(name)
  */
 async function handleScan(request, env, { quota, fetchImpl = fetch, now = new Date() }) {

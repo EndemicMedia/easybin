@@ -6,10 +6,10 @@ compatibility_date = "2026-10-01"
 ALLOWED_ORIGINS = "https://endemicmedia.github.io"
 FREE_SCANS_PER_DAY = "50"
 TOTAL_SCANS_PER_DAY = "1000"
-# From the Polar dashboard. Both are public identifiers, not secrets.
-# Empty means no subscriptions yet: everyone gets the free allowance.
-POLAR_ORGANIZATION_ID = ""
-POLAR_BENEFIT_ID = ""
+# The Whop product sold as the subscription (prod_...), not a secret. Also add
+# the secret WHOP_API_KEY with `wrangler secret put`. While either is missing,
+# everyone gets the free allowance.
+WHOP_PRODUCT_ID = ""
 
 [[durable_objects.bindings]]
 name = "SCANS"

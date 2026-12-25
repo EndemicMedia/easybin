@@ -99,46 +99,50 @@ test('default limits apply when none are configured, and unknown clients share o
 });
 
 describe('subscriptions', () => {
-    const paid = { ...env, FREE_SCANS_PER_DAY: '0', POLAR_ORGANIZATION_ID: 'org', POLAR_BENEFIT_ID: 'benefit' };
+    const paid = { ...env, FREE_SCANS_PER_DAY: '0', WHOP_API_KEY: 'whop-secret', WHOP_PRODUCT_ID: 'prod_1' };
     const withKey = (key, url = 'https://proxy.test/scan', body = scanBody) => new Request(url, {
         method: 'POST', headers: { Origin: ORIGIN, 'X-License-Key': key }, body
     });
-    const services = polar => jest.fn(async url =>
-        url.includes('polar.sh') ? polar() : new Response('{"content":[]}', { status: 200 }));
-    const granted = () => new Response('{"status":"granted"}', { status: 200 });
+    const services = whop => jest.fn(async url =>
+        url.includes('whop.com') ? whop() : new Response('{"content":[]}', { status: 200 }));
+    const membership = (changes = {}) => () => new Response(JSON.stringify(
+        { status: 'active', license_key: 'K/1', product: { id: 'prod_1' }, ...changes }), { status: 200 });
 
-    test('a valid key scans without using any allowance', async () => {
+    test.each(['active', 'trialing', 'past_due', 'completed'])('a %s membership scans without using any allowance', async status => {
         const quota = memoryQuota();
-        const fetchImpl = services(granted);
-        const response = await handleScan(withKey('K'), paid, { quota, fetchImpl });
+        const fetchImpl = services(membership({ status }));
+        const response = await handleScan(withKey('K/1'), paid, { quota, fetchImpl });
         expect(response.status).toBe(200);
         expect(response.headers.get('X-License-Status')).toBe('active');
         expect(quota.used.size).toBe(0);
         const [url, init] = fetchImpl.mock.calls[0];
-        expect(url).toBe('https://api.polar.sh/v1/customer-portal/license-keys/validate');
-        expect(JSON.parse(init.body)).toEqual({ key: 'K', organization_id: 'org', benefit_id: 'benefit' });
-        expect(fetchImpl.mock.calls[1][1].body).not.toContain('"K"');
+        expect(url).toBe('https://api.whop.com/api/v1/memberships/K%2F1');
+        expect(init.headers.Authorization).toBe('Bearer whop-secret');
+        expect(fetchImpl.mock.calls[1][1].body).not.toContain('K/1');
     });
 
     test.each([
-        ['revoked', () => new Response('{}', { status: 404 }), 'invalid'],
-        ['disabled', () => new Response('{"status":"disabled"}', { status: 200 }), 'invalid'],
-        ['Polar error', () => new Response('', { status: 500 }), 'unknown'],
-        ['Polar down', () => { throw new Error('down'); }, 'unknown']
-    ])('a key that cannot be confirmed gets only the free allowance (%s)', async (_, polar, status) => {
-        const fetchImpl = services(polar);
-        const limited = await handleScan(withKey('K'), paid, { quota: memoryQuota(), fetchImpl });
+        ['cancelled', membership({ status: 'canceled' }), 'invalid'],
+        ['expired', membership({ status: 'expired' }), 'invalid'],
+        ['another product', membership({ product: { id: 'prod_2' } }), 'invalid'],
+        ['a membership id, not a key', membership({ license_key: 'other' }), 'invalid'],
+        ['unknown', () => new Response('{}', { status: 404 }), 'invalid'],
+        ['Whop refuses our key', () => new Response('', { status: 403 }), 'unknown'],
+        ['Whop down', () => { throw new Error('down'); }, 'unknown']
+    ])('anything else gets only the free allowance (%s)', async (_, whop, status) => {
+        const fetchImpl = services(whop);
+        const limited = await handleScan(withKey('K/1'), paid, { quota: memoryQuota(), fetchImpl });
         expect(limited.status).toBe(429);
-        const free = await handleScan(withKey('K'), { ...paid, FREE_SCANS_PER_DAY: '1' }, { quota: memoryQuota(), fetchImpl });
+        const free = await handleScan(withKey('K/1'), { ...paid, FREE_SCANS_PER_DAY: '1' }, { quota: memoryQuota(), fetchImpl });
         expect(free.headers.get('X-License-Status')).toBe(status);
     });
 
     test('checks a key on request, without spending or needing a picture', async () => {
         const check = async (key, settings = paid) => (await handleScan(
-            withKey(key, 'https://proxy.test/license', ''), settings, { quota: memoryQuota(), fetchImpl: services(granted) })).json();
-        expect(await check('K')).toEqual({ status: 'active' });
+            withKey(key, 'https://proxy.test/license', ''), settings, { quota: memoryQuota(), fetchImpl: services(membership()) })).json();
+        expect(await check('K/1')).toEqual({ status: 'active' });
         expect(await check('x'.repeat(201))).toEqual({ status: 'invalid' });
         expect(await check('')).toEqual({ status: 'invalid' });
-        expect(await check('K', env)).toEqual({ status: 'unknown' });
+        expect(await check('K/1', env)).toEqual({ status: 'unknown' });
     });
 });

@@ -21,21 +21,23 @@ Limits are in `wrangler.toml` (UTC days): `FREE_SCANS_PER_DAY` per user and
 `TOTAL_SCANS_PER_DAY` for all free users together, as a guard for the shared
 Relay quota. A "user" is an IP address, so people behind one connection share it.
 
-## Subscriptions (Polar)
+## Subscriptions (Whop)
 
-[Polar](https://polar.sh) sells the subscription as merchant of record (it
-collects and pays VAT). No secret is needed.
-
-1. Create a Polar organisation and finish its payout verification.
-2. Create a monthly product with a "License Keys" benefit, then a checkout link.
-3. Put the organisation id and benefit id in `wrangler.toml` and deploy again.
-4. In `src/js/config.js` set `UPGRADE_URL` to the checkout link and `PORTAL_URL`
-   to `https://polar.sh/<organisation>/portal`, then publish. The Upgrade button
+1. In Whop, create a product with a monthly price and add the **Software** app to
+   it, so every buyer gets a license key.
+2. Under Developer, create an Account API key with only `member:basic:read`, then
+   `npx wrangler secret put WHOP_API_KEY`. It must never be in the app or the
+   repository.
+3. Put the product id (`prod_...`) in `wrangler.toml` and deploy again.
+4. In `src/js/config.js` set `UPGRADE_URL` to the plan's checkout link
+   (`https://whop.com/checkout/plan_...`), then publish. The Upgrade button
    appears.
+5. In Whop's tax settings choose whether Whop collects **and remits** EU VAT;
+   otherwise remitting it is your job.
 
-The buyer finds the key in the Polar portal and pastes it into the app. When the
-subscription ends Polar revokes the key and the free limit applies again. To try
-it without money, use a sandbox organisation and add
-`POLAR_API = "https://sandbox-api.polar.sh"`.
+The buyer finds the key in their Whop orders and pastes it into the app. A
+cancelled subscription keeps working until the paid period ends. To try it
+without money, use sandbox.whop.com and add
+`WHOP_API = "https://sandbox-api.whop.com/api/v1"`.
 
 A key is not tied to a device, so a shared key works for everyone who has it.

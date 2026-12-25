@@ -15,7 +15,7 @@ const appConfig = {
     SCAN_MODEL: 'deepseek-v4.1-flash',
 
     /**
-     * Subscription checkout (Polar checkout link) and customer portal. The
+     * Whop checkout link for the subscription, and where buyers manage it. The
      * Upgrade button appears once UPGRADE_URL is set; it needs the proxy.
      */
     UPGRADE_URL: '',

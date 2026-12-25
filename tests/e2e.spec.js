@@ -368,10 +368,10 @@ test.describe('EasyBin E2E Tests', () => {
     await expect(page.locator('#upgrade-button')).toBeHidden();
     await page.route('https://llm.endemicmedia.com/v1/messages', route =>
       route.fulfill({ status: 429, json: { error: { code: 'daily_cap_exceeded', message: 'cap' } } }));
-    await page.evaluate(() => { window.AppConfig.UPGRADE_URL = 'https://buy.polar.sh/test'; });
+    await page.evaluate(() => { window.AppConfig.UPGRADE_URL = 'https://whop.com/checkout/plan_test'; });
     await openCamera(page);
     await page.locator('#scan-button').click();
     await expect(page.locator('#upgrade-modal')).toContainText('Unlimited scans');
-    await expect(page.locator('#upgrade-subscribe')).toHaveAttribute('href', 'https://buy.polar.sh/test');
+    await expect(page.locator('#upgrade-subscribe')).toHaveAttribute('href', 'https://whop.com/checkout/plan_test');
   });
 });
