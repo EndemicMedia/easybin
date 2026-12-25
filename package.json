@@ -39,12 +39,14 @@
   "jest": {
     "collectCoverageFrom": [
       "src/js/*.js",
+      "proxy/scan-proxy.js",
       "tools/server.js"
     ],
     "coverageThreshold": {
       "./src/js/ai-response-parser.js": { "lines": 100, "branches": 95 },
-      "./src/js/ai-vision-client.js": { "lines": 90, "branches": 80 },
-      "./src/js/api-key-manager.js": { "lines": 80, "branches": 80 },
+      "./src/js/relay-client.js": { "lines": 95, "branches": 85 },
+      "./src/js/impact.js": { "lines": 95, "branches": 80 },
+      "./proxy/scan-proxy.js": { "lines": 95, "branches": 80 },
       "./tools/server.js": { "lines": 85 }
     },
     "testEnvironment": "jsdom",

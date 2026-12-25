@@ -3,7 +3,7 @@ const appConfig = require('../../src/js/config');
 describe('App configuration', () => {
     test('includes the shared configuration in the service-worker cache', () => {
         const source = require('fs').readFileSync(require('path').join(__dirname, '../../sw.js'), 'utf8');
-        expect(source).toContain("'/src/js/config.js'");
+        expect(source).toContain("'src/js/config.js'");
     });
 
     test('exports the shared waste analysis prompt', () => {

@@ -30,6 +30,7 @@ let identifyButtonShowTimer;
 
 // --- UI Update Functions ---
 function showSpinner() {
+    clearError();
     // Create loading overlay on camera instead of results panel
     const cameraContainer = document.getElementById('camera-container');
     console.log('showSpinner called, camera container:', cameraContainer);
@@ -145,17 +146,15 @@ function hideCameraLoading() {
 }
 
 function displayError(messageKey, detail = '') {
-    // This function displays errors *outside* the result card (e.g., camera failure)
+    // Errors are shown above the status line, which stays in place.
     const lang = currentLanguage;
     const message = translations[lang]?.[messageKey] || translations.en[messageKey] || messageKey;
-    outputDiv.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                            <strong class="font-bold">Error:</strong>
-                            <span class="block sm:inline">${message} ${detail}</span>
-                          </div>
-                          <div id="app-status" class="text-center text-sm text-gray-500 py-2 mt-2">
-                            <i class="fas fa-exclamation-triangle text-red-500 mr-1" aria-hidden="true"></i>
-                            Error occurred
-                          </div>`;
+    clearError();
+    const alertBox = document.createElement('div');
+    alertBox.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-2';
+    alertBox.setAttribute('role', 'alert');
+    alertBox.textContent = `${message} ${detail}`.trim();
+    outputDiv.prepend(alertBox);
     // Don't hide result card on error - keep welcome state visible
     const welcomeState = document.getElementById('welcome-state');
     const resultContent = document.getElementById('result-content');
@@ -164,6 +163,10 @@ function displayError(messageKey, detail = '') {
     resultCard.classList.remove('hidden'); // Keep card visible to show welcome state
     scanButton.disabled = false;
     updateAppStatus('Error occurred', 'error');
+}
+
+function clearError() {
+    outputDiv.querySelector('[role="alert"]')?.remove();
 }
 
 // Helper to generate bin details
@@ -183,11 +186,13 @@ function generateBinDetails(binType, material, country) {
 
     // Determine Material Summary (in UI language) - Use UI language keys first
     const materialLower = material ? material.toLowerCase() : '';
-    if (materialLower.includes('paper') || materialLower.includes('cardboard')) {
+    if (binType === 'hazardous') {
+        headerMaterialSummary = t_ui.materialHazardous || t_region_en.materialHazardous;
+    } else if (materialLower.includes('paper') || materialLower.includes('cardboard')) {
         headerMaterialSummary = t_ui.materialPaper || t_region_en.materialPaper;
     } else if (materialLower.includes('glass')) {
         headerMaterialSummary = t_ui.materialGlass || t_region_en.materialGlass;
-    } else if (materialLower.includes('plastic') || materialLower.includes('pet')) {
+    } else if (materialLower.includes('plastic') || /\bpet\b/.test(materialLower)) {
         headerMaterialSummary = t_ui.materialPlastic || t_region_en.materialPlastic;
     } else if (materialLower.includes('metal') || materialLower.includes('aluminum') || materialLower.includes('steel')) {
         headerMaterialSummary = t_ui.materialMetal || t_region_en.materialMetal;
@@ -213,7 +218,7 @@ function generateBinDetails(binType, material, country) {
                     binNameKey = 'binNameRecyclingBR_Paper';
                     binIconClass = 'fa-file-alt'; // Paper icon
                     specificInstructionKey = 'instructionRecyclingBR_Paper';
-                } else if (materialLower.includes('plastic') || materialLower.includes('pet')) {
+                } else if (materialLower.includes('plastic') || /\bpet\b/.test(materialLower)) {
                     binColorClassKey = 'br-recyclable-plastic';
                     binNameKey = 'binNameRecyclingBR_Plastic';
                     binIconClass = 'fa-bottle-water'; // Plastic icon
@@ -382,24 +387,6 @@ function escapeHTML(value) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-}
-
-// Detect AI failures caused by missing/insufficient API credentials so we can
-// show actionable guidance instead of a generic error. The free Pollinations
-// tier now requires an API key (and credits) for vision requests, surfacing as
-// HTTP 401 (UNAUTHORIZED) or 402 (PAYMENT_REQUIRED / "Insufficient balance").
-function isAuthOrPaymentError(message) {
-    if (!message) return false;
-    return /\b401\b|\b402\b|\b403\b|unauthorized|authentication required|insufficient balance|payment[_ ]required|api key/i
-        .test(String(message));
-}
-
-// Briefly draw attention to the API Keys button so users know where to fix it.
-function highlightApiKeysButton() {
-    const btn = document.getElementById('api-keys-button');
-    if (!btn) return;
-    btn.classList.add('animate-pulse', 'ring-2', 'ring-yellow-400');
-    setTimeout(() => btn.classList.remove('animate-pulse', 'ring-2', 'ring-yellow-400'), 6000);
 }
 
 // Helper function to generate appropriate instruction text
@@ -637,7 +624,7 @@ function displayAIResults(items) {
     } = item;
 
     // Generate details based on the identification
-    const details = generateBinDetails(primaryBin, material, userCountry);
+    const details = generateBinDetails(window.Impact.effectiveBin(item), material, userCountry);
     const { binColorClassKey, regionalBinName, uiBinName, binIconClass, headerMaterialSummary, specificInstructionKey } = details;
 
     // Get Tailwind classes
@@ -674,9 +661,7 @@ function displayAIResults(items) {
     itemName.textContent = detectedItemName || t.materialMixed || "Identified Item"; // Use generic name if AI fails
 
     // Clear previous dynamic content
-    const detailsContainer = document.querySelector('.item-details');
-    const oldDynamicElements = detailsContainer.querySelectorAll('.dynamic-result-element');
-    oldDynamicElements.forEach(el => el.remove());
+    removeDynamicElements();
 
     let lastInsertedElement = itemName;
 
@@ -697,6 +682,7 @@ function displayAIResults(items) {
     }
 
     // --- Update Instructions ---
+    // Dirty recyclables need the original bin type to get the explanatory text.
     const { instructionText: generatedInstructionText } = generateInstructionText(item, details);
     binInstructions.innerHTML = generatedInstructionText;
     binInstructions.className = `bin-instructions text-base font-medium mt-4 mb-3 p-4 rounded-r-md border-l-4 ${borderColorClass}`;
@@ -765,6 +751,10 @@ function displayAIResults(items) {
 
 }
 
+function removeDynamicElements() {
+    document.querySelectorAll('#result-content .dynamic-result-element').forEach(el => el.remove());
+}
+
 // Helper to create dynamic elements consistently
 function createDynamicElement(id, classNames) {
     const el = document.createElement('div');
@@ -807,9 +797,7 @@ function displayFailureResult(failureName, failureReasoning) {
 
     itemName.textContent = failureName;
 
-    const detailsContainer = document.querySelector('.item-details');
-    const oldDynamicElements = detailsContainer.querySelectorAll('.dynamic-result-element');
-    oldDynamicElements.forEach(el => el.remove());
+    removeDynamicElements();
 
     binInstructions.style.display = 'none';
     detailsHr.style.display = 'none';
@@ -834,6 +822,8 @@ function handleFeedback(isCorrect) {
     if (feedbackContainer) {
         feedbackContainer.innerHTML = `<small class="text-gray-600">Thank you for your feedback!</small>`;
     }
+
+    window.Impact.recordFeedback(isCorrect);
 
     // Track feedback
     if (window.easyBinAnalytics && lastResultItems && lastResultItems.length > 0) {
@@ -923,6 +913,7 @@ function saveResultToHistory(itemData, imageDataUrl) {
                     primaryBin: itemData.primaryBin,
                     primaryConfidence: itemData.primaryConfidence,
                     material: itemData.material,
+                    isContaminated: itemData.isContaminated === true,
                 },
                 image: compressedImage,
                 language: currentLanguage,
@@ -935,6 +926,7 @@ function saveResultToHistory(itemData, imageDataUrl) {
 
             try {
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+                renderRecentHistory();
                 console.log("History saved successfully.");
             } catch (e) {
                 console.error("Error saving history to localStorage:", e);
@@ -1021,8 +1013,7 @@ function handleRetake() {
     // Keep result card visible to show welcome state
     resultCard.classList.remove('hidden');
 
-    // Clear the output div
-    outputDiv.innerHTML = '';
+    clearError();
 
     // Reset the last result items
     lastResultItems = null;
@@ -1055,17 +1046,27 @@ function handleRetake() {
 }
 
 // Function to handle share results
+function shareText(item) {
+    const bin = generateBinDetails(window.Impact.effectiveBin(item), item.material, userCountry).uiBinName;
+    return `${item.itemName}: ${bin} (${Math.round(item.primaryConfidence * 100)}% confidence).`;
+}
+
+function currentResult() {
+    const item = lastResultItems?.[0];
+    return item && item.primaryBin !== 'error' ? item : null;
+}
+
 function handleShare() {
     // Check if Web Share API is supported
     if (navigator.share) {
         // Get the current result data
-        const item = lastResultItems?.[0];
+        const item = currentResult();
         if (!item) return;
 
         // Create share data
         const shareData = {
             title: 'EasyBin Waste Sorting Result',
-            text: `I identified a ${item.itemName} as ${item.primaryBin} waste with ${Math.round(item.primaryConfidence * 100)}% confidence.`,
+            text: shareText(item),
             url: window.location.href
         };
 
@@ -1073,16 +1074,17 @@ function handleShare() {
         navigator.share(shareData)
             .then(() => console.log('Share successful'))
             .catch((error) => {
+                // Closing the share sheet is not a failure.
+                if (error.name === 'AbortError') return;
                 console.error('Error sharing:', error);
-                // Fallback to clipboard copy if share fails
                 fallbackToClipboard(shareData);
             });
     } else {
         // Web Share API not supported, fallback to clipboard
-        const item = lastResultItems?.[0];
+        const item = currentResult();
         if (!item) return;
 
-        const fallbackText = `I identified a ${item.itemName} as ${item.primaryBin} waste with ${Math.round(item.primaryConfidence * 100)}% confidence. Check out EasyBin for smart waste sorting!`;
+        const fallbackText = `${shareText(item)} ${window.location.href}`;
         fallbackToClipboard({ text: fallbackText });
     }
 }
@@ -1169,7 +1171,7 @@ function handleSaveToPhotos() {
     context.stroke();
 
     // Get the current result data
-    const item = lastResultItems?.[0];
+    const item = currentResult();
     if (!item) {
         alert('No results to save. Please scan an item first.');
         return;
@@ -1182,7 +1184,7 @@ function handleSaveToPhotos() {
 
     // Add bin information
     context.font = '32px sans-serif';
-    const binDetails = generateBinDetails(item.primaryBin, item.material, userCountry);
+    const binDetails = generateBinDetails(window.Impact.effectiveBin(item), item.material, userCountry);
     context.fillText(`Bin: ${binDetails.uiBinName}`, 60, 340);
 
     // Add confidence
@@ -1261,6 +1263,24 @@ function getStorageEstimate() {
     }
 }
 
+// The three newest scans on the welcome screen.
+function renderRecentHistory() {
+    const list = document.getElementById('recent-history-list');
+    const recent = loadHistory().slice(0, 3);
+    if (!list || recent.length === 0) return;
+
+    list.replaceChildren(...recent.map(entry => {
+        const row = document.createElement('div');
+        row.className = 'recent-item flex justify-between gap-2 text-sm py-2 px-3 glass-card bg-white/35 dark:bg-black/40 border border-white/40 dark:border-white/30 text-gray-800 dark:text-gray-200';
+        const name = document.createElement('span');
+        name.textContent = entry.item.itemName;
+        const bin = document.createElement('span');
+        bin.textContent = generateBinDetails(window.Impact.effectiveBin(entry.item), entry.item.material, userCountry).uiBinName;
+        row.append(name, bin);
+        return row;
+    }));
+}
+
 // --- History Modal Functions ---
 function toggleHistoryModal(show) {
     if (show) {
@@ -1295,7 +1315,7 @@ function displayHistory() {
         const entry_t = translations[entryLang] || translations.en; // Translations matching the entry's context
 
         // Generate bin details using the entry's specific context
-        const { regionalBinName: entryBinName } = generateBinDetails(entry.item.primaryBin, entry.item.material, entryRegion);
+        const { regionalBinName: entryBinName } = generateBinDetails(window.Impact.effectiveBin(entry.item), entry.item.material, entryRegion);
 
         // Get material name in the entry's language for display
         const entryMaterialName = entry.item.material
@@ -1315,9 +1335,9 @@ function displayHistory() {
         detailsDiv.className = 'history-details flex-grow';
 
         detailsDiv.innerHTML = `
-            <strong class="block text-sm font-semibold text-gray-800 mb-0.5">${entry.item.itemName || (entry_t.materialMixed || 'Unknown Item')}</strong>
+            <strong class="block text-sm font-semibold text-gray-800 mb-0.5">${escapeHTML(entry.item.itemName || entry_t.materialMixed || 'Unknown Item')}</strong>
             <span class="block text-xs text-gray-600">Result (${entryRegion.toUpperCase()}): ${entryBinName}</span>
-            ${entryMaterialName ? `<span class="block text-xs text-gray-600">Material: ${entryMaterialName}</span>` : ''}
+            ${entryMaterialName ? `<span class="block text-xs text-gray-600">Material: ${escapeHTML(entryMaterialName)}</span>` : ''}
             <span class="block text-xs text-gray-600">Confidence: ${Math.round((entry.item.primaryConfidence || 0) * 100)}%</span>
             <span class="block text-xs text-gray-400 mt-1">${new Date(entry.timestamp).toLocaleString(currentLanguage)}</span>
         `; // Display timestamp using CURRENT UI language format
@@ -1379,7 +1399,7 @@ const tips = [
     {
         icon: '📱',
         title: 'Offline Use',
-        text: 'EasyBin works offline! Install as a PWA for full functionality without internet.'
+        text: 'The app and your history open offline. Identifying a new item needs a connection.'
     }
 ];
 
@@ -1472,7 +1492,7 @@ if (enableNotificationsButton) {
                         // Show a test notification
                         new Notification('EasyBin Notifications', {
                             body: 'Notifications are now enabled! We\'ll remind you to sort your waste properly.',
-                            icon: '/icons/icon-192.png'
+                            icon: 'icons/icon-192.png'
                         });
                     } else if (permission === 'denied') {
                         showToast('Notifications were denied. You can enable them in your browser settings.', 'error');
@@ -1511,79 +1531,11 @@ historyModal.addEventListener('click', function (event) {
 // Global Variables
 // ============================
 
-// API Key Manager for user-provided API keys
-const apiKeyManager = new APIKeyManager();
-
-// Multi-Provider Vision Client
-const visionClient = new MultiProviderVisionClient(apiKeyManager);
-
-// Configuration
-const PUTER_AI_URL = 'https://api.puter.com/drivers/call';
-const MAX_RETRIES = 3;
-const INITIAL_RETRY_DELAY = 2000; // 2 seconds
-
-async function callPollinationsAI(prompt, imageData) {
-    const requestId = 'req_' + Date.now() + '_' + Math.random().toString(36).substring(2, 11);
-
-    try {
-        console.log(`[${requestId}] Calling Multi-Provider Vision API...`);
-
-        const imageDataUrl = typeof imageData === 'string'
-            ? imageData
-            : await blobToBase64(imageData);
-
-        console.log(`[${requestId}] Calling multi-provider vision client...`);
-
-        // Use multi-provider client which will try all providers with rotation
-        const result = await visionClient.analyze(prompt, imageDataUrl);
-
-        console.log(`[${requestId}] SUCCESS: Used provider ${result.provider}, response time: ${result.responseTime}ms`);
-        console.log(`[${requestId}] Response content length: ${result.content.length} chars`);
-
-        return {
-            content: result.content,
-            model: result.provider,
-            timestamp: result.timestamp,
-            requestId: requestId,
-            responseTime: result.responseTime,
-            requestSize: imageDataUrl.length
-        };
-
-    } catch (error) {
-        console.error(`[${requestId}] FATAL: Multi-Provider Vision API call failed:`, {
-            message: error.message,
-            attemptedProviders: error.attemptedProviders,
-            requestId: requestId,
-            timestamp: new Date().toISOString(),
-            stack: error.stack
-        });
-
-        // Send to error monitor if available
-        if (typeof errorMonitor !== 'undefined' && errorMonitor) {
-            errorMonitor.captureError({
-                type: 'vision_api_fatal_error',
-                requestId: requestId,
-                message: error.message,
-                attemptedProviders: error.attemptedProviders,
-                timestamp: new Date().toISOString(),
-                stack: error.stack
-            });
-        }
-
-        throw error;
-    }
-}
-
-
-// Helper function to convert blob to base64
-function blobToBase64(blob) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-    });
-}
+// Vision client (Relay; no user key needed)
+const visionClient = new RelayVisionClient({
+    endpoint: window.AppConfig.SCAN_ENDPOINT,
+    model: window.AppConfig.SCAN_MODEL
+});
 
 function handleAIResponse(response) {
     try {
@@ -1596,6 +1548,7 @@ function handleAIResponse(response) {
             window.easyBinAnalytics?.trackScanFailure(item.reasoning || 'AI identification failed', userCountry, currentLanguage);
             return;
         }
+        window.Impact.recordScan(item);
         saveResultToHistory(item, lastImageDataUrl);
         window.easyBinAnalytics?.trackScanSuccess(
             item.itemName, item.primaryConfidence, item.primaryBin, userCountry, currentLanguage
@@ -1609,8 +1562,27 @@ function handleAIResponse(response) {
 }
 
 // --- Scan Button Action ---
+function showScanError(error) {
+    console.error('Scan failed:', error.message);
+    const t = translations[currentLanguage] || translations.en;
+    const keys = { limit: 'errorScanLimit', busy: 'errorScanBusy', offline: 'errorOffline' };
+    if (keys[error.code]) {
+        const reset = error.resetAt ? new Date(error.resetAt) : null;
+        const when = reset && !Number.isNaN(reset.getTime()) ? `(${reset.toLocaleString(currentLanguage)})` : '';
+        displayError(keys[error.code], when);
+    } else {
+        displayError('errorAIAnalyze', t.errorUnknownAI);
+    }
+    lastResultItems = null;
+    lastAIResponse = null;
+}
+
 scanButton.onclick = function () {
     if (scanButton.disabled) return;
+    if (!video.videoWidth) {
+        updateAppStatus('Camera is still starting...', 'loading');
+        return;
+    }
     clearTimeout(identifyButtonShowTimer);
     // Hide identify button during processing with animation
     const identifyButtonContainer = document.getElementById('identify-button-container');
@@ -1641,12 +1613,8 @@ scanButton.onclick = function () {
         snapshotOverlay.className = 'absolute inset-0 z-10 bg-white bg-opacity-50 transition-opacity duration-400 ease-out';
         snapshotOverlay.style.opacity = '1';
         const snapContext = snapshotOverlay.getContext('2d');
-        // Draw current video frame to hidden canvas first
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        // Get data URL from hidden canvas - use intelligent compression
-        const recommendedSettings = getRecommendedSettings(video.videoWidth, video.videoHeight);
-        const imageData = compressImage(canvas, context, video, recommendedSettings);
+        // 768px is plenty for recognition and keeps requests small
+        const imageData = compressImage(canvas, context, video, { maxWidth: 768, maxHeight: 768, quality: 0.8 });
         lastImageDataUrl = imageData; // Store for history
 
         // Draw onto snapshot overlay for visual effect
@@ -1659,51 +1627,10 @@ scanButton.onclick = function () {
 
         const prompt = window.AppConfig.AI_VISION_PROMPT;
 
-        console.log("Sending prompt to AI...");
-
-        // Check if Puter.js is available, otherwise use fallback
-        if (typeof puter !== 'undefined' && puter.ai) {
-            console.log("Using Puter.ai for analysis");
-            puter.ai.chat(prompt, imageData)
-                .then(handleAIResponse)
-                .catch(error => {
-                    console.error('AI Call Error:', error);
-                    const currentLang = languageSelect.value || 'en';
-                    if (isAuthOrPaymentError(error.message)) {
-                        displayError("errorAIAuthRequired");
-                        highlightApiKeysButton();
-                    } else {
-                        displayError("errorAIAnalyze", error.message || (translations[currentLang]?.errorUnknownAI || 'Unknown AI error.'));
-                    }
-                    lastResultItems = null;
-                    lastAIResponse = null;
-                })
-                .finally(() => {
-                    hideSpinner();
-                    scanButton.disabled = false;
-                });
-        } else {
-            // Real AI system using Pollinations.AI vision
-            console.log("Puter.js not available, using Pollinations.AI vision system");
-
-            // Call Pollinations.AI for real vision analysis
-            callPollinationsAI(prompt, imageData)
-                .then(handleAIResponse)
-                .catch(apiError => {
-                    console.error("Pollinations AI API Error:", apiError);
-                    if (isAuthOrPaymentError(apiError.message)) {
-                        displayError("errorAIAuthRequired");
-                        highlightApiKeysButton();
-                    } else {
-                        displayError("errorAIAnalyze", apiError.message);
-                    }
-                    lastResultItems = null;
-                })
-                .finally(() => {
-                    hideSpinner();
-                    scanButton.disabled = false;
-                });
-        }
+        visionClient.analyze(window.AppConfig.AI_VISION_PROMPT, imageData, currentLanguage)
+            .then(handleAIResponse)
+            .catch(showScanError)
+            .finally(hideSpinner);
 
     } catch (error) {
         console.error("Error during capture/AI call setup:", error);
@@ -1717,17 +1644,7 @@ scanButton.onclick = function () {
 // --- Country/region detection ---
 async function detectUserCountry() {
     try {
-        // Prefer Puter Geo API if available
-        if (typeof window.puter !== 'undefined' && window.puter?.geo?.get) {
-            const geoInfo = await window.puter.geo.get();
-            if (geoInfo?.countryCode) {
-                const country = geoInfo.countryCode.toLowerCase();
-                console.log("Country detected via Puter Geo:", country);
-                if (['us', 'de', 'it', 'br'].includes(country)) return country; // Added 'br'
-            }
-        }
-
-        // Fallback to ipapi.co
+        // ipapi.co
         const response = await fetch('https://ipapi.co/json/');
         if (!response.ok) throw new Error(`ipapi.co failed: ${response.status}`);
         const data = await response.json();
@@ -1737,7 +1654,7 @@ async function detectUserCountry() {
             if (['us', 'de', 'it', 'br'].includes(country)) return country; // Added 'br'
         }
     } catch (e) {
-        console.warn("IP/Puter geolocation failed:", e);
+        console.warn("IP geolocation failed:", e);
     }
 
     // Fallback to browser locale (less reliable for country)
@@ -1791,6 +1708,8 @@ async function initApp() {
 
     // 2. Update UI text based on current language
     updateUIText();
+    window.Impact.render();
+    renderRecentHistory();
 
     // 3. Enable country change event listener
     countrySelect.addEventListener('change', function () {
@@ -1883,10 +1802,7 @@ async function initializeCamera() {
         } catch (err) {
             console.error("Camera access denied or failed:", err);
             updateAppStatus('Camera access required. Please allow camera permissions.', 'error');
-            const permissionsHelp = document.getElementById('permissions-help');
-            if (permissionsHelp) {
-                permissionsHelp.classList.remove('hidden');
-            }
+            document.getElementById('camera-permission-denied')?.classList.remove('hidden');
 
             // Track camera setup failure
             if (window.easyBinAnalytics) {
@@ -1896,7 +1812,6 @@ async function initializeCamera() {
     } else {
         console.error("getUserMedia not supported in this browser");
         updateAppStatus('Camera not supported in this browser.', 'error');
-        document.getElementById('camera-not-supported').classList.remove('hidden');
     }
 }
 
@@ -2015,190 +1930,3 @@ window.addEventListener('load', function () {
         }
     }, 2000);
 });
-// ============================
-// API Keys Modal Functionality
-// ============================
-
-const apiKeysButton = document.getElementById('api-keys-button');
-const apiKeysModal = document.getElementById('api-keys-modal');
-const saveKeysButton = document.getElementById('save-api-keys');
-const clearKeysButton = document.getElementById('clear-api-keys');
-const openrouterKeyInput = document.getElementById('openrouter-key');
-const googleGeminiKeyInput = document.getElementById('google-gemini-key');
-const activeProvidersList = document.getElementById('active-providers-list');
-
-// Open API Keys Modal
-if (apiKeysButton) {
-    apiKeysButton.addEventListener('click', () => {
-        const openrouterKey = apiKeyManager.getKey('openrouter') || '';
-        const googleKey = apiKeyManager.getKey('google') || '';
-        const pollinationsKey = apiKeyManager.getKey('pollinations') || '';
-
-        if (openrouterKeyInput) openrouterKeyInput.value = openrouterKey;
-        if (googleGeminiKeyInput) googleGeminiKeyInput.value = googleKey;
-        const pollinationsKeyInput = document.getElementById('pollinations-key');
-        if (pollinationsKeyInput) pollinationsKeyInput.value = pollinationsKey;
-
-        updateActiveProvidersList();
-        apiKeysModal.classList.remove('hidden');
-    });
-}
-
-// Save API Keys
-if (saveKeysButton) {
-    saveKeysButton.addEventListener('click', () => {
-        const openrouterKey = openrouterKeyInput.value.trim();
-        const googleKey = googleGeminiKeyInput.value.trim();
-        const pollinationsKeyInput = document.getElementById('pollinations-key');
-        const pollinationsKey = pollinationsKeyInput ? pollinationsKeyInput.value.trim() : '';
-
-        // Validate any non-empty key before saving so users catch typos / wrong-provider
-        // keys instead of getting silent auth failures later.
-        const toValidate = [
-            ['openrouter', openrouterKey],
-            ['google', googleKey],
-            ['pollinations', pollinationsKey]
-        ];
-        for (const [provider, key] of toValidate) {
-            if (!key) continue;
-            const result = apiKeyManager.validateKeyFormat(provider, key);
-            if (!result.valid) {
-                const originalText = saveKeysButton.textContent;
-                saveKeysButton.textContent = '⚠️ Invalid key';
-                saveKeysButton.classList.add('ring-2', 'ring-red-400');
-                const statusEl = document.getElementById('api-keys-validation-message');
-                if (statusEl) {
-                    statusEl.textContent = result.message;
-                    statusEl.style.display = 'block';
-                } else {
-                    console.warn(`Invalid ${provider} key: ${result.message}`);
-                }
-                setTimeout(() => {
-                    saveKeysButton.textContent = originalText;
-                    saveKeysButton.classList.remove('ring-2', 'ring-red-400');
-                }, 3000);
-                return; // Abort save on first invalid key
-            }
-        }
-
-        // Clear any previous validation message
-        const statusEl = document.getElementById('api-keys-validation-message');
-        if (statusEl) statusEl.style.display = 'none';
-
-        try {
-            apiKeyManager.setKeys({
-                openrouter: openrouterKey,
-                google: googleKey,
-                pollinations: pollinationsKey
-            });
-        } catch (error) {
-            console.error('Unable to persist API keys:', error);
-            if (statusEl) {
-                statusEl.textContent = 'Unable to save API keys in this browser. Check storage settings and try again.';
-                statusEl.style.display = 'block';
-            }
-            return;
-        }
-
-        // Reinitialize vision client
-        const newClient = new MultiProviderVisionClient(apiKeyManager);
-        Object.assign(visionClient, newClient);
-
-        updateActiveProvidersList();
-
-        const originalText = saveKeysButton.textContent;
-        saveKeysButton.textContent = '✅ Saved!';
-        setTimeout(() => saveKeysButton.textContent = originalText, 2000);
-    });
-}
-
-// Clear all API Keys
-if (clearKeysButton) {
-    clearKeysButton.addEventListener('click', () => {
-        if (confirm('Are you sure you want to clear all API keys?')) {
-            try {
-                apiKeyManager.clearAll();
-            } catch (error) {
-                console.error('Unable to clear API keys:', error);
-                const statusEl = document.getElementById('api-keys-validation-message');
-                if (statusEl) {
-                    statusEl.textContent = 'Unable to clear API keys from this browser. Check storage settings and try again.';
-                    statusEl.style.display = 'block';
-                }
-                return;
-            }
-            if (openrouterKeyInput) openrouterKeyInput.value = '';
-            if (googleGeminiKeyInput) googleGeminiKeyInput.value = '';
-            const pollinationsKeyInput = document.getElementById('pollinations-key');
-            if (pollinationsKeyInput) pollinationsKeyInput.value = '';
-
-            // Reinitialize vision client
-            const newClient = new MultiProviderVisionClient(apiKeyManager);
-            Object.assign(visionClient, newClient);
-
-            updateActiveProvidersList();
-
-            const originalText = clearKeysButton.textContent;
-            clearKeysButton.textContent = '✅ Cleared!';
-            setTimeout(() => clearKeysButton.textContent = originalText, 2000);
-        }
-    });
-}
-
-// Close API Keys Modal
-const closeApiKeysModal = document.getElementById('close-api-keys-modal');
-if (closeApiKeysModal) {
-    closeApiKeysModal.addEventListener('click', () => {
-        apiKeysModal.classList.add('hidden');
-    });
-}
-
-// Close modal when clicking outside
-if (apiKeysModal) {
-    apiKeysModal.addEventListener('click', (e) => {
-        if (e.target === apiKeysModal) {
-            apiKeysModal.classList.add('hidden');
-        }
-    });
-}
-
-// Update Active Providers List
-function updateActiveProvidersList() {
-    if (!activeProvidersList) return;
-
-    const providers = visionClient.providers;
-    const configuredKeys = apiKeyManager.getConfiguredProviders();
-
-    let html = '<div class="space-y-1">';
-
-    const pollinationsConfigured = configuredKeys.includes('pollinations');
-    html += '<div class="flex items-center gap-2">';
-    html += `<span class="${pollinationsConfigured ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}">${pollinationsConfigured ? '✓' : '○'}</span>`;
-    html += `<span>Pollinations (2 models; API key ${pollinationsConfigured ? 'configured' : 'required'})</span>`;
-    html += '</div>';
-    html += '<p class="text-xs text-gray-500 dark:text-gray-400">Pollinations candidates are checked against the live catalog. Only healthy, non-paid-only image models are used; free allowances depend on your account.</p>';
-
-    // Google Gemini
-    if (configuredKeys.includes('google')) {
-        html += '<div class="flex items-center gap-2">';
-        html += '<span class="text-green-600 dark:text-green-400">✓</span>';
-        html += '<span>Google Gemini (4 models)</span>';
-        html += '</div>';
-    }
-
-    // OpenRouter
-    if (configuredKeys.includes('openrouter')) {
-        html += '<div class="flex items-center gap-2">';
-        html += '<span class="text-green-600 dark:text-green-400">✓</span>';
-        html += '<span>OpenRouter (Free vision router)</span>';
-        html += '</div>';
-    }
-
-    const totalProviders = providers.length;
-    html += `</div><div class="mt-2 text-xs text-gray-500 dark:text-gray-400">Total: ${totalProviders} providers configured to try</div>`;
-
-    activeProvidersList.innerHTML = html;
-}
-
-// Initialize
-updateActiveProvidersList();

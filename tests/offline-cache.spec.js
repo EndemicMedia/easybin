@@ -27,7 +27,7 @@ test('service worker caches the shell and serves offline navigation', async ({ p
     try {
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(page.locator('#app-title-text')).toContainText('EasyBin');
-        await expect(page.locator('#api-keys-modal')).toBeHidden();
+        await expect(page.locator('#stats-modal')).toBeHidden();
         const navigation = await page.goto('/not-cached-offline-route', { waitUntil: 'domcontentloaded' });
         expect(navigation.status()).toBe(200);
         await expect(page.locator('body')).toContainText('Offline');

@@ -2,7 +2,8 @@
   "name": "EasyBin",
   "short_name": "EasyBin",
   "description": "Smart waste sorting application",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f0fdf4",
   "theme_color": "#10b981",
@@ -26,19 +27,5 @@
     "productivity"
   ],
   "lang": "en",
-  "dir": "ltr",
-  "screenshots": [
-    {
-      "src": "screenshots/desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
-    },
-    {
-      "src": "screenshots/mobile.png",
-      "sizes": "750x1334",
-      "type": "image/png",
-      "form_factor": "narrow"
-    }
-  ]
+  "dir": "ltr"
 }

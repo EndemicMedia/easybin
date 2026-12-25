@@ -284,3 +284,18 @@ describe('AI Response Parser', () => {
         });
     });
 });
+
+describe('tolerant parsing', () => {
+    const { parseAIResponse } = require('../../src/js/ai-response-parser');
+
+    test('accepts text around the JSON object', () => {
+        const result = parseAIResponse('Here it is: {"items":[{"itemName":"Can","primaryBin":"recyclable","primaryConfidence":1}]} Done.');
+        expect(result.items[0].itemName).toBe('Can');
+    });
+
+    test('drops fields the UI cannot display', () => {
+        const [item] = parseAIResponse({ items: [{ itemName: 'Can', primaryBin: 'recyclable', primaryConfidence: 1, material: 5, secondaryBin: '<img>' }] }).items;
+        expect(item.material).toBeNull();
+        expect(item.secondaryBin).toBeNull();
+    });
+});

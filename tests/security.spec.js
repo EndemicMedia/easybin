@@ -16,8 +16,8 @@ test.describe('Security Features', () => {
     expect(csp).toBeTruthy();
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("script-src");
-    expect(csp).toContain("https://cdn.jsdelivr.net");
-    expect(csp).toContain("https://js.puter.com");
+    expect(csp).toContain("connect-src 'self' https://llm.endemicmedia.com");
+    expect(csp).not.toContain("puter.com");
   });
 
   test('Security headers are present in the HTTP response', async ({ page }) => {

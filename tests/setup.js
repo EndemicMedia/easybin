@@ -1,10 +1,6 @@
 // Use require instead of import for Jest compatibility
 require('@testing-library/jest-dom');
 
-// Load AI provider adapters so they attach to window (mirrors browser load order,
-// where ai-provider-adapters.js runs before ai-vision-client.js)
-require('../src/js/ai-provider-adapters');
-
 // Polyfill AbortSignal.timeout for the jsdom test environment. The vision client
 // uses it for per-request fetch timeouts; it exists in real browsers and Node 18+
 // but jsdom's AbortSignal implementation does not expose it.

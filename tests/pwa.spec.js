@@ -25,7 +25,7 @@ test.describe('PWA Installation Tests', () => {
     const manifest = await response.json();
     expect(manifest.name).toBe('EasyBin');
     expect(manifest.short_name).toBe('EasyBin');
-    expect(manifest.start_url).toBe('/');
+    expect(manifest.start_url).toBe('./');
     expect(manifest.display).toBe('standalone');
   });
 

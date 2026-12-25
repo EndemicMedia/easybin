@@ -25,13 +25,14 @@ app.use((req, res, next) => {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-XSS-Protection', '1; mode=block');
     
-    // Relaxed CSP to allow external resources
+    // The app's inline scripts need 'unsafe-inline'; Playwright's waitForFunction needs
+    // 'unsafe-eval' on this local server. Everything else is same-origin.
     res.setHeader('Content-Security-Policy',
         "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.puter.com https://api.puter.com https://cdn.jsdelivr.net; " +
-        "connect-src 'self' https://api.puter.com https://js.puter.com https://ipapi.co https://text.pollinations.ai https://gen.pollinations.ai https://generativelanguage.googleapis.com https://openrouter.ai ws: wss:; " +
-        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
-        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+        "connect-src 'self' https://llm.endemicmedia.com https://ipapi.co; " +
+        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
+        "font-src 'self' https://cdnjs.cloudflare.com; " +
         "img-src 'self' data: blob:; " +
         "media-src 'self' blob:; " +
         "worker-src 'self'; " +

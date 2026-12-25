@@ -17,7 +17,6 @@ test.describe('CSP and Resource Loading Tests', () => {
     
     await expect(page.locator('link[href="src/css/utilities.css"]')).toHaveCount(1);
     await expect(page.locator('script[src*="tailwindcss"]')).toHaveCount(0);
-    await expect(page.locator('#api-keys-modal')).toBeHidden();
     const tailwindLoaded = await page.evaluate(() => {
       const probe = document.createElement('div');
       probe.className = 'bg-blue-600';
@@ -54,7 +53,7 @@ test.describe('CSP and Resource Loading Tests', () => {
     });
     
     expect(headers['content-security-policy']).toContain('default-src');
-    expect(headers['content-security-policy']).toContain('cdn.jsdelivr.net');
+    expect(headers['content-security-policy']).toContain("script-src 'self'");
     expect(headers['x-frame-options']).toBe('DENY');
     expect(headers['x-content-type-options']).toBe('nosniff');
   });
@@ -63,11 +62,10 @@ test.describe('CSP and Resource Loading Tests', () => {
     const response = await page.goto('http://localhost:5050');
     const csp = response.headers()['content-security-policy'];
 
-    // The multi-provider vision client connects to these endpoints at scan time;
-    // the CSP connect-src must allow them or scanning would be blocked.
+    // The CSP connect-src must allow the scan endpoint or scanning would be blocked.
     expect(csp).toBeTruthy();
     expect(csp).toContain('connect-src');
-    expect(csp).toContain('gen.pollinations.ai');
+    expect(csp).toContain('https://llm.endemicmedia.com');
 
     console.log('✅ CSP allows AI vision endpoints');
   });

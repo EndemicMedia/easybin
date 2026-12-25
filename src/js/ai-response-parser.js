@@ -29,10 +29,42 @@
         }
     }
 
+    // The UI treats these as strings, so anything else is dropped.
+    function normalizeItem(item) {
+        for (const key of ['itemName', 'material', 'reasoning', 'position']) {
+            if (item[key] !== undefined && item[key] !== null && typeof item[key] !== 'string') item[key] = null;
+        }
+        if (item.secondaryBin && !isValidBinType(item.secondaryBin)) item.secondaryBin = null;
+        return item;
+    }
+
+    function finish(parsed) {
+        parsed.items.forEach(validateItem);
+        parsed.items.forEach(normalizeItem);
+        return parsed;
+    }
+
+    function parseJSON(content) {
+        const markdown = content.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+        const text = markdown ? markdown[1] : content.trim();
+        try {
+            return JSON.parse(text);
+        } catch (error) {
+            // Models sometimes add a sentence before or after the object.
+            const start = text.indexOf('{');
+            const end = text.lastIndexOf('}');
+            if (start !== -1 && end > start) {
+                try {
+                    return JSON.parse(text.slice(start, end + 1));
+                } catch (_) { /* report the original error */ }
+            }
+            throw new Error(`Failed to parse AI response: ${error.message}`);
+        }
+    }
+
     function parseAIResponse(response) {
         if (response && typeof response === 'object' && Array.isArray(response.items)) {
-            response.items.forEach(validateItem);
-            return response;
+            return finish(response);
         }
         const content = typeof response === 'string'
             ? response
@@ -40,18 +72,11 @@
         if (typeof content !== 'string' || !content.trim()) {
             throw new Error('Invalid response: missing text content');
         }
-        const markdown = content.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-        let parsed;
-        try {
-            parsed = JSON.parse(markdown ? markdown[1] : content.trim());
-        } catch (error) {
-            throw new Error(`Failed to parse AI response: ${error.message}`);
-        }
+        const parsed = parseJSON(content);
         if (!parsed || !Array.isArray(parsed.items)) {
             throw new Error('Invalid response structure: missing items array');
         }
-        parsed.items.forEach(validateItem);
-        return parsed;
+        return finish(parsed);
     }
 
     const parser = { parseAIResponse, validateItem, isValidBinType };

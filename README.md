@@ -6,8 +6,10 @@ EasyBin is a progressive web application that uses AI to help users properly sor
 - **AI-Powered Identification**: Uses AI to analyze items in photos and determine proper disposal methods
 - **Multi-Region Support**: Adapts sorting rules for United States, Germany, Italy, and Brazil
 - **Multi-Language Interface**: Supports English, German, Italian, and Portuguese (Brazil)
-- **Offline Functionality**: Works as a Progressive Web App (PWA) with offline capabilities
+- **Offline Shell**: The app and your history open offline; identifying needs a connection
 - **History Tracking**: Saves your scan history with images for reference
+- **No Sign-up or API Key**: Scanning works out of the box
+- **Impact Figures**: Items identified, a rough CO₂ estimate and your confirmed rate
 
 ## Installation
 EasyBin is a Progressive Web App (PWA) that can be installed directly from the browser:
@@ -36,8 +38,10 @@ EasyBin is a Progressive Web App (PWA) that can be installed directly from the b
    ```
 3. Open http://localhost:5050.
 
-Live image analysis requires a valid provider API key. Configure it from the
-API Keys button in the app; keys are stored in browser localStorage.
+Scans go to Relay without any key: Relay recognises the published origin
+(`https://endemicmedia.github.io`). From `localhost` live scans are refused, so
+local tests use a mock. `npm run test:ai` runs two real scans and spends quota.
+For a per-user daily limit see [proxy/README.md](proxy/README.md).
 
 Run the unit tests with:
 ```bash
@@ -58,7 +62,7 @@ each on desktop and throttled mobile Chromium. It reports lab paint, layout-shif
 long-task, and resource timings, not a Lighthouse score or field INP.
 
 ## Acknowledgments
-- Pollinations.ai, Google Gemini, and OpenRouter for image analysis
+- Relay (DeepSeek V4.1 Flash) for image analysis
 - Tailwind CSS for the styling framework
 - Font Awesome for icons
 
@@ -66,6 +70,7 @@ long-task, and resource timings, not a Lighthouse score or field INP.
 Detailed documentation can be found in the [docs/](docs/) directory:
 - [Documentation index](docs/README.md)
 - [API Integration](docs/API-INTEGRATION.md)
+- [Scan quota proxy](proxy/README.md)
 - [Production Deployment](docs/PRODUCTION-DEPLOYMENT.md)
 - [Contribution Guidelines](docs/contributing.md)
 - [Style Guide](docs/style-guide.md)

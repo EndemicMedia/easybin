@@ -1,29 +1,29 @@
-const CACHE_NAME = 'easybin-v1.3.0';
-const STATIC_CACHE = 'easybin-static-v1.3';
-const DYNAMIC_CACHE = 'easybin-dynamic-v1.3';
+const CACHE_NAME = 'easybin-v2.0.0';
+const STATIC_CACHE = 'easybin-static-v2.0';
+const DYNAMIC_CACHE = 'easybin-dynamic-v2.0';
 const IMAGE_CACHE = 'easybin-images-v1';
 
+// Relative to this file, so the app also works under a sub-path such as /easybin/.
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/offline.html',
-  '/src/css/styles.css',
-  '/src/css/utilities.css',
-  '/src/js/app.js',
-  '/src/js/config.js',
-  '/src/js/translations.js',
-  '/src/js/binStyles.js',
-  '/src/js/analytics.js',
-  '/src/js/error-monitor.js',
-  '/src/js/security.js',
-  '/src/js/modern-features.js',
-  '/src/js/bento-integration.js',
-  '/src/js/ai-provider-adapters.js',
-  '/src/js/ai-response-parser.js',
-  '/src/js/ai-vision-client.js',
-  '/src/js/api-key-manager.js',
-  '/src/js/image-compression.js',
-  '/manifest.json'
+  './',
+  'index.html',
+  'offline.html',
+  'src/css/styles.css',
+  'src/css/utilities.css',
+  'src/js/app.js',
+  'src/js/config.js',
+  'src/js/translations.js',
+  'src/js/binStyles.js',
+  'src/js/analytics.js',
+  'src/js/error-monitor.js',
+  'src/js/security.js',
+  'src/js/modern-features.js',
+  'src/js/bento-integration.js',
+  'src/js/relay-client.js',
+  'src/js/ai-response-parser.js',
+  'src/js/impact.js',
+  'src/js/image-compression.js',
+  'manifest.json'
 ];
 
 // Install event - cache static assets
@@ -66,95 +66,30 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Network first, so a new release reaches users at once; cache for offline use.
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        // Return cached version if available
-        if (response) {
-          // For static assets, return cache first
-          if (STATIC_ASSETS.includes(requestUrl.pathname)) {
-            return response;
-          }
-
-          // For dynamic content, update cache in background
-          event.waitUntil(fetch(event.request)
-            .then(fetchResponse => {
-              if (fetchResponse && fetchResponse.status === 200) {
-                const responseClone = fetchResponse.clone();
-                return caches.open(DYNAMIC_CACHE)
-                  .then(cache => cache.put(event.request, responseClone));
-              }
-            })
-            .catch(error => console.warn('Background cache refresh failed:', error.message)));
-
-          return response;
+    fetch(event.request)
+      .then(fetchResponse => {
+        if (fetchResponse && fetchResponse.status === 200 && fetchResponse.type === 'basic') {
+          const responseClone = fetchResponse.clone();
+          event.waitUntil(caches.open(DYNAMIC_CACHE)
+            .then(cache => cache.put(event.request, responseClone)));
         }
-
-        // Not in cache, fetch from network
-        return fetch(event.request)
-          .then(fetchResponse => {
-            // Don't cache failed requests
-            if (!fetchResponse || fetchResponse.status !== 200 || fetchResponse.type !== 'basic') {
-              return fetchResponse;
-            }
-
-            // Cache successful responses
-            const responseClone = fetchResponse.clone();
-            event.waitUntil(caches.open(DYNAMIC_CACHE)
-              .then(cache => cache.put(event.request, responseClone)));
-
-            return fetchResponse;
-          })
-          .catch(err => {
-            console.log('Fetch failed for:', event.request.url, err);
-
-            // Return offline page for navigation requests
-            if (event.request.mode === 'navigate') {
-              return caches.match('/offline.html');
-            }
-
-            // Return a basic error response for other requests
-            return new Response('Offline - content not available', {
-              status: 503,
-              statusText: 'Service Unavailable'
-            });
-          });
+        return fetchResponse;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return caches.match('offline.html');
+        }
+        return new Response('Offline - content not available', {
+          status: 503,
+          statusText: 'Service Unavailable'
+        });
       })
   );
 });
-
-// Background sync for failed AI requests
-self.addEventListener('sync', event => {
-  if (event.tag === 'background-sync-ai-request') {
-    event.waitUntil(
-      // Retry failed AI requests when connection is restored
-      handleBackgroundSync()
-    );
-  }
-});
-
-// Handle background sync
-async function handleBackgroundSync() {
-  try {
-    // Get pending requests from IndexedDB or localStorage
-    const pendingRequests = await getPendingRequests();
-
-    for (const request of pendingRequests) {
-      try {
-        // Retry the AI request
-        const response = await fetch(request.url, request.options);
-        if (response.ok) {
-          // Remove from pending requests
-          await removePendingRequest(request.id);
-        }
-      } catch (error) {
-        console.log('Background sync retry failed:', error);
-      }
-    }
-  } catch (error) {
-    console.log('Background sync failed:', error);
-  }
-}
 
 // Push notification support
 self.addEventListener('push', event => {
@@ -162,15 +97,15 @@ self.addEventListener('push', event => {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: 'icons/icon-192.png',
+      badge: 'icons/icon-192.png',
       vibrate: [100, 50, 100],
       data: data.data,
       actions: [
         {
           action: 'view',
           title: 'View',
-          icon: '/icons/icon-192.png'
+          icon: 'icons/icon-192.png'
         },
         {
           action: 'close',
@@ -191,23 +126,7 @@ self.addEventListener('notificationclick', event => {
 
   if (event.action === 'view') {
     event.waitUntil(
-      clients.openWindow('/')
+      clients.openWindow('./')
     );
   }
 });
-
-// Placeholder functions for IndexedDB operations
-async function getPendingRequests() {
-  // Implementation would use IndexedDB to store/retrieve pending requests
-  return [];
-}
-
-async function removePendingRequest(id) {
-  // Implementation would remove request from IndexedDB
-  return true;
-}
-
-async function handleBackgroundSync() {
-  // Implementation for retrying failed AI requests
-  console.log('Background sync triggered - retrying failed requests');
-}

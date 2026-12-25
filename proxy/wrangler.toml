@@ -1,0 +1,16 @@
+name = "easybin-scan"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://endemicmedia.github.io"
+FREE_SCANS_PER_DAY = "10"
+TOTAL_SCANS_PER_DAY = "200"
+
+[[durable_objects.bindings]]
+name = "SCANS"
+class_name = "ScanCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ScanCounter"]

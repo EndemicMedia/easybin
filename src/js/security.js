@@ -113,8 +113,7 @@ class SecurityManager {
         // Check if all external scripts loaded successfully
         const externalResources = [
             { name: 'Tailwind CSS', selector: 'link[href*="utilities.css"]' },
-            { name: 'Font Awesome', selector: 'link[href*="font-awesome"]' },
-            { name: 'Puter.js', selector: 'script[src*="puter.com"]' }
+            { name: 'Font Awesome', selector: 'link[href*="font-awesome"]' }
         ];
 
         externalResources.forEach(resource => {

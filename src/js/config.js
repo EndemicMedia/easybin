@@ -7,7 +7,15 @@
 const appConfig = {
 
     /**
-     * AI vision prompt sent to all provider adapters.
+     * Where scans are sent. No key is needed: Relay identifies the app by its
+     * origin. To enforce a per-user daily limit, deploy proxy/ and put its
+     * URL here (see proxy/README.md).
+     */
+    SCAN_ENDPOINT: 'https://llm.endemicmedia.com/v1/messages',
+    SCAN_MODEL: 'deepseek-v4.1-flash',
+
+    /**
+     * AI vision prompt sent with every scan.
      * Update here to iterate on classification quality without touching
      * the core scan logic in app.js.
      */

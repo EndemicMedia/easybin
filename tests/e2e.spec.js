@@ -6,16 +6,9 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('EasyBin E2E Tests', () => {
   test.beforeEach(async ({ page, browserName }) => {
-    await page.route('https://js.puter.com/**', route => route.abort());
-    await page.route('https://gen.pollinations.ai/text/models', route =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify([
-          { name: 'test-vision', aliases: ['openai'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] },
-          { name: 'test-vision-fallback', aliases: ['gemini'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] }
-        ])
-      })
-    );
+    // No test reaches the real AI service or geolocation service.
+    await page.route('https://llm.endemicmedia.com/**', route => route.abort());
+    await page.route('https://ipapi.co/**', route => route.fulfill({ json: { country_code: 'US' } }));
     // Grant camera permissions (only supported in Chromium)
     if (browserName === 'chromium') {
       await page.context().grantPermissions(['camera'], { origin: 'http://localhost:5050' });
@@ -172,86 +165,75 @@ test.describe('EasyBin E2E Tests', () => {
     await expect(page.locator('#camera-permission-denied')).toBeHidden();
   });
 
-  test('reports missing provider credentials after camera scan', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Requires Chromium fake camera');
-    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
-      route.fulfill({
-        status: 401,
-        contentType: 'application/json',
-        body: JSON.stringify({ error: { message: 'Unauthorized' } })
-      })
-    );
-    await page.click('#open-camera-button');
-    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
-    await page.click('#scan-button');
-    await expect(page.locator('#output')).toContainText('requires an API key', { timeout: 10000 });
+  async function openCamera(page) {
+    await page.locator('#open-camera-button').click();
+    await page.waitForFunction(() => document.querySelector('#camera').videoWidth > 0);
+  }
+
+  const answer = item => ({ content: [{ type: 'text', text: JSON.stringify({ items: [item] }) }], stop_reason: 'end_turn' });
+  const bottle = { itemName: 'Mock Bottle', primaryBin: 'recyclable', primaryConfidence: 0.95, material: 'PET' };
+
+  test('scans without any user key and records real impact figures', async ({ page }) => {
+    await page.route('https://llm.endemicmedia.com/v1/messages', route => route.fulfill({ json: answer(bottle) }));
+    await expect(page.locator('#api-keys-button')).toHaveCount(0);
+    await openCamera(page);
+    const requestPromise = page.waitForRequest('https://llm.endemicmedia.com/v1/messages');
+    await page.locator('#scan-button').click();
+    const request = await requestPromise;
+    expect(request.headers().authorization).toBeUndefined();
+    expect(request.headers()['x-api-key']).toBeUndefined();
+    const body = request.postDataJSON();
+    expect(body.model).toBe('deepseek-v4.1-flash');
+    expect(body.messages[0].content[0].source.media_type).toBe('image/jpeg');
+    await expect(page.locator('#item-name')).toContainText('Mock Bottle');
+
+    // Re-rendering in another language must not count the item twice.
+    await page.selectOption('#language-select', 'de');
+    await page.locator('#retake-button').click();
+    await expect(page.locator('#items-sorted')).toHaveText('1');
+    await expect(page.locator('#co2-saved')).toHaveText('0.04');
+    await expect(page.locator('#accuracy-rate')).toHaveText('–');
+    await expect(page.locator('#recent-history-list .recent-item')).toContainText('Mock Bottle');
+    await expect(page.locator('#app-status')).toBeAttached();
+
+    await page.reload();
+    await expect(page.locator('#items-sorted')).toHaveText('1');
+    await expect(page.locator('#co2-saved')).toHaveText('0.04');
+    await page.locator('#stats-fab').click();
+    await expect(page.locator('#stats-content')).toContainText('0.04 kg');
+  });
+
+  test('feedback updates the confirmed rate and does not pile up', async ({ page }) => {
+    await page.route('https://llm.endemicmedia.com/v1/messages', route => route.fulfill({ json: answer(bottle) }));
+    await openCamera(page);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#feedback-container')).toHaveCount(1);
+    await page.locator('#retake-button').click();
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#result-content')).toBeVisible();
+    await expect(page.locator('#feedback-container')).toHaveCount(1);
+    await page.locator('#feedback-container button').first().click();
+    await page.locator('#retake-button').click();
+    await expect(page.locator('#accuracy-rate')).toHaveText('100');
+  });
+
+  test('a dirty recyclable is shown as general waste', async ({ page }) => {
+    await page.route('https://llm.endemicmedia.com/v1/messages', route =>
+      route.fulfill({ json: answer({ ...bottle, isContaminated: true }) }));
+    await openCamera(page);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#bin-header .bin-name-region')).toHaveText('Trash / Landfill Bin');
+    await page.locator('#retake-button').click();
+    await expect(page.locator('#co2-saved')).toHaveText('0.00');
+  });
+
+  test('explains when the daily limit is reached', async ({ page }) => {
+    await page.route('https://llm.endemicmedia.com/v1/messages', route =>
+      route.fulfill({ status: 429, json: { error: { code: 'daily_cap_exceeded', message: 'cap' } } }));
+    await openCamera(page);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#output [role="alert"]')).toContainText('Daily scan limit reached');
     await expect(page.locator('#scan-button')).toBeEnabled();
-  });
-
-  test('routes image analysis through the OpenRouter free router', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Camera stream requires Chromium fake device');
-    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
-      route.fulfill({ status: 429, body: 'Rate limited' })
-    );
-    await page.route('https://openrouter.ai/api/v1/chat/completions', route =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          choices: [{ message: { content: JSON.stringify({
-            items: [{
-              itemName: 'Free Router Test Bottle',
-              primaryBin: 'recyclable',
-              primaryConfidence: 0.95,
-              secondaryBin: 'general-waste',
-              secondaryConfidence: 0.05,
-              material: 'PET',
-              reasoning: 'Mocked free-router result.',
-              isContaminated: false,
-              position: 'center'
-            }]
-          }) } }]
-        })
-      })
-    );
-
-    await page.locator('#api-keys-button').click();
-    await page.locator('#openrouter-key').fill('sk-or-v1-test-key-not-a-real-secret');
-    await page.locator('#save-api-keys').click();
-    await expect(page.locator('#active-providers-list')).toContainText('OpenRouter (Free vision router)');
-    await expect(page.locator('#active-providers-list')).toContainText('3 providers configured to try');
-    await page.locator('#close-api-keys-modal').click();
-    await page.locator('#open-camera-button').click();
-    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
-
-    const requestPromise = page.waitForRequest('https://openrouter.ai/api/v1/chat/completions');
-    await page.locator('#scan-button').click();
-    const payload = (await requestPromise).postDataJSON();
-    expect(payload.model).toBe('openrouter/free');
-    expect(payload.messages[0].content[1].image_url.url).toMatch(/^data:image\/jpeg;base64,/);
-    await expect(page.locator('#item-name')).toContainText('Free Router Test Bottle');
-  });
-
-  test('excludes paid-only Pollinations vision models before scanning', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Camera stream requires Chromium fake device');
-    await page.route('https://gen.pollinations.ai/text/models', route =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify([
-          { name: 'eligible-vision', aliases: ['openai'], paid_only: false, input_modalities: ['image'], output_modalities: ['text'] },
-          { name: 'paid-vision', aliases: ['gemini'], paid_only: true, input_modalities: ['image'], output_modalities: ['text'] }
-        ])
-      })
-    );
-    const requestedModels = [];
-    await page.route('https://gen.pollinations.ai/v1/chat/completions', route => {
-      requestedModels.push(route.request().postDataJSON().model);
-      return route.fulfill({ status: 429, body: 'Rate limited' });
-    });
-    await page.locator('#open-camera-button').click();
-    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
-    await page.locator('#scan-button').click();
-    await expect(page.locator('#output [role="alert"]')).toBeVisible();
-    expect(requestedModels).toEqual(['eligible-vision']);
   });
 
   test('full AI workflow with mocked provider response', async ({ page, browserName }) => {
@@ -306,14 +288,14 @@ test.describe('EasyBin E2E Tests', () => {
     // Verify scan button is now visible (camera active)
     await expect(page.locator('#scan-button')).toBeVisible({ timeout: 5000 });
 
-    await page.route('https://gen.pollinations.ai/v1/chat/completions', route =>
+    await page.route('https://llm.endemicmedia.com/v1/messages', route =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          choices: [{
-            message: {
-              content: JSON.stringify({
+          content: [{
+              type: 'text',
+              text: JSON.stringify({
                 items: [{
                   itemName: 'Test Plastic Bottle',
                   primaryBin: 'recyclable',
@@ -326,7 +308,6 @@ test.describe('EasyBin E2E Tests', () => {
                   position: 'center'
                 }]
               })
-            }
           }]
         })
       })
@@ -358,14 +339,14 @@ test.describe('EasyBin E2E Tests', () => {
 
   test('malformed AI output is rejected and the next scan can recover', async ({ page }) => {
     let count = 0;
-    await page.route('https://gen.pollinations.ai/v1/chat/completions', route => {
+    await page.route('https://llm.endemicmedia.com/v1/messages', route => {
       count++;
       return route.fulfill({
         contentType: 'application/json',
-        body: JSON.stringify({ choices: [{ message: {
-          content: count === 1 ? '{"items":[{"itemName":"Invalid","primaryBin":"unknown","primaryConfidence":8}]}'
+        body: JSON.stringify({ content: [{ type: 'text',
+          text: count === 1 ? '{"items":[{"itemName":"Invalid","primaryBin":"unknown","primaryConfidence":8}]}'
             : '{"items":[{"itemName":"Recovered Bottle","primaryBin":"recyclable","primaryConfidence":0.9}]}'
-        } }] })
+        }] })
       });
     });
     await page.locator('#open-camera-button').click();
@@ -381,20 +362,5 @@ test.describe('EasyBin E2E Tests', () => {
       JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
     )).toBe(1);
     expect(count).toBe(2);
-  });
-
-  test('Puter response uses the same parser and saves history once', async ({ page }) => {
-    await page.evaluate(() => {
-      window.puter = { ai: { chat: async () => ({ message: {
-        content: '```json\n{"items":[{"itemName":"Puter Bottle","primaryBin":"recyclable","primaryConfidence":0.92}]}\n```'
-      } }) } };
-    });
-    await page.locator('#open-camera-button').click();
-    await page.waitForFunction(() => document.querySelector('#camera').readyState >= 2);
-    await page.locator('#scan-button').click();
-    await expect(page.locator('#item-name')).toContainText('Puter Bottle');
-    await expect.poll(() => page.evaluate(() =>
-      JSON.parse(localStorage.getItem('trashSeparatorHistory_v2') || '[]').length
-    )).toBe(1);
   });
 });

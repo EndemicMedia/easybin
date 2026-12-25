@@ -24,7 +24,7 @@ const KEY_FILES = [
     'src/js/app.js',
     'src/js/config.js',
     'src/js/translations.js',
-    'src/js/ai-vision-client.js',
+    'src/js/relay-client.js',
     'src/js/modern-features.js',
     'src/css/styles.css',
     'sw.js',
