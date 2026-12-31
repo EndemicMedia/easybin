@@ -32,6 +32,7 @@ async function scan(page) {
 }
 const button = (page, name) => page.locator('.card').getByRole('button', { name, exact: true });
 const figures = page => page.evaluate(() => window.Impact.load());
+const PIZZA = item('Greasy pizza box', 'cardboard', { contaminated: true });
 const kept = page => page.evaluate(() => window.EasyBin.history.read());
 
 for (const view of ['phone', 'desktop']) {
@@ -56,6 +57,17 @@ for (const view of ['phone', 'desktop']) {
                 expect(calls).toHaveLength(1);
             });
         }
+
+        test('a greasy pizza box is recycled in the US, and a correction forgets that rule', async ({ page }) => {
+            await open(page, view, { region: 'us', items: [PIZZA] });
+            await scan(page);
+            await expect(page.locator('.binname')).toHaveText('Recycling bin');
+            await expect(page.locator('.steps')).toContainText('Grease is fine');
+            await expect(page.locator('.dirt')).toHaveCount(0);
+            await button(page, 'No').click();
+            await button(page, 'Other waste').click();
+            await expect(page.locator('.binname')).toHaveText('Trash');
+        });
 
         test('share sheet gets the answer and a clean link', async ({ page }) => {
             await page.addInitScript(() => { navigator.share = async data => { window.shared = data; }; });

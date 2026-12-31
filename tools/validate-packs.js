@@ -26,7 +26,8 @@
  *   deposit           { categories, bin } to send them back, or { categories, step } for a hint only
  *   exceptions        { item id: bin id }
  *   varies            [categories that differ by town]
- *   notes             [{ when: category, text }], an extra step for one category
+ *   notes             [{ when: category or key of exceptions, text }], an extra step for a category,
+ *                     or the steps for an exception in place of the bin's own
  *   householdAllowed  { battery: { source, quote, confirmedBy } }, see DANGEROUS in packs.js
  *   unverified        [routes without a source]; only the gaps in LEGACY_UNVERIFIED are accepted
  * concept, steps, note and text are keys in next/data/phrases/<language>.json. A key with a country in it
@@ -198,7 +199,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     for (const category of pack.varies || []) need(own(routes, category), `varies: "${category}" has no route`);
     for (const note of pack.notes || []) {
         fields(note, 'note', 'note');
-        need(own(routes, note.when), `note "${note.text}": "${note.when}" has no route`);
+        need(own(routes, note.when) || own(exceptions, note.when), `note "${note.text}": "${note.when}" has no route`);
         need(isText(note.text), 'note: text missing');
     }
     if (pack.deposit) {

@@ -441,7 +441,7 @@
             if (choice === 'other') return change({ ...item, rated: 'no' });
             const deposit = choice === 'deposit';
             const right = {
-                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit,
+                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit, itemId: undefined,
                 contaminated: false, dirty: false, confidence: 1, why: '', rated: 'corrected'
             };
             figures.correct(item, right, region);

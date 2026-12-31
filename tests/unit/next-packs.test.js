@@ -54,6 +54,26 @@ describe('the four countries answer exactly as before the packs', () => {
     });
 });
 
+// https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables, read on 2026-12-31
+describe('greasy pizza boxes', () => {
+    const box = { category: 'cardboard', itemId: 'pizza-box', contaminated: true };
+
+    test('are recycled in the US, and nobody is asked about the grease', () => {
+        for (const dirty of [undefined, true, false]) {
+            const bin = packs.binFor({ ...box, dirty }, 'us');
+            expect(bin.id).toBe('us-recycling');
+            expect(bin.steps.map(step => step.en)).toEqual([expect.stringMatching(/food scraps.*Grease is fine/)]);
+        }
+        expect(packs.dirtCheck(box, 'us')).toBeNull();
+        expect(packs.binFor({ category: 'cardboard', dirty: true }, 'us').id).toBe('us-trash');
+    });
+
+    test.each(['de', 'it', 'br'])('in %s only clean ones are', id => {
+        expect(packs.dirtCheck(box, id)).not.toBeNull();
+        expect(packs.binFor({ ...box, dirty: true }, id).id).toBe(`${id}-residual`);
+    });
+});
+
 describe('files', () => {
     test('phrases are complete in every language', () => {
         expect(validatePhrases(phrases)).toEqual([]);

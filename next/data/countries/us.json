@@ -1,6 +1,6 @@
 {
   "id": "us",
-  "version": 1,
+  "version": 2,
   "level": "B",
   "checked": "2026-12-31",
   "localLanguages": ["en"],
@@ -40,7 +40,7 @@
       "id": "s1",
       "url": "https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables",
       "publisher": "US EPA",
-      "supports": ["paper", "cardboard", "glass", "plastic", "metal", "organic", "electronics", "hazardous"]
+      "supports": ["paper", "cardboard", "glass", "plastic", "metal", "organic", "electronics", "hazardous", "pizza-box"]
     },
     {
       "id": "s2",
@@ -135,7 +135,14 @@
     "categories": ["glass", "plastic", "metal"],
     "step": "step.us.deposit"
   },
+  "exceptions": {
+    "pizza-box": "recycling"
+  },
   "notes": [
+    {
+      "when": "pizza-box",
+      "text": "step.us.pizzaBox"
+    },
     {
       "when": "plastic",
       "text": "step.us.plasticBags"
@@ -190,6 +197,11 @@
       "source": "s1",
       "kind": "official",
       "quote": "look for special collection events in your community or permanent collection centers."
+    },
+    "pizza-box": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Pizza boxes can be recycled, even if they have grease in them. Make sure to remove any food scraps from the box and flatten it before placing it in the bin."
     }
   },
   "unverified": ["carton", "deposit", "residual", "textile", "wrapper"]

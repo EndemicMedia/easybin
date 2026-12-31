@@ -62,3 +62,11 @@ describe('parseScan', () => {
         expect(() => parseScan(text)).toThrow();
     });
 });
+
+test('knows a pizza box by its name, and only when it is cardboard', () => {
+    const read = (name, category) => parseScan(JSON.stringify({ items: [{ name, category }] })).items[0].itemId;
+    expect(read('Greasy pizza box', 'cardboard')).toBe('pizza-box');
+    expect(read('Fettiger Pizzakarton', 'cardboard')).toBe('pizza-box');
+    expect(read('Pizza', 'organic')).toBeUndefined();
+    expect(read('Shoe box', 'cardboard')).toBeUndefined();
+});

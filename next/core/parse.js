@@ -19,6 +19,8 @@
         const category = categories.indexOf(given) === -1 ? 'unknown' : given;
         const name = typeof raw.name === 'string' ? raw.name.trim() : '';
         if (!name && category !== 'unknown') throw new Error(`Invalid item ${index}: missing name`);
+        // The one thing some countries treat unlike the rest of its category; "pizza" is the same word everywhere.
+        const pizzaBox = category === 'cardboard' && /pizza/i.test(name);
         const confidence = Number(raw.confidence);
         return {
             name,
@@ -26,7 +28,8 @@
             category,
             confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0,
             contaminated: raw.contaminated === true,
-            deposit: raw.deposit === true
+            deposit: raw.deposit === true,
+            ...(pizzaBox ? { itemId: 'pizza-box' } : {})
         };
     }
 

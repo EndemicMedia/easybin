@@ -185,10 +185,11 @@
         };
     }
 
-    function show(pack, binId, { before = [], after = [], category } = {}) {
+    // only: steps that take the place of the bin's own.
+    function show(pack, binId, { before = [], after = [], only = [], category } = {}) {
         const bin = binOf(pack, binId);
         const note = bin.note || (has(pack.varies || [], category) ? 'note.town' : null);
-        const shown = result(`${pack.id}-${bin.id}`, bin.kind, bin.color, bin.concept, [...before, ...bin.steps, ...after], note);
+        const shown = result(`${pack.id}-${bin.id}`, bin.kind, bin.color, bin.concept, [...before, ...(only.length ? only : bin.steps), ...after], note);
         // What is written on the real bin, in the local language.
         if (bin.printed) shown.printed = { ...bin.printed };
         return shown;
@@ -217,9 +218,10 @@
         // Deposit containers go back to the shop, whatever is left in them.
         if (deposit && deposit.bin) return show(pack, deposit.bin);
 
+        const notesFor = when => (pack.notes || []).filter(note => note.when === when).map(note => note.text);
         const mine = own(overrides(id), category);
         const exception = own(pack.exceptions, item.itemId);
-        if (!mine && exception && allowed(pack, category, binOf(pack, exception))) return show(pack, exception, { category });
+        if (!mine && exception && allowed(pack, category, binOf(pack, exception))) return show(pack, exception, { category, only: notesFor(item.itemId) });
 
         // Only a person's word moves an item here: the model's `contaminated` is a question to ask (see dirtCheck).
         const soiled = item.dirty === true && own(pack.soiled, category);
@@ -228,7 +230,7 @@
         const target = mine || own(pack.routes, category);
         if (!target) return ask(pack, category);
         // The pack's notes are about its own bin, so they do not fit a bin the user chose.
-        const after = mine ? [] : (pack.notes || []).filter(note => note.when === category).map(note => note.text);
+        const after = mine ? [] : notesFor(category);
         if (deposit) after.push(deposit.step);
         return show(pack, target, { after, category });
     }
