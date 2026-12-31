@@ -143,6 +143,17 @@
 .phone .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .phone .danger { color: var(--danger); }
 
+/* install: the hint under an answer and the instructions */
+.phone .install-hint { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 12px; border-radius: 14px; background: var(--soft); }
+.phone .install-hint p { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.phone .install-go { flex: none; min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 700; }
+.phone .howto { display: grid; gap: 14px; list-style: none; }
+.phone .howto li { display: flex; align-items: center; gap: 14px; }
+.phone .howto span { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--soft); }
+.phone .howto .icon { width: 30px; height: 30px; }
+.phone .howto p { font-weight: 600; }
+.phone .address { overflow-wrap: anywhere; user-select: all; font-size: 14px; }
+
 /* short screens, such as a phone on its side */
 @media (max-height: 500px) {
     .phone .bottom { padding-top: 16px; }

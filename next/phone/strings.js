@@ -76,7 +76,23 @@
         sorted: ['items checked', 'Dinge geprüft', 'oggetti controllati', 'itens verificados'],
         diverted: ['kept out of residual waste', 'nicht im Restmüll', 'fuori dall’indifferenziato', 'fora do rejeito'],
         special: ['taken to drop-off points', 'für Sammelstellen', 'per i punti di raccolta', 'para pontos de coleta'],
-        impactNote: ['Counted from the history on this device.', 'Aus dem Verlauf auf diesem Gerät gezählt.', 'Calcolato dalla cronologia su questo dispositivo.', 'Calculado pelo histórico neste aparelho.']
+        impactNote: ['Counted from the history on this device.', 'Aus dem Verlauf auf diesem Gerät gezählt.', 'Calcolato dalla cronologia su questo dispositivo.', 'Calculado pelo histórico neste aparelho.'],
+        installApp: ['Install app', 'App installieren', 'Installa l’app', 'Instalar app'],
+        installText: ['Add EasyBin to your home screen', 'EasyBin zum Startbildschirm hinzufügen', 'Aggiungi EasyBin alla schermata Home', 'Adicionar o EasyBin à tela de início'],
+        installHow: ['Show me how', 'So geht’s', 'Mostrami come', 'Ver como'],
+        installNow: ['Install', 'Installieren', 'Installa', 'Instalar'],
+        notNow: ['Not now', 'Nicht jetzt', 'Non ora', 'Agora não'],
+        iosShare: ['Tap the Share button. If you don’t see it, tap ••• first.', 'Tippe auf „Teilen“. Fehlt der Knopf, tippe zuerst auf •••.', 'Tocca Condividi. Se non lo vedi, tocca prima •••.', 'Toque em Compartilhar. Se não aparecer, toque antes em •••.'],
+        iosBrowserShare: ['Tap your browser’s Share button, in the address bar or its menu.', 'Tippe auf „Teilen“ in der Adresszeile oder im Menü deines Browsers.', 'Tocca Condividi nella barra degli indirizzi o nel menu del browser.', 'Toque em Compartilhar, na barra de endereço ou no menu do navegador.'],
+        iosAdd: ['Scroll down and tap “Add to Home Screen”.', 'Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.', 'Scorri e tocca “Aggiungi alla schermata Home”.', 'Role e toque em “Adicionar à Tela de Início”.'],
+        iosConfirm: ['Tap “Add”. If there is an “Open as Web App” switch, leave it on.', 'Tippe auf „Hinzufügen“. Gibt es den Schalter „Als Web-App öffnen“, lass ihn an.', 'Tocca “Aggiungi”. Se c’è l’opzione “Apri come app web”, lasciala attiva.', 'Toque em “Adicionar”. Se houver a opção “Abrir como App da Web”, deixe ativada.'],
+        iosMissing: ['No “Add to Home Screen” there? Open this page in Safari.', 'Kein „Zum Home-Bildschirm“? Öffne diese Seite in Safari.', 'Non c’è “Aggiungi alla schermata Home”? Apri la pagina in Safari.', 'Sem “Adicionar à Tela de Início”? Abra esta página no Safari.'],
+        inappIntro: ['This browser cannot add apps to the home screen. Open the page in Safari.', 'Dieser Browser kann keine Apps zum Home-Bildschirm hinzufügen. Öffne die Seite in Safari.', 'Questo browser non può aggiungere app alla schermata Home. Apri la pagina in Safari.', 'Este navegador não adiciona apps à Tela de Início. Abra a página no Safari.'],
+        inappMenu: ['Open the menu (••• or the compass) and choose “Open in Safari” or “Open in browser”.', 'Öffne das Menü (••• oder Kompass) und wähle „In Safari öffnen“ oder „Im Browser öffnen“.', 'Apri il menu (••• o la bussola) e scegli “Apri in Safari” o “Apri nel browser”.', 'Abra o menu (••• ou a bússola) e escolha “Abrir no Safari” ou “Abrir no navegador”.'],
+        inappCopy: ['No such choice? Copy the link and paste it into Safari.', 'Keine solche Option? Kopiere den Link und füge ihn in Safari ein.', 'Non c’è? Copia il link e incollalo in Safari.', 'Não há essa opção? Copie o link e cole no Safari.'],
+        copyLink: ['Copy link', 'Link kopieren', 'Copia link', 'Copiar link'],
+        copied: ['Link copied.', 'Link kopiert.', 'Link copiato.', 'Link copiado.'],
+        copyFailed: ['Copy the address by hand:', 'Kopiere die Adresse von Hand:', 'Copia l’indirizzo a mano:', 'Copie o endereço manualmente:']
     };
 
     function translate(language, key, values = {}) {

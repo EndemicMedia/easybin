@@ -77,7 +77,12 @@
         clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
         cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.500 4.500 0 0 0 1 9zM3 3l18 18',
         hourglass: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',
-        warn: 'M12 3l10 18H2zM12 10v5M12 18h.01'
+        warn: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+        share: 'M8 9H6v12h12V9h-2M12 15V3M8 6.500L12 2.500l4 4',
+        addHome: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8v8M8 12h8',
+        check: 'M5 12.500l4.500 4.500L19 7',
+        compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.500 8.500l-2 5-5 2 2-5z',
+        link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'
     };
     const Icon = ({ name }) => html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
 
@@ -130,6 +135,10 @@
         const [torch, setTorch] = useState({ supported: false, on: false });
         const [geo, setGeo] = useState(null);
         const [confirmClear, setConfirmClear] = useState(false);
+        const [installState, setInstallState] = useState(() => window.EasyBin.install.state());
+        const [guide, setGuide] = useState(false); // the iOS install instructions
+        const [copy, setCopy] = useState(null); // copied | copyFailed
+        const [scanned, setScanned] = useState(false); // a scan has succeeded in this visit
         const [, setTick] = useState(0);
 
         const video = useRef();
@@ -213,6 +222,13 @@
 
         useEffect(() => { document.documentElement.lang = language; }, [language]);
 
+        useEffect(() => {
+            const read = () => setInstallState(window.EasyBin.install.state());
+            const unsubscribe = window.EasyBin.install.subscribe(read);
+            read(); // the event may have come before this ran
+            return unsubscribe;
+        }, []);
+
         // ---- scanning --------------------------------------------------
         function fail(code, picture, resetAt = null) {
             setProblem({ code, picture, resetAt });
@@ -233,6 +249,7 @@
                 if (known.length) {
                     const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), thumb: await thumbnail(picture), items: known };
                     setHistory(writeHistory([entry, ...readHistory()]));
+                    setScanned(true);
                 }
                 setResult({ picture, items });
                 setIndex(0);
@@ -283,6 +300,7 @@
         const back = () => {
             setResult(null);
             setProblem(null);
+            setScanned(false);
             setPhase('live');
         };
 
@@ -299,15 +317,16 @@
 
         useLayoutEffect(() => {
             const key = event => {
-                if (event.key === 'Escape' && !sheet && !privacy && (phase === 'answer' || phase === 'problem')) back();
+                if (event.key === 'Escape' && !sheet && !privacy && !guide && (phase === 'answer' || phase === 'problem')) back();
             };
             document.addEventListener('keydown', key);
             return () => document.removeEventListener('keydown', key);
-        }, [phase, sheet, privacy]);
+        }, [phase, sheet, privacy, guide]);
 
         // ---- history ---------------------------------------------------
         const open = entry => {
             setSheet(null);
+            setScanned(false);
             setProblem(null);
             setResult({ picture: entry.thumb, items: entry.items });
             setIndex(0);
@@ -339,6 +358,22 @@
             }, error => setGeo({ key: error.code === 1 ? 'geoDenied' : 'geoFailed' }),
             { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
         };
+
+        // ---- install ---------------------------------------------------
+        const dismissHint = () => {
+            update({ installHintDismissed: true });
+            card.current?.focus(); // the button that had focus is gone
+        };
+
+        const install = () => {
+            if (installState === 'prompt') return window.EasyBin.install.prompt();
+            setCopy(null);
+            setGuide(true);
+        };
+
+        const copyLink = () => Promise.resolve()
+            .then(() => navigator.clipboard.writeText(location.href))
+            .then(() => setCopy('copied'), () => setCopy('copyFailed'));
 
         const openSheet = name => {
             setGeo(null);
@@ -386,7 +421,14 @@
                         ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
                     </div>
                 </div>
-                <footer><button type="button" class="primary" onClick=${back}>${t('scanAgain')}</button></footer>
+                <footer>
+                    ${scanned && installState && !settings.installHintDismissed && html`<div class="install-hint">
+                        <p>${t('installText')}</p>
+                        <button type="button" class="install-go" onClick=${() => { update({ installHintDismissed: true }); install(); }}>${t(installState === 'prompt' ? 'installNow' : 'installHow')}</button>
+                        <button type="button" class="iconbtn" aria-label=${t('notNow')} onClick=${dismissHint}><${Icon} name="x" /></button>
+                    </div>`}
+                    <button type="button" class="primary" onClick=${back}>${t('scanAgain')}</button>
+                </footer>
             </section>`;
         }
 
@@ -431,6 +473,7 @@
                     <p class="fine">${t('geoNote')}</p>
                 </fieldset>
                 <nav>
+                    ${installState && html`<button type="button" class="row-link install-row" onClick=${install}><b>${t('installApp')}</b><small>${t('installText')}</small></button>`}
                     ${wide && html`<p class="note">${t('stationWide')}</p>`}
                     <a class="row-link" href="?mode=station"><b>${t('station')}</b><small>${t('stationText')}</small></a>
                     <a class="row-link" href="../"><b>${t('classic')}</b></a>
@@ -472,6 +515,20 @@
                         </li>`;
                     })}</ul>
                     <button type="button" class="secondary danger" onClick=${clear}>${t(confirmClear ? 'clearConfirm' : 'clearAll')}</button>`}
+            </${Dialog}>`;
+        }
+
+        function installGuide() {
+            const steps = installState === 'ios-inapp'
+                ? [['compass', 'inappMenu'], ['link', 'inappCopy']]
+                : [['share', installState === 'ios-browser' ? 'iosBrowserShare' : 'iosShare'], ['addHome', 'iosAdd'], ['check', 'iosConfirm']];
+            return html`<${Dialog} title=${t('installApp')} closeLabel=${t('close')} onClose=${() => setGuide(false)}>
+                ${installState === 'ios-inapp' && html`<p>${t('inappIntro')}</p>`}
+                <ol class="howto">${steps.map(([icon, key]) => html`<li><span aria-hidden="true"><${Icon} name=${icon} /></span><p>${t(key)}</p></li>`)}</ol>
+                ${installState === 'ios-browser' && html`<p class="note">${t('iosMissing')}</p>`}
+                ${installState === 'ios-inapp' && html`<button type="button" class="secondary" onClick=${copyLink}><${Icon} name="link" />${t('copyLink')}</button>
+                    <p class="status" role="status">${copy ? t(copy) : ''}</p>
+                    ${copy === 'copyFailed' && html`<p class="address">${location.href}</p>`}`}
             </${Dialog}>`;
         }
 
@@ -524,6 +581,7 @@
 
             ${sheet === 'settings' && settingsSheet()}
             ${sheet === 'history' && historySheet()}
+            ${guide && installState && installGuide()}
             ${privacy && html`<${Dialog} title=${t('privacy')} closeLabel=${t('close')} onClose=${() => setPrivacy(false)}>
                 <p>${t('privacyText1')}</p><p>${t('privacyText2')}</p><p>${t('privacyText3')}</p>
             </${Dialog}>`}
