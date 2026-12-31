@@ -1,0 +1,239 @@
+{
+  "id": "pt",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "pt"
+  ],
+  "timeZones": [
+    "Europe/Lisbon",
+    "Atlantic/Madeira",
+    "Atlantic/Azores"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+      "publisher": "pontoverde.pt",
+      "supports": [
+        "paper",
+        "glass",
+        "plastic",
+        "battery",
+        "electronics",
+        "textile",
+        "residual",
+        "color"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.pontoverde.pt/recicla/passo-a-passo-para-se-tornar-um-expert-na-reciclagem-de-embalagens/",
+      "publisher": "pontoverde.pt",
+      "supports": [
+        "cardboard",
+        "metal",
+        "carton"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.pontoverde.pt/a-reciclagem/separacao-de-residuos/",
+      "publisher": "pontoverde.pt",
+      "supports": [
+        "deposit"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "amarelo",
+      "kind": "bin",
+      "color": "yellow",
+      "colorSource": "s1",
+      "concept": "bin.packaging",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "pt": "Ecoponto amarelo"
+      }
+    },
+    {
+      "id": "azul",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s1",
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "pt": "Ecoponto azul"
+      }
+    },
+    {
+      "id": "verde",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s1",
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "pt": "Ecoponto verde"
+      }
+    },
+    {
+      "id": "ree",
+      "kind": "drop",
+      "color": "red",
+      "colorSource": "s1",
+      "concept": "bin.takeBack",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.tapeTerminals",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "roupa",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    },
+    {
+      "id": "lixo",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "pt": "Lixo comum"
+      }
+    },
+    {
+      "id": "volta",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "pt": "Pontos e Quiosques volta"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "azul",
+    "cardboard": "azul",
+    "glass": "verde",
+    "plastic": "amarelo",
+    "metal": "amarelo",
+    "carton": "amarelo",
+    "battery": "ree",
+    "electronics": "ree",
+    "textile": "roupa",
+    "residual": "lixo"
+  },
+  "soiled": {
+    "paper": "lixo",
+    "cardboard": "lixo",
+    "glass": "lixo",
+    "plastic": "lixo",
+    "metal": "lixo",
+    "carton": "lixo",
+    "textile": "lixo"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "volta"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "metal",
+    "carton",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "aceita ainda vários tipos de papel, como os jornais e revistas ou cadernos"
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Os papéis, as revistas e os cartões devem ir para o ecoponto azul."
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "no ecoponto verde devem depositar-se embalagens de vidro"
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "no amarelo devem colocar-se embalagens de plástico, de metal e pacotes de bebidas"
+    },
+    "metal": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "O ecoponto amarelo diz sim às latas de metal"
+    },
+    "carton": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "devem ser colocadas no ecoponto amarelo. Falamos de embalagens de leite"
+    },
+    "battery": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "pequenos eletrodomésticos, ratos de computador, pilhas"
+    },
+    "electronics": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "telemóveis antigos, pequenos eletrodomésticos"
+    },
+    "textile": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "Este contentor destina-se à deposição de roupa"
+    },
+    "residual": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "para o lixo comum"
+    },
+    "deposit": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "as latas de bebidas e as garrafas de plástico inferiores a 3L e com o símbolo"
+    }
+  }
+}

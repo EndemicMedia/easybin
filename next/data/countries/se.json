@@ -1,0 +1,376 @@
+{
+  "id": "se",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "sv"
+  ],
+  "timeZones": [
+    "Europe/Stockholm"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/tidningar-och-andra-trycksaker/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/pappersfoerpackningar/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "cardboard",
+        "carton"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/glasfoerpackningar/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/plastfoerpackningar/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "plastic",
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/metallfoerpackningar/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/matavfall/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/elavfall/batterier/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/elavfall/diverse-elektronik/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/farligt-avfall/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/textiltextilavfall/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/restavfall/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "residual"
+      ]
+    },
+    {
+      "id": "s12",
+      "url": "https://www.sopor.nu/sortera-och-aatervinn/pant/",
+      "publisher": "sopor.nu",
+      "supports": [
+        "deposit"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "returpapper",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paper",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Returpapper"
+      }
+    },
+    {
+      "id": "pappersforp",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Pappersförpackningar"
+      }
+    },
+    {
+      "id": "glasforp",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Glasförpackningar"
+      }
+    },
+    {
+      "id": "plastforp",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.plastic",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Plastförpackningar"
+      }
+    },
+    {
+      "id": "metallforp",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.metal",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Metallförpackningar"
+      }
+    },
+    {
+      "id": "matavfall",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Matavfall"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Restavfall"
+      }
+    },
+    {
+      "id": "batteri",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Batteriholk"
+      }
+    },
+    {
+      "id": "avc",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.takeBack",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.wipeData",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Återvinningscentral"
+      }
+    },
+    {
+      "id": "textil",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    },
+    {
+      "id": "pant",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "sv": "Pantautomat"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "returpapper",
+    "cardboard": "pappersforp",
+    "glass": "glasforp",
+    "plastic": "plastforp",
+    "wrapper": "plastforp",
+    "metal": "metallforp",
+    "carton": "pappersforp",
+    "organic": "matavfall",
+    "battery": "batteri",
+    "electronics": "avc",
+    "hazardous": "avc",
+    "textile": "textil",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest",
+    "textile": "rest"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "pant"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "I återvinningsbehållare för tidningar och returpapper lägger du"
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "wellpapplådor"
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Flaskor och burkar i glas lämnas som glasförpackningar."
+    },
+    "plastic": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Alla förpackningar av plast, såväl hårda som mjuka, ska lämnas till återvinning."
+    },
+    "wrapper": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "plastfolie och -film"
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Lämna alla metallförpackningar till återvinning."
+    },
+    "carton": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "mjölk- och juiceförpackningar"
+    },
+    "organic": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "Matavfall och matrester ska sorteras ut separat."
+    },
+    "battery": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "Lösa småbatterier lämnas i batteriholk eller liknande behållare."
+    },
+    "electronics": {
+      "source": "s8",
+      "kind": "secondary",
+      "quote": "Kommunernas återvinningscentraler tar emot allt elavfall."
+    },
+    "hazardous": {
+      "source": "s9",
+      "kind": "secondary",
+      "quote": "Kommunens återvinningscentral tar emot de flesta slags farligt avfall."
+    },
+    "textile": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "Textilavfall ska i stället lämnas på speciella platser avsedda för just detta."
+    },
+    "residual": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "finns det ofta en rest kvar - soppåsen"
+    },
+    "deposit": {
+      "source": "s12",
+      "kind": "secondary",
+      "quote": "Plastflaskor och aluminiumburkar med svenskt pantmärke ska pantas i pantautomat."
+    }
+  }
+}

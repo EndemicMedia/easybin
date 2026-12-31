@@ -1,0 +1,217 @@
+{
+  "id": "es",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "es",
+    "ca",
+    "eu",
+    "gl"
+  ],
+  "timeZones": [
+    "Europe/Madrid",
+    "Africa/Ceuta",
+    "Atlantic/Canary"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-azul/",
+      "publisher": "reducereutilizarecicla.org",
+      "supports": [
+        "paper",
+        "cardboard",
+        "carton",
+        "color"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-verde/",
+      "publisher": "reducereutilizarecicla.org",
+      "supports": [
+        "glass",
+        "color"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-amarillo/",
+      "publisher": "reducereutilizarecicla.org",
+      "supports": [
+        "plastic",
+        "wrapper",
+        "metal",
+        "color"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-gris/",
+      "publisher": "reducereutilizarecicla.org",
+      "supports": [
+        "battery",
+        "electronics",
+        "residual",
+        "color"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "amarillo",
+      "kind": "bin",
+      "color": "yellow",
+      "colorSource": "s3",
+      "concept": "bin.packaging",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Contenedor amarillo"
+      }
+    },
+    {
+      "id": "azul",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s1",
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Contenedor azul"
+      }
+    },
+    {
+      "id": "verde",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s2",
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Contenedor verde"
+      }
+    },
+    {
+      "id": "gris",
+      "kind": "bin",
+      "color": "grey",
+      "colorSource": "s4",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Contenedor gris"
+      }
+    },
+    {
+      "id": "punto",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.takeBack",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.tapeTerminals",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Punto limpio"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "azul",
+    "cardboard": "azul",
+    "glass": "verde",
+    "plastic": "amarillo",
+    "wrapper": "amarillo",
+    "metal": "amarillo",
+    "carton": "amarillo",
+    "battery": "punto",
+    "electronics": "punto",
+    "residual": "gris"
+  },
+  "soiled": {
+    "paper": "gris",
+    "cardboard": "gris",
+    "glass": "gris",
+    "plastic": "gris",
+    "metal": "gris",
+    "carton": "gris"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "está destinado para papel y cartón exclusivamente"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "está destinado para papel y cartón exclusivamente"
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "Aquí debemos depositar botellas de vidrio"
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Botellas y envases de plástico"
+    },
+    "wrapper": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Envoltorios hechos de papel film"
+    },
+    "metal": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Latas de conserva y bebidas"
+    },
+    "carton": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "El brik va siempre al contenedor amarillo"
+    },
+    "battery": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Pilas Punto limpio."
+    },
+    "electronics": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Móviles, ordenadores y CDs Punto limpio."
+    },
+    "residual": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Este es el contenedor para todo tipo de residuos como pañuelos usados"
+    }
+  }
+}

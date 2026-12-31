@@ -1,0 +1,201 @@
+{
+ "code": "NL",
+ "name_en": "Netherlands",
+ "languages": [
+  "nl"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Strongly municipal: PMD bin/bag/bank or post-separation, GFT availability, colours, pay-per-bag schemes.",
+ "bins": [
+  {
+   "id": "papier",
+   "name_local": "Oud papier en karton",
+   "name_en": "Paper and card",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "glas",
+   "name_local": "Glasbak",
+   "name_en": "Glass bank",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pmd",
+   "name_local": "PMD-bak of -zak",
+   "name_en": "Plastic, metal and drink cartons",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "gft",
+   "name_local": "GFT-bak (groene bak)",
+   "name_en": "Food and garden waste",
+   "color": "#1B6E2C",
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restafval (grijze container)",
+   "name_en": "Residual waste",
+   "color": "#4A4F55",
+   "kind": "bin"
+  },
+  {
+   "id": "batterij",
+   "name_local": "Inzamelbak in winkel",
+   "name_en": "Battery box in shops",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "apparaat",
+   "name_local": "Winkel of milieustraat",
+   "name_en": "Shop or recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "kca",
+   "name_local": "Milieustraat (klein chemisch afval)",
+   "name_en": "Recycling centre (small chemical waste)",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textiel",
+   "name_local": "Textielbak",
+   "name_en": "Textile bank",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "statiegeld",
+   "name_local": "Statiegeld inleveren",
+   "name_en": "Deposit return point",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "papier",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/papier-en-karton/",
+   "quote": "het mag allemaal bij het oud papier",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "papier",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/papier-en-karton/",
+   "quote": "kartonnen dozen: het mag allemaal bij het oud papier",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glas",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/glas-potten-flessen-en-ander-glas/",
+   "quote": "Glazen potten en flessen (‘verpakkingsglas’) gooi je in de glasbak.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "pmd",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/plastic-verpakkingen-en-voorwerpen/",
+   "quote": "Plastic verpakkingen kun je in de meeste gemeenten apart inleveren",
+   "checked": "2026-12-31",
+   "note": "Some municipalities separate after collection; then it goes in residual."
+  },
+  "wrapper": {
+   "bin": "pmd",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/restafval/",
+   "quote": "Dit is een verpakking gemaakt van een combinatie van plastic en metaalfolie, en mag daarom bij het pmd.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "metal": {
+   "bin": "pmd",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/blikken-en-ander-metaal/",
+   "quote": "In veel gemeenten kun je metalen verpakkingen (soepblikken, aluminium schaaltjes) samen met plastic verpakkingen en drinkpakken inleveren.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "pmd",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/drinkpakken/",
+   "quote": "je kunt ze in veel gemeenten gescheiden inleveren in de bak of zak voor plastic en metalen verpakkingen en drinkpakken (pmd)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "gft",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/groente-fruit-en-tuinafval-gft/",
+   "quote": "in de groene bak (de gft-bak)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "battery": {
+   "bin": "batterij",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/lege-batterijen-en-accu-s-inleveren/",
+   "quote": "kun je inleveren in inzamelbakken bij winkels en supermarkten",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "apparaat",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/apparaten-en-elektra/",
+   "quote": "Kleine apparaten en smartphones kun je ook kwijt in bakken bij winkels en bouwmarkten.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "kca",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/klein-chemisch-afval-kca/",
+   "quote": "kun je inleveren bij de milieustraat of afvalscheidingsstation van je gemeente",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "textile": {
+   "bin": "textiel",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/kleding-textiel-en-schoenen/",
+   "quote": "kun je inleveren in een textielbak of kledingzak",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "secondary",
+   "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/restafval/",
+   "quote": "mag bij het restafval (de grijze vuilniscontainer of vuilniszak)",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "bin": "statiegeld",
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "source": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/blikken-en-ander-metaal/",
+  "quote": "Op drankblikjes van bijvoorbeeld bier en fris zit statiegeld.",
+  "evidence": "secondary",
+  "checked": "2026-12-31",
+  "note": "Quote covers cans; deposit on plastic bottles not separately quoted."
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "code": "BE",
+ "name_en": "Belgium",
+ "languages": [
+  "nl",
+  "fr",
+  "de"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Collection is run by intercommunales: glass at the door or bank, bag colours for residual, organic collection. Only Dutch names collected; French/German printed names missing.",
+ "bins": [
+  {
+   "id": "papier",
+   "name_local": "Papier-karton",
+   "name_en": "Paper and card",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "glas",
+   "name_local": "Glasbol / glascontainer",
+   "name_en": "Glass bank",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pmd",
+   "name_local": "PMD (blauwe zak)",
+   "name_en": "PMD blue bag",
+   "color": "#1456A0",
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restafval",
+   "name_en": "Residual waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "gft",
+   "name_local": "GFT",
+   "name_en": "Organic waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "bebat",
+   "name_local": "Bebat-inzamelpunt",
+   "name_en": "Battery collection point",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "recupel",
+   "name_local": "Recupel-inzamelpunt / recyclagepark",
+   "name_en": "E-waste collection",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "park",
+   "name_local": "Recyclagepark",
+   "name_en": "Recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textiel",
+   "name_local": "Textielcontainer",
+   "name_en": "Textile bank",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "papier",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-papier-karton",
+   "quote": "Kranten en tijdschriften",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "papier",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-papier-karton",
+   "quote": "Alle verpakkingen uit papier en karton: dozen, zakken en rollen",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-glas",
+   "quote": "in de glascontainer of glasbol",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "pmd",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+   "quote": "Plastic verpakkingen Flessen en flacons Schaaltjes, vlootjes en bakjes",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "pmd",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+   "quote": "Folies en zakken",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "metal": {
+   "bin": "pmd",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+   "quote": "Drank- en conservenblikken",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "pmd",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+   "quote": "Van melk en fruitsap, maar ook van soep of room.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "gft",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "Regional (Flanders/Brussels/Wallonia differ); no source read."
+  },
+  "battery": {
+   "bin": "bebat",
+   "evidence": "official",
+   "source": "https://www.bebat.be/nl",
+   "quote": "lege batterijen een nieuw leven, door ze in te zamelen",
+   "checked": "2026-12-31",
+   "note": "Bebat is the national battery collection organisation."
+  },
+  "electronics": {
+   "bin": "recupel",
+   "evidence": "official",
+   "source": "https://www.recupel.be/nl/",
+   "quote": "Gooi elektrisch afval nooit in de vuilnisbak. Recupel het!",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "park",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "The PMD page excludes paint, oil and pesticide packaging from PMD but does not name a destination."
+  },
+  "textile": {
+   "bin": "textiel",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No source read."
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+   "quote": "Plastic voorwerpen zijn geen verpakkingen en horen daarom bij restafval.",
+   "checked": "2026-12-31",
+   "note": "Quote covers non-packaging plastic."
+  }
+ },
+ "deposit": {
+  "exists": false,
+  "bin": null,
+  "applies_to": [],
+  "source": null,
+  "quote": null,
+  "evidence": "unverified",
+  "checked": "2026-12-31",
+  "note": "No deposit on single-use drink containers as far as known; not verified from a source."
+ }
+}

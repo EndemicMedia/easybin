@@ -1,0 +1,229 @@
+{
+  "id": "sg",
+  "version": 1,
+  "level": "A",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "en",
+    "zh",
+    "ms",
+    "ta"
+  ],
+  "timeZones": [
+    "Asia/Singapore"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "publisher": "nea.gov.sg",
+      "supports": [
+        "paper",
+        "cardboard",
+        "glass",
+        "plastic",
+        "metal"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://assets.app.optical.gov.sg/nea/production/published/collections/pages/eead02d5-cb36-4561-b6b0-590ddfbaf646/b6918189-7019-4349-8cbc-35854cd27ee6.pdf",
+      "publisher": "assets.app.optical.gov.sg",
+      "supports": [
+        "wrapper",
+        "residual"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+      "publisher": "nea.gov.sg",
+      "supports": [
+        "carton",
+        "textile",
+        "color"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste",
+      "publisher": "nea.gov.sg",
+      "supports": [
+        "battery",
+        "electronics"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/beverage-container-return-scheme-bcrs",
+      "publisher": "nea.gov.sg",
+      "supports": [
+        "deposit"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "blue",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s3",
+      "concept": "bin.recycling",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Blue recycling bin"
+      }
+    },
+    {
+      "id": "general",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "en": "General waste"
+      }
+    },
+    {
+      "id": "ewaste",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.takeBack",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.tapeTerminals",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "en": "E-waste bin"
+      }
+    },
+    {
+      "id": "textile",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Textile recycling bin"
+      }
+    },
+    {
+      "id": "returnright",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Return Right"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "blue",
+    "cardboard": "blue",
+    "glass": "blue",
+    "plastic": "blue",
+    "wrapper": "general",
+    "metal": "blue",
+    "carton": "blue",
+    "battery": "ewaste",
+    "electronics": "ewaste",
+    "textile": "textile",
+    "residual": "general"
+  },
+  "soiled": {
+    "paper": "general",
+    "cardboard": "general",
+    "glass": "general",
+    "plastic": "general",
+    "metal": "general",
+    "carton": "general",
+    "textile": "general"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "returnright"
+  },
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Paper: Newspapers, magazines, cardboard boxes, office paper, envelopes"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Paper: Newspapers, magazines, cardboard boxes, office paper, envelopes"
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Glass: Bottles and jars"
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Plastic: Drink bottles, shampoo or shower gel containers"
+    },
+    "wrapper": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "e.g. potato chip bags"
+    },
+    "metal": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Metal: Aluminium cans, steel cans, tins"
+    },
+    "carton": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "These include newspaper, beverage cartons, cans, containers, and bottles."
+    },
+    "battery": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "Do not dispose of batteries into general waste bins or blue recycling bins."
+    },
+    "electronics": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "ALBA bins accept ICT equipment, batteries, and bulbs only."
+    },
+    "textile": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Textile items such as clothes and bags can be recycled in textile recycling bins."
+    },
+    "residual": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "THESE SHOULD BE DISPOSED OF AS GENERAL WASTE."
+    },
+    "deposit": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "A 10-cent deposit applies to pre-packaged beverages in plastic and metal containers from 150ml to 3L."
+    }
+  }
+}

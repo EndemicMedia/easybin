@@ -1,0 +1,354 @@
+{
+  "id": "nl",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "nl"
+  ],
+  "timeZones": [
+    "Europe/Amsterdam"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/papier-en-karton/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "paper",
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/glas-potten-flessen-en-ander-glas/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/plastic-verpakkingen-en-voorwerpen/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/restafval/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "wrapper",
+        "residual",
+        "color"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/blikken-en-ander-metaal/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "metal",
+        "deposit"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/drinkpakken/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/groente-fruit-en-tuinafval-gft/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "organic",
+        "color"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/lege-batterijen-en-accu-s-inleveren/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/apparaten-en-elektra/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/klein-chemisch-afval-kca/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://www.milieucentraal.nl/minder-afval/afval-scheiden/kleding-textiel-en-schoenen/",
+      "publisher": "milieucentraal.nl",
+      "supports": [
+        "textile"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papier",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Oud papier"
+      }
+    },
+    {
+      "id": "glas",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.glassContainer",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Glasbak"
+      }
+    },
+    {
+      "id": "pmd",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.packaging",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "PMD"
+      }
+    },
+    {
+      "id": "gft",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s7",
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "GFT-bak"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": "grey",
+      "colorSource": "s4",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Restafval"
+      }
+    },
+    {
+      "id": "batterij",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "apparaat",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "kca",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Milieustraat"
+      }
+    },
+    {
+      "id": "textiel",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Textielbak"
+      }
+    },
+    {
+      "id": "statiegeld",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "papier",
+    "cardboard": "papier",
+    "glass": "glas",
+    "plastic": "pmd",
+    "wrapper": "pmd",
+    "metal": "pmd",
+    "carton": "pmd",
+    "organic": "gft",
+    "battery": "batterij",
+    "electronics": "apparaat",
+    "hazardous": "kca",
+    "textile": "textiel",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest",
+    "textile": "rest"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "statiegeld"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "het mag allemaal bij het oud papier"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "kartonnen dozen: het mag allemaal bij het oud papier"
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "Glazen potten en flessen (‘verpakkingsglas’) gooi je in de glasbak."
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Plastic verpakkingen kun je in de meeste gemeenten apart inleveren"
+    },
+    "wrapper": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Dit is een verpakking gemaakt van een combinatie van plastic en metaalfolie, en mag daarom bij het pmd."
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "In veel gemeenten kun je metalen verpakkingen (soepblikken, aluminium schaaltjes) samen met plastic verpakkingen en drinkpakken inleveren."
+    },
+    "carton": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "je kunt ze in veel gemeenten gescheiden inleveren in de bak of zak voor plastic en metalen verpakkingen en drinkpakken (pmd)"
+    },
+    "organic": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "in de groene bak (de gft-bak)"
+    },
+    "battery": {
+      "source": "s8",
+      "kind": "secondary",
+      "quote": "kun je inleveren in inzamelbakken bij winkels en supermarkten"
+    },
+    "electronics": {
+      "source": "s9",
+      "kind": "secondary",
+      "quote": "Kleine apparaten en smartphones kun je ook kwijt in bakken bij winkels en bouwmarkten."
+    },
+    "hazardous": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "kun je inleveren bij de milieustraat of afvalscheidingsstation van je gemeente"
+    },
+    "textile": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "kun je inleveren in een textielbak of kledingzak"
+    },
+    "residual": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "mag bij het restafval (de grijze vuilniscontainer of vuilniszak)"
+    },
+    "deposit": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Op drankblikjes van bijvoorbeeld bier en fris zit statiegeld."
+    }
+  }
+}
