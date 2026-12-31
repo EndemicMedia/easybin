@@ -58,5 +58,5 @@ Downloads were made one batch at a time, slowly, with a generic user agent. Tras
   is only stated by the uploader. Their source pages are in `manifest.json`.
 - There are no drink-carton or hazardous-waste photos yet.
 - `results.json` is the last run of `npm run eval` (2026-12-31): right bin
-  us 53/55, de 51/55, it 52/55, br 52/55. The prompt was tuned against this set
+  us 53/55, de 52/55, it 53/55, br 53/55. The prompt was tuned against this set
   and seven labels were corrected, so expect less on new photos.

@@ -2,13 +2,13 @@ const { buildPrompt } = require('../../next/core/prompt.js');
 const { parseScan } = require('../../next/core/parse.js');
 const { CATEGORIES } = require('../../next/core/rules.js');
 
-const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, tip: 'Remove the cap.' };
+const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, tip: 'Remove the cap.', why: 'Green glass with a cork.' };
 const answer = (...items) => JSON.stringify({ items });
 
 describe('buildPrompt', () => {
     test.each([['en', 'English'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Brazilian Portuguese'], ['xx', 'English']])(
         '%s asks for text in %s', (code, name) => {
-            expect(buildPrompt(code)).toContain(`Write name and tip in ${name}`);
+            expect(buildPrompt(code)).toContain(`Write name, why and tip in ${name}`);
         });
 
     test('names every category and the safety rules', () => {
@@ -35,7 +35,7 @@ describe('parseScan', () => {
     test('accepts an empty list and an unnamed unknown item', () => {
         expect(parseScan(answer())).toEqual({ items: [] });
         expect(parseScan(answer({ category: 'unknown' })).items[0])
-            .toEqual({ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, tip: '' });
+            .toEqual({ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, tip: '', why: '' });
     });
 
     test('never guesses a bin for a category it does not know', () => {
@@ -44,8 +44,8 @@ describe('parseScan', () => {
     });
 
     test('tidies loose values', () => {
-        const [parsed] = parseScan(answer({ ...item, confidence: 7, contaminated: 'false', deposit: 1, tip: null })).items;
-        expect(parsed).toMatchObject({ confidence: 1, contaminated: false, deposit: false, tip: '' });
+        const [parsed] = parseScan(answer({ ...item, confidence: 7, contaminated: 'false', deposit: 1, tip: null, why: 5 })).items;
+        expect(parsed).toMatchObject({ confidence: 1, contaminated: false, deposit: false, tip: '', why: '' });
         expect(parseScan(answer({ ...item, confidence: 'high' })).items[0].confidence).toBe(0);
         expect(parseScan(answer({ ...item, confidence: -1 })).items[0].confidence).toBe(0);
     });

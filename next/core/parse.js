@@ -22,6 +22,7 @@
         const confidence = Number(raw.confidence);
         return {
             name,
+            why: typeof raw.why === 'string' ? raw.why.trim() : '',
             category,
             confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0,
             contaminated: raw.contaminated === true,

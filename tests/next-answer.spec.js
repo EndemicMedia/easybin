@@ -131,6 +131,14 @@ test('a deposit bottle can only be chosen in Germany; not knowing changes nothin
     await expect(page.locator('.rated')).toHaveText('Noted. Better check the local rules.');
 });
 
+test('the reason is shown when there is one', async ({ page }) => {
+    await open(page, 'phone', { items: [{ ...BOTTLE, why: 'green glass with a long neck' }, item('Can', 'metal')] });
+    await scan(page);
+    await expect(page.locator('.why')).toHaveText('green glass with a long neck');
+    await page.locator('.several .pill', { hasText: 'Can' }).click();
+    await expect(page.locator('.why')).toHaveCount(0);
+});
+
 test('an unknown item offers none of this', async ({ page }) => {
     await open(page, 'phone', { items: [item('', 'unknown', { confidence: 0 })] });
     await scan(page);
@@ -152,7 +160,7 @@ test('the milestones follow the totals', async ({ page }) => {
 for (const language of ['en', 'de', 'it', 'pt']) {
     for (const [view, width, height] of [['phone', 360, 640], ['phone', 390, 844], ['desktop', 1280, 800]]) {
         test(`answer in ${language} at ${width}x${height}`, async ({ page }) => {
-            await open(page, view, { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { tip: 'Den Aludeckel ganz abziehen.' })] });
+            await open(page, view, { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { tip: 'Den Aludeckel ganz abziehen.', why: 'Fester Kunststoffbecher mit Aludeckel und aufgedrucktem Etikett.' })] });
             await page.setViewportSize({ width, height });
             await scan(page);
             const check = async name => {

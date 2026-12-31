@@ -14,7 +14,12 @@ const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).sp
 const out = (process.argv.find(a => a.startsWith('--out=')) || '').slice(6) || path.join(GOLD, 'results.json');
 
 // Outside a browser the Origin header has to be set by hand.
-const fetchImpl = (url, init) => fetch(url, { ...init, headers: { ...init.headers, Origin: 'https://endemicmedia.github.io' } });
+let refused = false; // the service asked for less: do not keep on asking
+const fetchImpl = async (url, init) => {
+    const response = await fetch(url, { ...init, headers: { ...init.headers, Origin: 'https://endemicmedia.github.io' } });
+    refused = refused || response.status === 429;
+    return response;
+};
 
 async function check(entry) {
     const image = fs.readFileSync(path.join(GOLD, entry.file)).toString('base64');
@@ -27,7 +32,7 @@ async function check(entry) {
         const [item] = items;
         const ok = {};
         for (const region of regions) ok[region] = binFor(item, region).id === binFor(entry, region).id;
-        return { ...entry, seconds, got: item.category, name: item.name, contaminatedGot: item.contaminated, depositGot: item.deposit, items: items.length, ok };
+        return { ...entry, seconds, got: item.category, name: item.name, why: item.why, contaminatedGot: item.contaminated, depositGot: item.deposit, items: items.length, ok };
     } catch (error) {
         return { ...entry, seconds: (Date.now() - started) / 1000, error: `${error.code || ''} ${error.message}` };
     }
@@ -42,13 +47,14 @@ async function check(entry) {
     const results = [];
     let next = 0;
     await Promise.all([0, 1].map(async () => {
-        while (next < todo.length) {
+        while (next < todo.length && !refused) {
             const result = await check(todo[next++]);
             results.push(result);
             console.log(result.error ? `ERR  ${result.file} ${result.error}`
                 : `${Object.values(result.ok).every(Boolean) ? 'ok  ' : 'MISS'} ${result.file} expected ${result.category} got ${result.got} (${result.name}) ${result.seconds.toFixed(1)}s`);
         }
     }));
+    if (refused) console.log(`stopped by a 429 after ${results.length} of ${todo.length} photos`);
     results.sort((a, b) => a.file.localeCompare(b.file));
     fs.writeFileSync(out, JSON.stringify(results, null, 1));
 

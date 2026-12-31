@@ -529,6 +529,7 @@
                             <b>${unknown && !item.name ? t('unnamed') : name(item)}</b>
                             ${!unknown && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
+                        ${item.why && html`<p class="why">${item.why}</p>`}
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${item.tip && html`<p class="note"><b>${t('tip')}:</b> ${item.tip}</p>`}
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
