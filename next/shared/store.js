@@ -8,7 +8,8 @@
     function guess(locale = (typeof navigator !== 'undefined' && navigator.language) || 'en') {
         const [lang, country = ''] = locale.toLowerCase().split('-');
         const language = LANGUAGES.includes(lang) ? lang : 'en';
-        const region = ['us', 'de', 'it', 'br'].includes(country) ? country : REGION_BY_LANGUAGE[language];
+        const packs = (typeof window !== 'undefined' && window.EasyBin?.packs?.ids()) || [];
+        const region = [...packs, ...Object.values(REGION_BY_LANGUAGE)].includes(country) ? country : REGION_BY_LANGUAGE[language];
         return { language, region };
     }
 

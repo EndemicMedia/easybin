@@ -133,8 +133,13 @@
         return { load, use, t, status, apply, language: () => current };
     }
 
-    /** Country name in the given language, without a catalogue entry. */
+    const shared = create();
+
+    /** Country name in the given language. Only parts of a country ("gb-eng") need a catalogue entry. */
     function countryName(country, language) {
+        const key = `country.${country}`;
+        const part = String(country).includes('-') ? shared.t(key, {}, language) : key;
+        if (part !== key) return part;
         const code = String(country).slice(0, 2).toUpperCase();
         try {
             return new Intl.DisplayNames([language, FALLBACK], { type: 'region' }).of(code);
@@ -143,7 +148,7 @@
         }
     }
 
-    const api = { ...create(), create, match, detect, dir, countryName, LANGUAGES, RTL, SHIPPED, FALLBACK };
+    const api = { ...shared, create, match, detect, dir, countryName, LANGUAGES, RTL, SHIPPED, FALLBACK };
     if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).i18n = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

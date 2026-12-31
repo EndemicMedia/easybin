@@ -42,6 +42,7 @@
     const styled = (entry, language) => ({
         id: entry.id,
         name: (entry.name || '').trim() || entry.base.name[language],
+        icon: entry.base.icon,
         color: entry.color || entry.base.color,
         textColor: entry.color ? textOn(entry.color) : entry.base.textColor
     });
@@ -233,10 +234,10 @@
         const look = here || { color: item.bin.color, textColor: item.bin.textColor };
         return html`<${Panel} kind=${here ? 'answer' : 'answer elsewhere'} role="status" fitKey=${`${language} ${name}`}
                 look=${`--answer:${look.color};--answer-text:${look.textColor};--longest:${longest}`}>
-            ${!here && html`<p class="not-here">${t('notHere')}</p>`}
+            ${!here && !item.bin.ask && html`<p class="not-here">${t('notHere')}</p>`}
             <div class="where">
-                <${Icon} name=${binIcon(item.bin.id)}/>
-                <p class="lead">${here ? t('putIn') : t('takeTo')}</p>
+                <${Icon} name=${binIcon(item.bin)}/>
+                ${!item.bin.ask && html`<p class="lead">${here ? t('putIn') : t('takeTo')}</p>`}
             </div>
             <h1 class="bin-title">${name}</h1>
             <ul class="steps">
@@ -264,6 +265,8 @@
         const [cameras, setCameras] = useState([]);
         const t = say(config.language);
         const entries = binEntries(draft, draft.region);
+        const countries = EasyBin.packs.ids().map(id => [id, EasyBin.i18n.countryName(id, config.language)])
+            .sort(([, a], [, b]) => a.localeCompare(b, config.language));
         const change = changes => setDraft(current => ({ ...current, ...changes }));
 
         useEffect(() => {
@@ -310,8 +313,9 @@
                         </select></label>
                     <label>${t('region')}
                         <select name="region" value=${draft.region} onChange=${e => pickRegion(e.target.value)}>
-                            ${EasyBin.packs.ids().map(r => html`<option value=${r}>${EasyBin.i18n.countryName(r, config.language)}</option>`)}
+                            ${countries.map(([id, label]) => html`<option value=${id}>${label}</option>`)}
                         </select></label>
+                    <p>${EasyBin.i18n.t(`rules.level_${EasyBin.packs.about(draft.region).level}`, {}, config.language)}</p>
                     <label>${t('language')}
                         <select name="language" value=${draft.language} onChange=${e => change({ language: e.target.value })}>
                             ${EasyBin.store.LANGUAGES.map(l => html`<option value=${l}>${EasyBin.i18n.LANGUAGES[l]}</option>`)}
@@ -556,7 +560,7 @@
             result = {
                 item,
                 here: at(item),
-                others: rest.map(other => ({ name: other.name, bin: at(other) ? at(other).name : `${other.bin.name[language]} (${t('notHere')})` }))
+                others: rest.map(other => ({ name: other.name, bin: at(other) ? at(other).name : other.bin.ask ? other.bin.name[language] : `${other.bin.name[language]} (${t('notHere')})` }))
             };
         }
         const canCheck = ['idle', 'hold', 'unsure', 'busy', 'failed'].includes(screen);

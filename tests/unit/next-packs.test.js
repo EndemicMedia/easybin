@@ -74,6 +74,37 @@ describe('greasy pizza boxes', () => {
     });
 });
 
+describe('what the screens show next to the bin', () => {
+    const ids = Object.keys(all);
+    beforeAll(() => Promise.all(ids.map(id => packs.load(id))));
+
+    test('the source, whether it is official, or that there is none', () => {
+        expect(packs.sourceFor({ category: 'paper' }, 'fr')).toMatchObject({ official: true, url: expect.stringMatching(/^https:/) });
+        expect(packs.sourceFor({ category: 'plastic' }, 'nl').official).toBe(false);
+        expect(packs.sourceFor({ category: 'textile' }, 'us')).toEqual({ url: null });
+        expect(packs.sourceFor({ category: 'plastic', deposit: true }, 'de')).toEqual({ url: null });
+        expect(packs.sourceFor({ category: 'cardboard', itemId: 'pizza-box' }, 'us').publisher).toBe('US EPA');
+        expect(packs.sourceFor({ category: 'hazardous' }, 'fr')).toBeNull(); // ask locally
+        expect(packs.sourceFor({ category: 'unknown' }, 'fr')).toBeNull();
+        packs.setOverride('fr', 'metal', 'gris');
+        expect(packs.sourceFor({ category: 'metal' }, 'fr')).toBeNull();
+    });
+
+    test('a pictogram for every bin', () => {
+        const drawn = fs.readFileSync(path.join(__dirname, '../../next/shared/pieces.js'), 'utf8');
+        for (const id of ids) {
+            for (const bin of packs.binsFor(id)) expect(drawn).toMatch(new RegExp(`(\\b|ICONS\\.)${bin.icon || bin.id.slice(id.length + 1)}( =|: ')`));
+        }
+        const icon = (category, id) => packs.binFor({ category }, id).icon;
+        expect([icon('plastic', 'fr'), icon('glass', 'es'), icon('battery', 'es'), icon('residual', 'pt'), icon('cardboard', 'no')])
+            .toEqual(['recycling', 'glass', 'electronics', 'residual', 'paper']);
+    });
+
+    test('where deposits are returned', () => {
+        expect(ids.filter(packs.returnsDeposit).sort()).toEqual(['at', 'de', 'nl', 'no', 'pt', 'se', 'sg']);
+    });
+});
+
 describe('files', () => {
     test('phrases are complete in every language', () => {
         expect(validatePhrases(phrases)).toEqual([]);

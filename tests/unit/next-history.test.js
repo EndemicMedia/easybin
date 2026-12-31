@@ -1,6 +1,6 @@
 const Impact = require('../../src/js/impact');
 const rules = require('../../next/core/packs');
-beforeAll(() => Promise.all(['us', 'de', 'it', 'br'].map(id => rules.load(id))));
+beforeAll(() => Promise.all(['us', 'de', 'it', 'br', 'gb-eng', 'es', 'fr'].map(id => rules.load(id))));
 const history = require('../../next/core/history');
 const figures = require('../../next/core/figures');
 
@@ -124,4 +124,14 @@ test('milestones', () => {
     expect(reached({ items: 0, streak: 0 })).toEqual([]);
     expect(reached({ items: 10, streak: 7 })).toEqual(['milestone1', 'milestone10', 'milestoneWeek']);
     expect(reached({ items: 100, streak: 1 })).toHaveLength(3);
+});
+
+test('the figures follow the bin in every country, whatever its bins are called', () => {
+    const bin = (category, region) => figures.shape({ category }, region).primaryBin;
+    expect(bin('residual', 'gb-eng')).toBe('general-waste');
+    expect(bin('organic', 'gb-eng')).toBe('organic');
+    expect(bin('glass', 'gb-eng')).toBe('recyclable');
+    expect(bin('residual', 'fr')).toBe('general-waste');
+    expect(bin('organic', 'es')).toBe('general-waste'); // no rule: nothing is claimed
+    for (const region of ['gb-eng', 'es', 'fr', 'de']) for (const category of ['battery', 'electronics', 'hazardous']) expect(bin(category, region)).toBe('hazardous');
 });

@@ -38,7 +38,8 @@
         return html`<svg class=${className} viewBox="0 0 24 24" aria-hidden="true"><path d=${ICONS[name] || ICONS.residual}/></svg>`;
     }
 
-    const binIcon = id => id.slice(id.indexOf('-') + 1);
+    // bin.icon is set where the bin's own name has no pictogram.
+    const binIcon = bin => bin.icon || bin.id.slice(bin.id.indexOf('-') + 1);
 
     function Logo() {
         const { html } = window.htmPreact;
@@ -54,7 +55,7 @@
             ${bins.map(bin => html`<li key=${bin.id} data-bin=${bin.id} class=${bin.id === target ? 'bin is-target' : target ? 'bin is-other' : 'bin'}
                     style=${`--bin:${bin.color};--bin-text:${bin.textColor}`} aria-current=${bin.id === target ? 'true' : undefined}>
                 ${bin.id === target && html`<${Icon} name="arrow" className="arrow"/>`}
-                <${Icon} name=${binIcon(bin.id)}/>
+                <${Icon} name=${binIcon(bin)}/>
                 <span class="bin-name">${bin.name}</span>
             </li>`)}
         </ol>`;

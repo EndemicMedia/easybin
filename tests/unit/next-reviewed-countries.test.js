@@ -16,8 +16,8 @@ beforeAll(() => Promise.all(REVIEWED.map(id => packs.load(id))));
 describe.each(REVIEWED)('%s', id => {
     test('never sends batteries, electronics or hazardous waste to a household bin', () => {
         for (const category of packs.DANGEROUS) {
-            for (const contaminated of [false, true]) {
-                expect(packs.binFor({ category, contaminated }, id).kind).toBe('drop');
+            for (const dirty of [undefined, false, true]) {
+                expect(packs.binFor({ category, contaminated: true, dirty }, id).kind).toBe('drop');
             }
         }
         expect(all[id].householdAllowed).toBeUndefined();

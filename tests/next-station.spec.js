@@ -745,3 +745,24 @@ test('fits a portrait screen', async ({ page }, testInfo) => {
     await previewPlays(page);
     await shot(page, 'setup');
 });
+
+test('new countries: chosen in setup, and "ask locally" is no bin that is missing here', async ({ page }) => {
+    await open(page, { query: '&setup=1', answer: [item('Paint can', 'hazardous')] });
+    const setup = page.getByRole('dialog');
+    await setup.locator('select[name="region"]').selectOption({ label: 'Norway' });
+    await expect(setup.locator('.binrow li')).toHaveCount(7);
+    await expect(setup).toContainText('Rules may differ by town.');
+    await shot(page, 'setup-no');
+    await setup.locator('select[name="region"]').selectOption({ label: 'France' });
+    await setup.getByRole('button', { name: 'Save' }).click();
+    await ready(page);
+    await noOverflow(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    await expect(page.locator('.bin-title')).toHaveText('Ask locally');
+    await expect(page.locator('.not-here')).toHaveCount(0);
+    await expect(page.locator('.lead')).toHaveCount(0);
+    await expect(page.locator('.steps')).toContainText('Never put it in a household bin.');
+    await noOverflow(page);
+    await shot(page, 'answer-ask');
+});

@@ -1,5 +1,6 @@
 const tz = require('../../next/modules/country-from-timezone.js');
-const REGIONS = require('../../next/data/countries.json').map(country => country.id);
+const REGIONS = require('../../next/data/countries.json').filter(country => country.timeZones.length) // England shares its zone with Scotland and Wales
+    .map(country => country.id);
 
 describe('country from time zone', () => {
     test.each([

@@ -202,5 +202,14 @@
   "station.leave": "Leave station mode",
   "station.save": "Save",
   "station.cancel": "Cancel",
-  "station.needBin": "Choose at least one bin."
+  "station.needBin": "Choose at least one bin.",
+  "country.gb-eng": "England",
+  "rules.level_A": "One system in the whole country.",
+  "rules.level_B": "National guidance. Rules may differ by town.",
+  "rules.level_C": "No national system. Only batteries, electrical items and hazardous waste are covered.",
+  "rules.checked": "Checked {date}.",
+  "rules.source": "Source: {publisher}",
+  "rules.secondary": "Source: {publisher} (not an official body)",
+  "rules.unverified": "We have not found an official source for this yet.",
+  "phone.printed": "On the bin: {name}"
 }

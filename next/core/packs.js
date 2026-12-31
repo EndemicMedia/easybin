@@ -192,14 +192,29 @@
         const shown = result(`${pack.id}-${bin.id}`, bin.kind, bin.color, bin.concept, [...before, ...(only.length ? only : bin.steps), ...after], note);
         // What is written on the real bin, in the local language.
         if (bin.printed) shown.printed = { ...bin.printed };
+        if (!has(PICTOGRAMS, bin.id)) shown.icon = pictogram(pack, bin);
         return shown;
+    }
+
+    // Bins named like this have their own pictogram (shared/pieces.js); others get the one of what goes in.
+    const PICTOGRAMS = ['paper', 'packaging', 'plastic', 'glass', 'metal', 'organic', 'compost', 'residual', 'trash', 'recycling',
+        'battery', 'electronics', 'hazardous', 'textile', 'deposit'];
+
+    function pictogram(pack, bin) {
+        const holds = category => own(pack.routes, category) === bin.id;
+        if (pack.deposit && pack.deposit.bin === bin.id) return 'deposit';
+        if (holds('plastic') && (holds('paper') || holds('glass'))) return 'recycling';
+        return ['residual', 'organic', 'glass', 'plastic', 'metal', 'paper', 'hazardous', 'electronics', 'battery', 'textile'].find(holds)
+            || (holds('cardboard') ? 'paper' : 'packaging');
     }
 
     // No national rule we can stand behind: say so instead of guessing.
     function ask(pack, category) {
-        return has(DANGEROUS, category)
-            ? result(`${pack.id}-ask`, 'drop', null, 'bin.ask', ['step.neverHousehold', 'step.askLocally'], null)
-            : result(`${pack.id}-ask`, 'bin', null, 'bin.ask', ['step.askLocally'], null);
+        const dangerous = has(DANGEROUS, category);
+        return {
+            ...result(`${pack.id}-ask`, dangerous ? 'drop' : 'bin', null, 'bin.ask', [...(dangerous ? ['step.neverHousehold'] : []), 'step.askLocally'], null),
+            ask: true, icon: 'unsure'
+        };
     }
 
     const soiledStep = category => (category === 'textile' ? 'step.soiledTextile'
@@ -236,6 +251,31 @@
     }
 
     /**
+     * What an answer rests on: { url, publisher, official } or { url: null } when no source was found.
+     * Null when the answer is not the pack's: not sure, ask locally, or the user's own bin.
+     */
+    function sourceFor(item, id) {
+        const pack = loaded(id);
+        const bin = binFor(item, id);
+        if (bin.ask || bin.id === `${id}-unknown`) return null;
+        const claim = pack.deposit && bin.id === `${id}-${pack.deposit.bin}` ? 'deposit'
+            : own(overrides(id), item.category) ? null
+                : own(pack.exceptions, item.itemId) && own(pack.evidence, item.itemId) ? item.itemId
+                    : item.dirty === true && own(pack.soiled, item.category) ? 'residual' : item.category;
+        if (!claim) return null;
+        const proof = own(pack.evidence, claim);
+        if (!proof) return { url: null };
+        const { url, publisher } = pack.sources.find(source => source.id === proof.source);
+        return { url, publisher, official: proof.kind === 'official' };
+    }
+
+    /** { level, checked } of a loaded country, for a line about how far its rules can be trusted. */
+    const about = id => (({ level, checked }) => ({ level, checked }))(loaded(id));
+
+    /** Whether bottles and cans go back to the shop there. */
+    const returnsDeposit = id => Boolean(loaded(id).deposit && loaded(id).deposit.bin);
+
+    /**
      * When the model saw dirt that would change the bin: the question for the user, and the same
      * as advice for a screen that does not ask. Null when there is nothing to ask.
      */
@@ -257,7 +297,7 @@
             .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'bin' ? -1 : 1));
     }
 
-    const api = { load, list, ids, binFor, binsFor, dirtCheck, setOverride, overrides, phraseKeys,
+    const api = { load, list, ids, binFor, binsFor, dirtCheck, sourceFor, about, returnsDeposit, setOverride, overrides, phraseKeys,
         CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID };
     if (typeof window !== 'undefined') {
         Object.assign(window.EasyBin = window.EasyBin || {}, { packs: api, CATEGORIES, binFor, binsFor, dirtCheck });

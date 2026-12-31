@@ -4,10 +4,11 @@
 
     /** An item as impact.js knows it, by the bin it really goes to. */
     function shape(item, region) {
-        const bin = binFor(item, region).id.split('-')[1];
-        if (['residual', 'trash', 'unknown'].includes(bin)) return { primaryBin: 'general-waste' };
-        if (['organic', 'compost'].includes(bin)) return { primaryBin: 'organic' };
-        if (['battery', 'electronics', 'hazardous'].includes(bin)) return { primaryBin: 'hazardous' };
+        const bin = binFor(item, region);
+        const goesWith = category => bin.id === binFor({ category }, region).id;
+        if (['battery', 'electronics', 'hazardous'].includes(item.category)) return { primaryBin: 'hazardous' };
+        if (bin.ask || goesWith('unknown') || goesWith('residual')) return { primaryBin: 'general-waste' };
+        if (goesWith('organic')) return { primaryBin: 'organic' };
         return { primaryBin: 'recyclable', material: item.category };
     }
 

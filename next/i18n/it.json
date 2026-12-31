@@ -202,5 +202,14 @@
   "station.leave": "Esci dalla modalità postazione",
   "station.save": "Salva",
   "station.cancel": "Annulla",
-  "station.needBin": "Scegli almeno un bidone."
+  "station.needBin": "Scegli almeno un bidone.",
+  "country.gb-eng": "Inghilterra",
+  "rules.level_A": "Un solo sistema in tutto il Paese.",
+  "rules.level_B": "Indicazioni nazionali. Le regole possono cambiare da comune a comune.",
+  "rules.level_C": "Nessun sistema nazionale. Solo pile, apparecchi elettrici e rifiuti pericolosi.",
+  "rules.checked": "Controllato il {date}.",
+  "rules.source": "Fonte: {publisher}",
+  "rules.secondary": "Fonte: {publisher} (non ufficiale)",
+  "rules.unverified": "Non abbiamo ancora trovato una fonte ufficiale.",
+  "phone.printed": "Sul bidone: {name}"
 }

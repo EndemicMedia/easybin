@@ -202,5 +202,14 @@
   "station.leave": "Sair do modo estação",
   "station.save": "Salvar",
   "station.cancel": "Cancelar",
-  "station.needBin": "Escolha pelo menos uma lixeira."
+  "station.needBin": "Escolha pelo menos uma lixeira.",
+  "country.gb-eng": "Inglaterra",
+  "rules.level_A": "Um só sistema em todo o país.",
+  "rules.level_B": "Orientação nacional. As regras podem variar entre municípios.",
+  "rules.level_C": "Sem sistema nacional. Só pilhas, eletrônicos e resíduos perigosos.",
+  "rules.checked": "Verificado em {date}.",
+  "rules.source": "Fonte: {publisher}",
+  "rules.secondary": "Fonte: {publisher} (não oficial)",
+  "rules.unverified": "Ainda não encontramos uma fonte oficial para isto.",
+  "phone.printed": "Na lixeira: {name}"
 }

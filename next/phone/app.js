@@ -156,6 +156,12 @@
         const limitReached = () => !unlimited && limit.reached(config.FREE_SCANS_PER_DAY);
         const left = unlimited ? Infinity : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
 
+        const countries = packs.ids().sort((a, b) => country(a).localeCompare(country(b), language));
+        // How far the rules of this country can be trusted.
+        const trust = `${i18n.t(`rules.level_${packs.about(region).level}`, {}, language)} ${i18n.t('rules.checked', {
+            date: new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(packs.about(region).checked))
+        }, language)}`;
+
         const update = changes => setSettings(store.save(changes));
 
         /** Another language or country: its files first, so the screen never shows half of it. */
@@ -528,6 +534,8 @@
             const item = result.items[Math.min(index, result.items.length - 1)];
             const bin = binFor(item, region);
             const unknown = item.category === 'unknown';
+            const printed = Object.entries(bin.printed || {}).filter(([code]) => code !== language);
+            const source = packs.sourceFor(item, region);
             const dirt = dirtCheck(item, region); // asked first, because the bin depends on it
             const binName = bin.name[language];
             const longest = Math.max(...binName.split(/\s+|(?<=-)/).map(word => word.length));
@@ -536,10 +544,11 @@
                 <div class="scroll">
                     <div class="binhead" style=${{ background: bin.color, color: bin.textColor }}>
                         <div class="lead">
-                            <${Glyph} kind=${bin.kind} unknown=${unknown} />
-                            ${!unknown && html`<span>${t(bin.kind === 'drop' ? 'takeTo' : 'goesIn')}</span>`}
+                            <${Glyph} kind=${bin.kind} unknown=${unknown || bin.ask} />
+                            ${!unknown && !bin.ask && html`<span>${t(bin.kind === 'drop' ? 'takeTo' : 'goesIn')}</span>`}
                         </div>
                         <h2 class="binname" style=${{ '--chars': Math.max(longest, 8) }}>${binName}</h2>
+                        ${printed.length > 0 && html`<p class="printed">${t('printed', { name: '' })}${printed.map(([code, text], i) => html`${i ? ' / ' : ''}<bdi lang=${code}>${text}</bdi>`)}</p>`}
                         <button type="button" class="iconbtn close" aria-label=${t('close')} onClick=${back}><${Icon} name="x" /></button>
                     </div>
                     <div class="info">
@@ -563,6 +572,9 @@
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
                         ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
+                        ${source && html`<p class="fine source">${source.url
+                            ? html`<a href=${source.url} target="_blank" rel="noopener noreferrer">${i18n.t(source.official ? 'rules.source' : 'rules.secondary', { publisher: source.publisher }, language)}</a>`
+                            : i18n.t('rules.unverified', {}, language)}</p>`}
                         ${!unknown && !dirt && verdict(item)}
                         ${!unknown && html`<div class="actions">
                             <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
@@ -588,7 +600,7 @@
         function verdict(item) {
             if (picking) return html`<section class="picking" aria-labelledby="picking-title">
                 <h3 id="picking-title">${t('whatIsIt')}</h3>
-                <div class="picks">${CORRECTIONS.filter(code => code !== 'deposit' || region === 'de').map(code => html`<button type="button" class="pill" onClick=${() => correctItem(item, code)}>${t('cat_' + code)}</button>`)}</div>
+                <div class="picks">${CORRECTIONS.filter(code => code !== 'deposit' || packs.returnsDeposit(region)).map(code => html`<button type="button" class="pill" onClick=${() => correctItem(item, code)}>${t('cat_' + code)}</button>`)}</div>
             </section>`;
             if (item.rated) return html`<p class="rated"><${Icon} name="check" />${t('rated_' + item.rated)}</p>`;
             return html`<div class="verdict" role="group" aria-labelledby="verdict-title">
@@ -630,10 +642,10 @@
                 </fieldset>
                 <fieldset>
                     <legend>${t('region')}</legend>
-                    <div class="choices">${packs.ids().map(code => html`<label class="choice">
+                    <div class="choices">${countries.map(code => html`<label class="choice">
                         <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); choose({ region: code }); }} />
                         <span>${country(code)}</span></label>`)}</div>
-                    <p class="fine">${t('regionNote')}</p>
+                    <p class="fine trust">${trust} ${t('regionNote')}</p>
                     <button type="button" class="secondary locate" disabled=${geo?.pending} onClick=${locate}><${Icon} name="pin" />${t('locate')}</button>
                     <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && country(geo.region) }) : ''}</p>
                     <p class="fine">${t('geoNote')}</p>

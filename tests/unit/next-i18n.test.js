@@ -214,7 +214,7 @@ describe('the catalogues', () => {
 
 describe('the screens and the catalogues', () => {
     const source = file => fs.readFileSync(path.join(NEXT, file), 'utf8');
-    const english = Object.keys(JSON.parse(source('i18n/en.json'))).filter(key => key !== '@meta');
+    const english = Object.keys(JSON.parse(source('i18n/en.json'))).filter(key => key !== '@meta' && !key.startsWith('country.'));
     const screens = { phone: source('phone/app.js'), station: source('station/app.js') };
     const named = screen => [...screens[screen].matchAll(/\bt\('([\w]+)'/g)].map(found => `${screen}.${found[1]}`)
         .filter(key => !/^phone\.(cat|rated|view)_$/.test(key)); // completed by a code
@@ -227,6 +227,7 @@ describe('the screens and the catalogues', () => {
     test('no word is left that nothing uses', () => {
         const everything = Object.values(screens).join('\n') + source('core/figures.js');
         const unused = english.filter(key => {
+            if (everything.includes(key.replace(/_.*$/, '_'))) return false; // named in full
             const word = key.replace(/^\w+\./, '');
             const stem = word.replace(/_.*$/, '_').replace(/(Title|Text)$/, '');
             return ![word, stem].some(name => everything.includes(`'${name}`) || everything.includes(`${name}:`) || everything.includes(`${name},`));

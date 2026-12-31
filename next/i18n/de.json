@@ -202,5 +202,14 @@
   "station.leave": "Stationsmodus beenden",
   "station.save": "Speichern",
   "station.cancel": "Abbrechen",
-  "station.needBin": "Bitte mindestens eine Tonne wählen."
+  "station.needBin": "Bitte mindestens eine Tonne wählen.",
+  "country.gb-eng": "England",
+  "rules.level_A": "Ein System im ganzen Land.",
+  "rules.level_B": "Nationale Empfehlung. Regeln können je nach Ort abweichen.",
+  "rules.level_C": "Kein nationales System. Nur Batterien, Elektrogeräte und Schadstoffe sind erfasst.",
+  "rules.checked": "Geprüft am {date}.",
+  "rules.source": "Quelle: {publisher}",
+  "rules.secondary": "Quelle: {publisher} (keine Behörde)",
+  "rules.unverified": "Dafür haben wir noch keine offizielle Quelle gefunden.",
+  "phone.printed": "Auf der Tonne: {name}"
 }
