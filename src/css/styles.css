@@ -380,11 +380,24 @@ input:focus {
 .bento-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-    grid-template-rows: minmax(0, 48vh) minmax(0, 48vh);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1rem;
-    height: 100vh;
     padding: 1rem;
     box-sizing: border-box;
+}
+
+/* Wide screens: the grid takes what the footer leaves, so nothing is covered. */
+@media (min-width: 769px) {
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    .bento-grid {
+        flex: 1;
+        min-height: 0;
+    }
 }
 
 /* Bento Card Base Styles - With Internal Scrolling */
@@ -417,11 +430,6 @@ input:focus {
     grid-row: 2 / 3;
 }
 
-/* Primary Action Card (Hidden/Merged into Controls) */
-.primary-action-card {
-    display: none;
-}
-
 /* Results Card (Right - EasyBin welcome page with stats) */
 .results-card {
     grid-column: 4 / 7;
@@ -432,9 +440,10 @@ input:focus {
 @media (max-width: 1024px) and (min-width: 769px) {
     .bento-grid {
         grid-template-columns: 1fr 1fr 1fr;
-        grid-template-rows: auto auto auto;
+        grid-template-rows: minmax(260px, auto) auto auto;
         gap: 0.75rem;
         padding: 0.75rem;
+        overflow-y: auto;
     }
 
     .quick-actions-card {
@@ -462,37 +471,39 @@ input:focus {
     }
 }
 
-/* Mobile Layout (< 768px) */
+/* Mobile Layout (< 768px): the camera comes first and fills most of the screen */
 @media (max-width: 768px) {
-    .bento-grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto auto auto;
-        gap: 0.5rem;
-        padding: 0.5rem;
+    html,
+    body {
         height: auto;
-        min-height: 100vh;
+        min-height: 100%;
     }
 
-    .results-card {
-        grid-column: 1 / 2;
-        grid-row: 1 / 2;
-        min-height: 300px;
+    .bento-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        gap: 0.5rem;
+        padding: 0.5rem;
     }
 
     .camera-card {
         grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        height: 70vh;
+        height: 70svh;
+        min-height: 360px;
+    }
+
+    .results-card {
+        grid-column: 1 / 2;
         grid-row: 2 / 3;
-        min-height: 250px;
+        min-height: 300px;
     }
 
     .controls-card {
         grid-column: 1 / 2;
         grid-row: 3 / 4;
         min-height: 200px;
-    }
-
-    .primary-action-card {
-        display: none;
     }
 
     .quick-actions-card {
@@ -774,23 +785,46 @@ html[data-theme="dark"]::view-transition-new(root) {
     z-index: 1;
 }
 
-/* Dark Mode Support */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --glass-bg: rgba(0, 0, 0, 0.4);
-        --glass-border: rgba(255, 255, 255, 0.3);
-    }
+/* Dark mode: only when the user switches it on (html.dark). */
+:root {
+    color-scheme: light;
+}
 
-    body {
-        background: #0f172a;
-        color: #f1f5f9;
-    }
+html.dark {
+    color-scheme: dark;
+    --glass-bg: rgba(30, 41, 59, 0.92);
+    --glass-border: rgba(148, 163, 184, 0.3);
+}
 
-    /* Toast - let Tailwind handle colors */
+html.dark body {
+    background: #0f172a;
+    color: #f1f5f9;
+}
 
-    /* Stats cards and glass cards - let Tailwind handle colors */
+/* The markup uses light-theme utilities; these repaint them. */
+html.dark :is(.text-gray-900, .text-gray-800, .text-gray-700, select) {
+    color: #f1f5f9;
+}
 
-    /* Ripple button - let Tailwind handle colors */
+html.dark :is(.text-gray-600, .text-gray-500, .text-gray-400) {
+    color: #cbd5e1;
+}
+
+html.dark :is(.text-blue-600, .text-blue-800) {
+    color: #93c5fd;
+}
+
+html.dark :is(.bg-white, .bg-gray-50, .quick-actions-card, option) {
+    background: #1e293b;
+}
+
+html.dark :is(.bg-gray-100, .bg-gray-200, .hover\:bg-gray-100:hover) {
+    background-color: #334155;
+}
+
+html.dark #banner-install-btn,
+html.dark #reload-btn {
+    background: #fff;
 }
 
 /* Responsive Enhancements */
@@ -813,5 +847,13 @@ html[data-theme="dark"]::view-transition-new(root) {
 
     .toast.show {
         transform: translateY(0);
+    }
+}
+/* On phones the floating impact button covered other controls: keep it in the page. */
+@media (max-width: 767px) {
+    #fab-container {
+        position: static;
+        align-items: center;
+        padding: 12px 0 16px;
     }
 }

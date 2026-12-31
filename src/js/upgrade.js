@@ -17,7 +17,8 @@
     }
 
     function close() {
-        document.getElementById('upgrade-modal')?.remove();
+        const modal = document.getElementById('upgrade-modal');
+        if (modal) window.Dialogs.close(modal);
     }
 
     function open() {
@@ -26,12 +27,12 @@
         const t = text();
         const modal = document.createElement('div');
         modal.id = 'upgrade-modal';
-        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4';
         modal.innerHTML = `
-            <div class="bg-white text-gray-900 p-6 rounded-2xl max-w-md w-full" role="dialog" aria-labelledby="upgrade-title">
+            <div class="bg-white text-gray-900 p-6 rounded-2xl max-w-md w-full" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
                 <div class="flex justify-between items-center mb-3">
                     <h2 id="upgrade-title" class="text-xl font-bold"></h2>
-                    <button id="upgrade-close" aria-label="Close" class="text-2xl text-gray-500">×</button>
+                    <button id="upgrade-close" data-dialog-close class="w-11 h-11 flex-shrink-0 text-2xl text-gray-500 rounded-full">×</button>
                 </div>
                 <p id="upgrade-text" class="text-sm text-gray-600 mb-4"></p>
                 <a id="upgrade-subscribe" target="_blank" rel="noopener" class="block text-center bg-green-600 text-white rounded-lg p-3 font-semibold mb-4"></a>
@@ -47,6 +48,7 @@
         document.body.appendChild(modal);
 
         const el = id => modal.querySelector(`#${id}`);
+        el('upgrade-close').setAttribute('aria-label', t.close);
         el('upgrade-title').textContent = t.upgradeTitle;
         el('upgrade-text').textContent = t.upgradeText;
         el('upgrade-subscribe').textContent = t.upgradeSubscribe;
@@ -61,12 +63,12 @@
         el('upgrade-key').value = licenseKey() || '';
 
         const say = message => { el('upgrade-status').textContent = message; };
-        el('upgrade-close').addEventListener('click', close);
-        modal.addEventListener('click', event => { if (event.target === modal) close(); });
+        window.Dialogs.open(modal, { onClose: () => modal.remove() });
         el('upgrade-remove').addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEY);
             el('upgrade-key').value = '';
             say('');
+            window.dispatchEvent(new Event('easybin:license'));
         });
         el('upgrade-activate').addEventListener('click', async () => {
             const key = el('upgrade-key').value.trim();
@@ -76,6 +78,7 @@
             if (status === 'active') {
                 localStorage.setItem(STORAGE_KEY, key);
                 say(t.upgradeActive);
+                window.dispatchEvent(new Event('easybin:license'));
             } else {
                 say(status === 'invalid' ? t.upgradeInvalid : t.errorScanBusy);
             }

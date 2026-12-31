@@ -27,6 +27,7 @@ let lastResultItems = null;
 let lastImageDataUrl = null;
 let identifyButtonHideTimer;
 let identifyButtonShowTimer;
+let lastStatus = null;
 
 // --- UI Update Functions ---
 function showSpinner() {
@@ -55,8 +56,8 @@ function showSpinner() {
                 <div class="custom-spinner"></div>
             </div>
             <div class="text-center">
-                <p class="text-lg font-medium mb-2 hyper-text">Analyzing image...</p>
-                <p class="text-sm opacity-75 pulsing-text">AI processing in progress</p>
+                <p class="text-lg font-medium mb-2 hyper-text">${tr('analyzing')}</p>
+                <p class="text-sm opacity-75 pulsing-text">${tr('aiProcessing')}</p>
             </div>
         </div>`;
 
@@ -74,8 +75,8 @@ function showSpinner() {
                     <div class="custom-spinner"></div>
                 </div>
                 <div class="text-center">
-                    <p class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Analyzing image...</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 pulsing-text">AI processing in progress</p>
+                    <p class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">${tr('analyzing')}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 pulsing-text">${tr('aiProcessing')}</p>
                 </div>
             </div>`;
     }
@@ -87,19 +88,35 @@ function showSpinner() {
     if (resultContent) resultContent.classList.remove('hidden');
     resultCard.classList.remove('hidden'); // Ensure card is visible
     scanButton.disabled = true;
-    updateAppStatus('Analyzing image...', 'loading');
+    updateAppStatus('analyzing', 'loading');
 }
 
-function updateAppStatus(message, type = 'info') {
+// Takes a translation key, so the status follows a language change. null hides it.
+function updateAppStatus(key, type = 'info') {
+    lastStatus = { key, type };
     const statusElement = document.getElementById('app-status');
     if (statusElement) {
+        statusElement.classList.toggle('hidden', key === null);
+        if (key === null) return;
         let icon = 'fas fa-leaf text-green-500';
         if (type === 'loading') icon = 'fas fa-spinner fa-spin text-blue-500';
         else if (type === 'error') icon = 'fas fa-exclamation-triangle text-red-500';
         else if (type === 'success') icon = 'fas fa-check-circle text-green-500';
 
-        statusElement.innerHTML = `<i class="${icon} mr-1" aria-hidden="true"></i>${message}`;
+        statusElement.innerHTML = `<i class="${icon} mr-1" aria-hidden="true"></i>${tr(key)}`;
     }
+}
+
+// Subscribers are not counted; the proxy checks their key.
+const unlimitedScans = () => Boolean(window.AppConfig.UPGRADE_URL && window.Upgrade.licenseKey());
+
+function updateScansLeft() {
+    const element = document.getElementById('scans-left');
+    if (!element) return;
+    const left = Math.max(0, window.AppConfig.FREE_SCANS_PER_DAY - window.DailyLimit.used());
+    // The limit message replaces the count: a server limit can arrive with scans left here.
+    element.classList.toggle('hidden', unlimitedScans() || Boolean(outputDiv.querySelector('[data-limit]')));
+    element.textContent = left === 1 ? tr('scansLeftOne') : tr('scansLeft', { n: left });
 }
 
 function hideSpinner() {
@@ -112,7 +129,8 @@ function hideSpinner() {
     clearTimeout(identifyButtonShowTimer);
 
     scanButton.disabled = false; // Re-enable button after attempt
-    updateAppStatus('Ready to scan', 'info');
+    // The limit message says it all; no status next to it.
+    updateAppStatus(outputDiv.querySelector('[data-limit]') ? null : 'statusReady', 'info');
 
     // Show identify button again with animation after 1 second delay if camera is active
     const video = document.getElementById('camera');
@@ -154,7 +172,9 @@ function displayError(messageKey, detail = '') {
     alertBox.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-2';
     alertBox.setAttribute('role', 'alert');
     alertBox.textContent = `${message} ${detail}`.trim();
+    if (messageKey === 'errorScanLimit') alertBox.dataset.limit = 'true';
     outputDiv.prepend(alertBox);
+    updateScansLeft();
     // Don't hide result card on error - keep welcome state visible
     const welcomeState = document.getElementById('welcome-state');
     const resultContent = document.getElementById('result-content');
@@ -162,11 +182,13 @@ function displayError(messageKey, detail = '') {
     if (resultContent) resultContent.classList.add('hidden');
     resultCard.classList.remove('hidden'); // Keep card visible to show welcome state
     scanButton.disabled = false;
-    updateAppStatus('Error occurred', 'error');
+    updateAppStatus(messageKey === 'errorScanLimit' ? null : 'statusError', 'error');
+    alertBox.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
 }
 
 function clearError() {
     outputDiv.querySelector('[role="alert"]')?.remove();
+    updateScansLeft();
 }
 
 // Helper to generate bin details
@@ -185,7 +207,10 @@ function generateBinDetails(binType, material, country) {
     const t_region_specific = translations[country] || translations.en; // Translations for the *selected region*
 
     // Determine Material Summary (in UI language) - Use UI language keys first
-    const materialLower = material ? material.toLowerCase() : '';
+    // Normalise spellings and plastic types so every region routes them alike.
+    const materialLower = (material || '').toLowerCase()
+        .replace(/aluminium|\btin(plate)?\b/g, 'metal')
+        .replace(/\b(hdpe|ldpe|pp|ps|polyethylene|polypropylene|polystyrene)\b/g, 'plastic');
     if (binType === 'hazardous') {
         headerMaterialSummary = t_ui.materialHazardous || t_region_en.materialHazardous;
     } else if (materialLower.includes('paper') || materialLower.includes('cardboard')) {
@@ -266,6 +291,12 @@ function generateBinDetails(binType, material, country) {
                     binNameKey = 'binNameRecyclingDE_Blue';
                     binIconClass = 'fa-file-alt';
                     specificInstructionKey = 'instructionRecyclingDE_Blue';
+                } else if (materialLower.includes('glass')) {
+                    // Glass never goes in the yellow bin: it has its own street containers.
+                    binColorClassKey = 'de-recyclable-glass';
+                    binNameKey = 'binNameRecyclingDE_Glass';
+                    binIconClass = 'fa-wine-bottle';
+                    specificInstructionKey = 'instructionRecyclingDE_Glass';
                 } else { // Assume Yellow bin for other recyclables
                     binColorClassKey = 'de-recyclable-yellow';
                     binNameKey = 'binNameRecyclingDE_Yellow';
@@ -433,7 +464,7 @@ function generateInstructionText(item, details) {
         instructionText = t_ui?.[specificInstructionKey]
             || translations.en[specificInstructionKey]
             || t_ui.instructionGeneral // Generic UI fallback
-            || "Place in the {binName}."; // Absolute fallback
+            || tr('instructionPlaceIn'); // Absolute fallback
 
         // Replace placeholders
         instructionText = instructionText.replace('{binName}', targetBinName);
@@ -470,17 +501,16 @@ function updateUIText(lang = currentLanguage) {
     document.getElementById('history-button-text').textContent = t.historyButtonText || 'Scan History';
     const upgradeLabel = document.getElementById('upgrade-button-text');
     if (upgradeLabel) upgradeLabel.textContent = t.upgradeButtonText || 'Upgrade';
-    // Update modal title and empty message if modal elements exist
     const modalTitle = document.getElementById('history-modal-title');
-    const emptyState = document.getElementById('history-empty-state');
     if (modalTitle) modalTitle.textContent = t.historyModalTitle || 'Scan History';
-    // Note: Empty state text is hardcoded in HTML for better UX
 
-    // Update country names in dropdown to current language if available
-    // This is a bit more complex as it requires mapping values to translated text
-    // For simplicity, we'll keep the country dropdown text in English for now.
-    // You could add a function here to iterate through countrySelect options
-    // and update their text based on a translation map if needed.
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tr(el.dataset.i18nAria)));
+    document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', tr(el.dataset.i18nTitle)));
+    if (lastStatus) updateAppStatus(lastStatus.key, lastStatus.type);
+    updateScansLeft();
+    renderRecentHistory();
+    updateTipContent();
 }
 
 // --- Animated Theme Toggle Function ---
@@ -493,12 +523,8 @@ function initializeThemeToggle() {
         return;
     }
 
-    // Check for saved theme preference or default to 'light'
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    // Use saved theme or system preference
-    const initialTheme = savedTheme !== 'system' ? savedTheme : (systemPrefersDark ? 'dark' : 'light');
+    // Light unless the user has switched to dark; the system setting is not followed.
+    const initialTheme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
 
     // Apply initial theme
     applyTheme(initialTheme);
@@ -539,15 +565,6 @@ function initializeThemeToggle() {
             }, 250);
         }
     });
-
-    // Listen for system theme changes
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (localStorage.getItem('theme') === 'system') {
-            const newTheme = e.matches ? 'dark' : 'light';
-            applyTheme(newTheme);
-            updateThemeToggle(themeToggle, themeIcon, newTheme);
-        }
-    });
 }
 
 function applyTheme(theme) {
@@ -555,10 +572,8 @@ function applyTheme(theme) {
 
     if (theme === 'dark') {
         document.documentElement.classList.add('dark');
-        document.body.style.background = '#0f172a';
     } else {
         document.documentElement.classList.remove('dark');
-        document.body.style.background = '';
     }
 }
 
@@ -573,6 +588,20 @@ function updateThemeToggle(toggleButton, icon, theme) {
 }
 
 // --- Display Results Function (Handles success and AI-reported failure) ---
+// A failed identification has nothing to share or save.
+function setResultActions(available) {
+    for (const id of ['share-button', 'save-button']) {
+        document.getElementById(id)?.classList.toggle('hidden', !available);
+    }
+}
+
+// Shows the result from its top, both in the card and on a scrolling phone page.
+function revealResult() {
+    resultCard.classList.remove('hidden');
+    resultCard.scrollTop = 0;
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function displayAIResults(items) {
     hideSpinner(); // Hide spinner now that we have a response
     lastResultItems = items; // Store raw items array
@@ -625,6 +654,8 @@ function displayAIResults(items) {
         position
     } = item;
 
+    setResultActions(true);
+
     // Generate details based on the identification
     const details = generateBinDetails(window.Impact.effectiveBin(item), material, userCountry);
     const { binColorClassKey, regionalBinName, uiBinName, binIconClass, headerMaterialSummary, specificInstructionKey } = details;
@@ -660,7 +691,7 @@ function displayAIResults(items) {
     `;
 
     // --- Update Item Details ---
-    itemName.textContent = detectedItemName || t.materialMixed || "Identified Item"; // Use generic name if AI fails
+    itemName.textContent = detectedItemName || t.materialMixed || tr('identifiedItem'); // Use generic name if AI fails
 
     // Clear previous dynamic content
     removeDynamicElements();
@@ -676,7 +707,7 @@ function displayAIResults(items) {
     // Secondary Guess
     if (secondaryBin && secondaryConfidence && secondaryConfidence > 0.1) {
         // Get the name for the secondary bin suggestion based on current settings
-        const { regionalBinName: secondaryRegionalName } = generateBinDetails(secondaryBin, null, userCountry);
+        const { regionalBinName: secondaryRegionalName } = generateBinDetails(secondaryBin, material, userCountry);
         const secondaryGuessEl = createDynamicElement('item-secondary-guess', 'text-sm text-gray-500 mb-3');
         secondaryGuessEl.innerHTML = `<strong>${t.aiSecondaryGuessPrefix}</strong> ${secondaryRegionalName} (${Math.round(secondaryConfidence * 100)}%)`;
         lastInsertedElement.insertAdjacentElement('afterend', secondaryGuessEl);
@@ -748,9 +779,7 @@ function displayAIResults(items) {
     if (welcomeState) welcomeState.classList.add('hidden');
     if (resultContent) resultContent.classList.remove('hidden');
 
-    resultCard.classList.remove('hidden');
-    resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
+    revealResult();
 }
 
 function removeDynamicElements() {
@@ -800,6 +829,7 @@ function displayFailureResult(failureName, failureReasoning) {
     itemName.textContent = failureName;
 
     removeDynamicElements();
+    setResultActions(false);
 
     binInstructions.style.display = 'none';
     detailsHr.style.display = 'none';
@@ -813,8 +843,7 @@ function displayFailureResult(failureName, failureReasoning) {
     if (welcomeState) welcomeState.classList.add('hidden');
     if (resultContent) resultContent.classList.remove('hidden');
 
-    resultCard.classList.remove('hidden');
-    resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    revealResult();
 }
 
 // Placeholder for feedback handling
@@ -822,7 +851,7 @@ function handleFeedback(isCorrect) {
     console.log("Feedback received:", isCorrect ? "Correct" : "Incorrect");
     const feedbackContainer = document.getElementById('feedback-container');
     if (feedbackContainer) {
-        feedbackContainer.innerHTML = `<small class="text-gray-600">Thank you for your feedback!</small>`;
+        feedbackContainer.innerHTML = `<small class="text-gray-600">${tr('thanksFeedback')}</small>`;
     }
 
     window.Impact.recordFeedback(isCorrect);
@@ -1016,6 +1045,7 @@ function handleRetake() {
     resultCard.classList.remove('hidden');
 
     clearError();
+    updateAppStatus('statusReady', 'info');
 
     // Reset the last result items
     lastResultItems = null;
@@ -1041,7 +1071,7 @@ function handleRetake() {
     // Scroll back to the camera view
     const cameraContainer = document.getElementById('camera-container');
     if (cameraContainer) {
-        cameraContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cameraContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     console.log("Retake photo - UI reset complete");
@@ -1050,7 +1080,7 @@ function handleRetake() {
 // Function to handle share results
 function shareText(item) {
     const bin = generateBinDetails(window.Impact.effectiveBin(item), item.material, userCountry).uiBinName;
-    return `${item.itemName}: ${bin} (${Math.round(item.primaryConfidence * 100)}% confidence).`;
+    return `${item.itemName}: ${bin} (${Math.round(item.primaryConfidence * 100)}% ${tr('confidenceWord')}).`;
 }
 
 function currentResult() {
@@ -1067,7 +1097,7 @@ function handleShare() {
 
         // Create share data
         const shareData = {
-            title: 'EasyBin Waste Sorting Result',
+            title: tr('shareTitle'),
             text: shareText(item),
             url: window.location.href
         };
@@ -1100,17 +1130,11 @@ function fallbackToClipboard(data) {
         navigator.clipboard.writeText(text)
             .then(() => {
                 console.log('Text copied to clipboard');
-                // Show user feedback
-                const shareButton = document.getElementById('share-button');
-                const originalText = shareButton.innerHTML;
-                shareButton.innerHTML = '<i class="fas fa-check mr-2" aria-hidden="true"></i><span>Shared!</span>';
-                setTimeout(() => {
-                    shareButton.innerHTML = originalText;
-                }, 2000);
+                flashLabel('share-button-text', 'shared', 'share');
             })
             .catch(err => {
                 console.error('Failed to copy text: ', err);
-                alert('Could not share or copy results. Please try again.');
+                alert(tr('shareFailed'));
             });
     } else {
         // Fallback for older browsers
@@ -1124,19 +1148,20 @@ function fallbackToClipboard(data) {
         try {
             document.execCommand('copy');
             console.log('Text copied to clipboard');
-            // Show user feedback
-            const shareButton = document.getElementById('share-button');
-            const originalText = shareButton.innerHTML;
-            shareButton.innerHTML = '<i class="fas fa-check mr-2" aria-hidden="true"></i><span>Shared!</span>';
-            setTimeout(() => {
-                shareButton.innerHTML = originalText;
-            }, 2000);
+            flashLabel('share-button-text', 'shared', 'share');
         } catch (err) {
             console.error('Fallback: Oops, unable to copy', err);
-            alert('Could not share or copy results. Please try again.');
+            alert(tr('shareFailed'));
         }
         document.body.removeChild(textArea);
     }
+}
+
+function flashLabel(id, key, restoreKey) {
+    const label = document.getElementById(id);
+    if (!label) return;
+    label.textContent = tr(key);
+    setTimeout(() => { label.textContent = tr(restoreKey); }, 2000);
 }
 
 // Function to save results to photos
@@ -1162,7 +1187,7 @@ function handleSaveToPhotos() {
 
     context.font = '24px sans-serif';
     context.fillStyle = '#64748b';
-    context.fillText('Smart Waste Sorting', 60, 160);
+    context.fillText(tr('tagline'), 60, 160);
 
     // Add separator
     context.strokeStyle = '#e2e8f0';
@@ -1175,26 +1200,26 @@ function handleSaveToPhotos() {
     // Get the current result data
     const item = currentResult();
     if (!item) {
-        alert('No results to save. Please scan an item first.');
+        alert(tr('nothingToSave'));
         return;
     }
 
     // Add item name
     context.fillStyle = '#1e293b';
     context.font = 'bold 36px sans-serif';
-    context.fillText(`Item: ${item.itemName}`, 60, 280);
+    context.fillText(`${tr('itemLabel')}: ${item.itemName}`, 60, 280);
 
     // Add bin information
     context.font = '32px sans-serif';
     const binDetails = generateBinDetails(window.Impact.effectiveBin(item), item.material, userCountry);
-    context.fillText(`Bin: ${binDetails.uiBinName}`, 60, 340);
+    context.fillText(`${tr('binLabel')}: ${binDetails.uiBinName}`, 60, 340);
 
     // Add confidence
-    context.fillText(`Confidence: ${Math.round(item.primaryConfidence * 100)}%`, 60, 400);
+    context.fillText(`${tr('aiConfidencePrefix')} ${Math.round(item.primaryConfidence * 100)}%`, 60, 400);
 
     // Add material if available
     if (item.material) {
-        context.fillText(`Material: ${item.material}`, 60, 460);
+        context.fillText(`${tr('materialLabel')}: ${item.material}`, 60, 460);
     }
 
     // Add reasoning
@@ -1202,7 +1227,7 @@ function handleSaveToPhotos() {
     context.fillStyle = '#64748b';
 
     // Wrap reasoning text
-    const reasoning = item.reasoning || 'No reasoning available';
+    const reasoning = item.reasoning || tr('noReasoning');
     const words = reasoning.split(' ');
     let line = '';
     let y = 540;
@@ -1224,12 +1249,12 @@ function handleSaveToPhotos() {
     context.fillStyle = '#64748b';
     context.font = '20px sans-serif';
     const now = new Date();
-    context.fillText(`Saved on: ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`, 60, canvas.height - 120);
+    context.fillText(`${tr('savedOn')}: ${now.toLocaleString(currentLanguage)}`, 60, canvas.height - 120);
 
     // Add watermark
     context.fillStyle = '#cbd5e1';
     context.font = '18px sans-serif';
-    context.fillText('EasyBin - Smart Waste Sorting', 60, canvas.height - 60);
+    context.fillText(`EasyBin - ${tr('tagline')}`, 60, canvas.height - 60);
 
     // Convert canvas to data URL and trigger download
     canvas.toBlob(function (blob) {
@@ -1242,13 +1267,7 @@ function handleSaveToPhotos() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        // Show user feedback
-        const saveButton = document.getElementById('save-button');
-        const originalText = saveButton.innerHTML;
-        saveButton.innerHTML = '<i class="fas fa-check mr-2" aria-hidden="true"></i><span>Saved!</span>';
-        setTimeout(() => {
-            saveButton.innerHTML = originalText;
-        }, 2000);
+        flashLabel('save-button-text', 'saved', 'save');
     }, 'image/png');
 }
 
@@ -1287,11 +1306,9 @@ function renderRecentHistory() {
 function toggleHistoryModal(show) {
     if (show) {
         displayHistory();
-        historyModal.classList.remove('hidden');
-        historyModal.classList.add('flex');
+        window.Dialogs.open(historyModal);
     } else {
-        historyModal.classList.add('hidden');
-        historyModal.classList.remove('flex');
+        window.Dialogs.close(historyModal);
     }
 }
 
@@ -1313,15 +1330,14 @@ function displayHistory() {
     history.forEach(entry => {
         // Generate bin details based on the STORED entry's region and bin type
         const entryRegion = entry.region || 'us'; // Use saved region or default
-        const entryLang = entry.language || 'en'; // Use saved language or default
-        const entry_t = translations[entryLang] || translations.en; // Translations matching the entry's context
+        const ui_t = translations[currentLanguage] || translations.en;
 
         // Generate bin details using the entry's specific context
         const { regionalBinName: entryBinName } = generateBinDetails(window.Impact.effectiveBin(entry.item), entry.item.material, entryRegion);
 
         // Get material name in the entry's language for display
         const entryMaterialName = entry.item.material
-            ? (entry_t[`material${entry.item.material.charAt(0).toUpperCase() + entry.item.material.slice(1)}`] || entry.item.material)
+            ? (ui_t[`material${entry.item.material.charAt(0).toUpperCase() + entry.item.material.slice(1)}`] || entry.item.material)
             : '';
 
         const itemDiv = document.createElement('div');
@@ -1330,17 +1346,17 @@ function displayHistory() {
         const img = document.createElement('img');
         img.src = entry.image;
         img.className = 'history-thumbnail w-16 h-16 object-cover mr-4 rounded-md border border-gray-200 flex-shrink-0';
-        img.alt = entry.item.itemName || 'Scanned item';
+        img.alt = entry.item.itemName || tr('unknownItem');
         img.loading = 'lazy'; // Lazy load images
 
         const detailsDiv = document.createElement('div');
         detailsDiv.className = 'history-details flex-grow';
 
         detailsDiv.innerHTML = `
-            <strong class="block text-sm font-semibold text-gray-800 mb-0.5">${escapeHTML(entry.item.itemName || entry_t.materialMixed || 'Unknown Item')}</strong>
-            <span class="block text-xs text-gray-600">Result (${entryRegion.toUpperCase()}): ${entryBinName}</span>
-            ${entryMaterialName ? `<span class="block text-xs text-gray-600">Material: ${escapeHTML(entryMaterialName)}</span>` : ''}
-            <span class="block text-xs text-gray-600">Confidence: ${Math.round((entry.item.primaryConfidence || 0) * 100)}%</span>
+            <strong class="block text-sm font-semibold text-gray-800 mb-0.5">${escapeHTML(entry.item.itemName || ui_t.materialMixed || tr('unknownItem'))}</strong>
+            <span class="block text-xs text-gray-600">${tr('resultLabel')} (${entryRegion.toUpperCase()}): ${entryBinName}</span>
+            ${entryMaterialName ? `<span class="block text-xs text-gray-600">${tr('materialLabel')}: ${escapeHTML(entryMaterialName)}</span>` : ''}
+            <span class="block text-xs text-gray-600">${tr('aiConfidencePrefix')} ${Math.round((entry.item.primaryConfidence || 0) * 100)}%</span>
             <span class="block text-xs text-gray-400 mt-1">${new Date(entry.timestamp).toLocaleString(currentLanguage)}</span>
         `; // Display timestamp using CURRENT UI language format
 
@@ -1372,60 +1388,33 @@ if (saveButton) {
 // Quick tips functionality
 const tipsButton = document.getElementById('tips-button');
 const tipsOverlay = document.getElementById('quick-tips-overlay');
-const closeTips = document.getElementById('close-tips');
 const nextTip = document.getElementById('next-tip');
 const tipsContent = document.getElementById('tips-content');
 
-// Array of tips (can be localized)
 const tips = [
-    {
-        icon: '📸',
-        title: 'Better Photos',
-        text: 'Ensure good lighting and focus on a single item for best results.'
-    },
-    {
-        icon: '♻️',
-        title: 'Recycling Rules',
-        text: 'Clean containers have higher recycling rates. Rinse food residue when possible.'
-    },
-    {
-        icon: '🌍',
-        title: 'Regional Differences',
-        text: 'Recycling rules vary by location. Check your local guidelines for specifics.'
-    },
-    {
-        icon: '🔍',
-        title: 'Multiple Items',
-        text: 'For multiple items, scan them one at a time for accurate sorting instructions.'
-    },
-    {
-        icon: '📱',
-        title: 'Offline Use',
-        text: 'The app and your history open offline. Identifying a new item needs a connection.'
-    }
+    { icon: '📸', key: 'tipPhotos' },
+    { icon: '♻️', key: 'tipRules' },
+    { icon: '🌍', key: 'tipRegion' },
+    { icon: '🔍', key: 'tipMultiple' },
+    { icon: '📱', key: 'tipOffline' }
 ];
 
 let currentTipIndex = 0;
 
-// Function to show tips overlay
 function showTips() {
     if (tipsOverlay) {
-        // Update tips content
         updateTipContent();
-        // Show overlay
-        tipsOverlay.classList.remove('hidden');
-        tipsOverlay.classList.add('flex');
+        window.Dialogs.open(tipsOverlay);
     }
 }
 
-// Function to update tip content
 function updateTipContent() {
     if (tipsContent) {
         const tip = tips[currentTipIndex];
         tipsContent.innerHTML = `
             <div class="tip-item p-4 bg-gray-50 rounded-lg">
-                <h4 class="font-medium text-gray-900 mb-2">${tip.icon} ${tip.title}</h4>
-                <p class="text-gray-600 text-sm">${tip.text}</p>
+                <h4 class="font-medium text-gray-900 mb-2">${tip.icon} ${tr(`${tip.key}Title`)}</h4>
+                <p class="text-gray-600 text-sm">${tr(`${tip.key}Text`)}</p>
             </div>
         `;
     }
@@ -1442,29 +1431,10 @@ if (viewAllHistoryButton) {
     viewAllHistoryButton.addEventListener('click', () => toggleHistoryModal(true));
 }
 
-if (closeTips) {
-    closeTips.addEventListener('click', () => {
-        if (tipsOverlay) {
-            tipsOverlay.classList.add('hidden');
-            tipsOverlay.classList.remove('flex');
-        }
-    });
-}
-
 if (nextTip) {
     nextTip.addEventListener('click', () => {
         currentTipIndex = (currentTipIndex + 1) % tips.length;
         updateTipContent();
-    });
-}
-
-// Close tips when clicking outside
-if (tipsOverlay) {
-    tipsOverlay.addEventListener('click', function (event) {
-        if (event.target === tipsOverlay) {
-            tipsOverlay.classList.add('hidden');
-            tipsOverlay.classList.remove('flex');
-        }
     });
 }
 
@@ -1477,55 +1447,11 @@ languageSelect.addEventListener('change', (event) => {
     }
 });
 
-// Enable notifications button functionality
-const enableNotificationsButton = document.getElementById('enable-notifications-button');
-if (enableNotificationsButton) {
-    enableNotificationsButton.addEventListener('click', async () => {
-        try {
-            if ('Notification' in window) {
-                if (Notification.permission === 'default') {
-                    const permission = await Notification.requestPermission();
-                    if (permission === 'granted') {
-                        showToast('Notifications enabled! You\'ll receive scan reminders.', 'success');
-                        enableNotificationsButton.textContent = 'Notifications Enabled';
-                        enableNotificationsButton.classList.add('bg-green-500', 'hover:bg-green-600');
-                        enableNotificationsButton.classList.remove('bg-orange-500', 'hover:bg-orange-600');
-
-                        // Show a test notification
-                        new Notification('EasyBin Notifications', {
-                            body: 'Notifications are now enabled! We\'ll remind you to sort your waste properly.',
-                            icon: 'icons/icon-192.png'
-                        });
-                    } else if (permission === 'denied') {
-                        showToast('Notifications were denied. You can enable them in your browser settings.', 'error');
-                    }
-                } else if (Notification.permission === 'granted') {
-                    showToast('Notifications are already enabled!', 'success');
-                } else {
-                    showToast('Notifications are blocked. Please enable them in your browser settings.', 'error');
-                }
-            } else {
-                showToast('Notifications are not supported in this browser.', 'error');
-            }
-        } catch (error) {
-            console.error('Error requesting notification permission:', error);
-            showToast('Error enabling notifications. Please try again.', 'error');
-        }
-    });
-}
-
 countrySelect.addEventListener('change', (event) => {
     userCountry = event.target.value;
     if (lastResultItems && !resultCard.classList.contains('hidden')) {
         // Re-render the currently displayed result with new country rules/names
         displayAIResults(lastResultItems);
-    }
-});
-
-// Close modal if user clicks outside of the modal content
-historyModal.addEventListener('click', function (event) {
-    if (event.target === historyModal) {
-        toggleHistoryModal(false);
     }
 });
 
@@ -1571,9 +1497,7 @@ function showScanError(error) {
     const t = translations[currentLanguage] || translations.en;
     const keys = { limit: 'errorScanLimit', busy: 'errorScanBusy', offline: 'errorOffline' };
     if (keys[error.code]) {
-        const reset = error.resetAt ? new Date(error.resetAt) : null;
-        const when = reset && !Number.isNaN(reset.getTime()) ? `(${reset.toLocaleString(currentLanguage)})` : '';
-        displayError(keys[error.code], when);
+        displayError(keys[error.code]);
     } else {
         displayError('errorAIAnalyze', t.errorUnknownAI);
     }
@@ -1585,11 +1509,11 @@ function showScanError(error) {
 scanButton.onclick = function () {
     if (scanButton.disabled) return;
     if (!video.videoWidth) {
-        updateAppStatus('Camera is still starting...', 'loading');
+        updateAppStatus('statusCameraStarting', 'loading');
         return;
     }
-    if (window.DailyLimit.reached(window.AppConfig.FREE_SCANS_PER_DAY)) {
-        showScanError({ code: 'limit', message: 'Free daily limit reached', resetAt: window.DailyLimit.resetsAt() });
+    if (!unlimitedScans() && window.DailyLimit.reached(window.AppConfig.FREE_SCANS_PER_DAY)) {
+        showScanError({ code: 'limit', message: 'Free daily limit reached' });
         return;
     }
     clearTimeout(identifyButtonShowTimer);
@@ -1639,6 +1563,7 @@ scanButton.onclick = function () {
         visionClient.analyze(window.AppConfig.AI_VISION_PROMPT, imageData, currentLanguage)
             .then(response => {
                 window.DailyLimit.record();
+                updateScansLeft();
                 handleAIResponse(response);
             })
             .catch(showScanError)
@@ -1700,7 +1625,7 @@ async function initApp() {
     if (resultCard) resultCard.classList.remove('hidden');
 
     // Initialize app status
-    updateAppStatus('Initializing...', 'loading');
+    updateAppStatus('statusInitializing', 'loading');
 
     // 1. Detect country and set dropdown
     try {
@@ -1721,12 +1646,12 @@ async function initApp() {
     // 2. Update UI text based on current language
     updateUIText();
     window.Impact.render();
-    renderRecentHistory();
 
     // 3. Enable country change event listener
     countrySelect.addEventListener('change', function () {
         userCountry = countrySelect.value;
         console.log("Country changed to:", userCountry.toUpperCase());
+        renderRecentHistory();
 
         // Track country change
         if (window.easyBinAnalytics) {
@@ -1747,14 +1672,14 @@ async function initApp() {
     });
 
     // 5. Camera setup - wait for user to click "Open Camera" button
-    updateAppStatus('Click "Open Camera" to start', 'info');
+    updateAppStatus('statusStart', 'info');
 }
 
 // --- Camera Initialization Function ---
 async function initializeCamera() {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         console.log("getUserMedia supported. Requesting camera access...");
-        updateAppStatus('Requesting camera access...', 'loading');
+        updateAppStatus('statusRequesting', 'loading');
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: {
@@ -1790,7 +1715,7 @@ async function initializeCamera() {
             console.log("scanButton before:", scanButton?.disabled);
             scanButton.disabled = false;
             console.log("scanButton after:", scanButton?.disabled);
-            updateAppStatus('Ready to scan!', 'ready');
+            updateAppStatus('statusReady', 'ready');
 
             // Track successful camera setup
             if (window.easyBinAnalytics) {
@@ -1802,7 +1727,7 @@ async function initializeCamera() {
                 console.log("Video loaded data event fired");
                 // Ensure button is enabled (redundant but safe)
                 scanButton.disabled = false;
-                updateAppStatus('Ready to scan!', 'ready');
+                updateAppStatus('statusReady', 'ready');
             });
 
             // Start loading state animation if available
@@ -1813,7 +1738,7 @@ async function initializeCamera() {
 
         } catch (err) {
             console.error("Camera access denied or failed:", err);
-            updateAppStatus('Camera access required. Please allow camera permissions.', 'error');
+            updateAppStatus('statusCameraRequired', 'error');
             document.getElementById('camera-permission-denied')?.classList.remove('hidden');
 
             // Track camera setup failure
@@ -1823,7 +1748,7 @@ async function initializeCamera() {
         }
     } else {
         console.error("getUserMedia not supported in this browser");
-        updateAppStatus('Camera not supported in this browser.', 'error');
+        updateAppStatus('statusNoCamera', 'error');
     }
 }
 
@@ -1841,7 +1766,8 @@ document.getElementById('retry-camera')?.addEventListener('click', function () {
 // --- Keyboard shortcuts ---
 document.addEventListener('keydown', function (event) {
     // Spacebar to take picture (when camera is active and identify button is visible)
-    if (event.code === 'Space') {
+    // A focused control keeps its own Space behaviour, and dialogs cover the camera.
+    if (event.code === 'Space' && !window.Dialogs.isOpen() && !event.target.closest?.('button, a, input, select')) {
         const identifyButtonContainer = document.getElementById('identify-button-container');
         const scanButton = document.getElementById('scan-button');
 
@@ -1886,12 +1812,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Analytics initialization handled in DOMContentLoaded
 
+// The count restarts at midnight, and other tabs or a new key change it.
+document.addEventListener('visibilitychange', updateScansLeft);
+window.addEventListener('storage', updateScansLeft);
+window.addEventListener('easybin:license', updateScansLeft);
+
 // Add network status monitoring
 window.addEventListener('online', () => {
     const networkStatus = document.getElementById('network-status');
     if (networkStatus) {
         networkStatus.classList.remove('hidden');
-        networkStatus.innerHTML = '<i class="fas fa-wifi text-green-300"></i> <span>Online</span>';
+        networkStatus.innerHTML = `<i class="fas fa-wifi text-green-300"></i> <span>${tr('online')}</span>`;
         networkStatus.classList.add('online');
         networkStatus.classList.remove('offline');
     }
@@ -1902,7 +1833,7 @@ window.addEventListener('offline', () => {
     const networkStatus = document.getElementById('network-status');
     if (networkStatus) {
         networkStatus.classList.remove('hidden');
-        networkStatus.innerHTML = '<i class="fas fa-wifi-slash text-red-300"></i> <span>Offline</span>';
+        networkStatus.innerHTML = `<i class="fas fa-wifi-slash text-red-300"></i> <span>${tr('offline')}</span>`;
         networkStatus.classList.add('offline');
         networkStatus.classList.remove('online');
     }

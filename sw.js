@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   'src/js/config.js',
   'src/js/translations.js',
   'src/js/binStyles.js',
+  'src/js/dialogs.js',
   'src/js/analytics.js',
   'src/js/error-monitor.js',
   'src/js/security.js',
