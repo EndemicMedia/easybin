@@ -7,7 +7,6 @@ const AI = 'https://llm.endemicmedia.com/**';
 const PAGE = '/next/index.html?mode=phone';
 const NEXT = path.join(__dirname, '../next');
 // Run by people in Node, never by the page.
-const NOT_CONNECTED = /^modules\/country/; // added to the app next
 const BUILD_ONLY = ['i18n/check.js'];
 const SHOTS = process.env.SHOTS_DIR;
 const SHELL = `eb-next-${fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8').match(/shell-v\d+/)[0]}`;
@@ -115,7 +114,7 @@ test.describe('service worker', () => {
         const sw = fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8');
         const files = fs.readdirSync(NEXT, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
             .map(entry => path.relative(NEXT, path.join(entry.parentPath || entry.path, entry.name)).split(path.sep).join('/'))
-            .filter(file => /\.(js|css|json)$/.test(file) && file !== 'sw.js' && !BUILD_ONLY.includes(file) && !NOT_CONNECTED.test(file));
+            .filter(file => /\.(js|css|json)$/.test(file) && file !== 'sw.js' && !BUILD_ONLY.includes(file));
         expect(files).toContain('data/countries/de.json');
         for (const file of files) expect(sw, file).toContain(`'${file}'`);
     });

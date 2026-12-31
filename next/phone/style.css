@@ -44,6 +44,11 @@
 .phone .quota { font-variant-numeric: tabular-nums; }
 .phone .banner { position: absolute; z-index: 2; top: calc(66px + var(--safe-top)); left: 50%; transform: translateX(-50%); padding: 4px 16px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 
+/* first start: is this the right country? */
+.phone .suggest { position: absolute; z-index: 3; top: calc(66px + var(--safe-top)); left: 12px; right: 12px; display: grid; gap: 10px; max-width: 480px; margin: 0 auto; padding: 14px 16px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 6px 24px #0008; }
+.phone .suggest p { font-weight: 600; }
+.phone .suggest .primary, .phone .suggest .secondary { min-height: 46px; padding: 6px 10px; font-size: 16px; line-height: 1.2; }
+
 /* bottom controls */
 .phone .bottom { position: absolute; inset: auto 0 0; padding: 40px 16px calc(8px + var(--safe-bottom)); background: linear-gradient(#0000, #000d 45%); text-align: center; }
 .phone .bottom.plain { background: none; color: var(--ink); padding-top: 0; }

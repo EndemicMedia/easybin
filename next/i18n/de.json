@@ -57,7 +57,7 @@
   "phone.located": "Region: {region}.",
   "phone.geoDenied": "Standortzugriff abgelehnt. Wähle oben dein Land.",
   "phone.geoFailed": "Standort nicht gefunden. Wähle oben dein Land.",
-  "phone.geoUnsupported": "Für dein Land gibt es noch keine Regeln. Wähle oben das passendste.",
+  "phone.geoUnsupported": "Dein Standort passt zu keinem Land, für das wir eine Karte haben. Wähle es oben, wenn es in der Liste steht.",
   "phone.loadFailed": "Das konnte nicht geladen werden. Prüfe deine Verbindung.",
   "phone.geoNote": "Dein Standort bleibt auf diesem Gerät.",
   "phone.station": "Stationsmodus",
@@ -250,5 +250,10 @@
   "phone.reminderNoDay": "Wähle mindestens einen Tag.",
   "phone.reminderNoDate": "Gib das Datum der nächsten Abholung ein.",
   "phone.reminderNote": "Wegen Feiertagen verschobene Tage sind nicht enthalten.",
-  "phone.reminderTitle": "Rausstellen: {bin}"
+  "phone.reminderTitle": "Rausstellen: {bin}",
+  "phone.suggestUse": "Du scheinst hier zu sein: {country}. Die Regeln dafür verwenden?",
+  "phone.suggestOther": "Du scheinst hier zu sein: {country}. Du siehst die Regeln für: {region}.",
+  "phone.suggestYes": "{country} verwenden",
+  "phone.suggestKeep": "{region} behalten",
+  "phone.suggestChoose": "Land auswählen"
 }

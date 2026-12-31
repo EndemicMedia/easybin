@@ -493,7 +493,7 @@ test.describe('settings, location, privacy', () => {
 
     for (const [place, coords, message, region] of [
         ['Berlin', { latitude: 52.52, longitude: 13.405 }, 'Region set to Germany.', 'Germany'],
-        ['Paris', { latitude: 48.8566, longitude: 2.3522 }, 'No rules for your country yet', 'United States']
+        ['Paris', { latitude: 48.8566, longitude: 2.3522 }, 'matches no country we have a map for', 'United States']
     ]) {
         test(`location in ${place}, only on tap, nothing sent`, async ({ page, context }) => {
             await mockAI(page);

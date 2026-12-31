@@ -57,7 +57,7 @@
   "phone.located": "Região definida: {region}.",
   "phone.geoDenied": "Localização negada. Escolha o país acima.",
   "phone.geoFailed": "Não foi possível localizar. Escolha o país acima.",
-  "phone.geoUnsupported": "Ainda não há regras para o seu país. Escolha o mais próximo.",
+  "phone.geoUnsupported": "Sua posição não corresponde a um país de que temos o mapa. Escolha-o acima, se estiver na lista.",
   "phone.loadFailed": "Não foi possível carregar. Verifique a conexão.",
   "phone.geoNote": "Sua posição fica neste aparelho.",
   "phone.station": "Modo estação",
@@ -250,5 +250,10 @@
   "phone.reminderNoDay": "Escolha pelo menos um dia.",
   "phone.reminderNoDate": "Informe a data da próxima coleta.",
   "phone.reminderNote": "Dias alterados por feriados não estão incluídos.",
-  "phone.reminderTitle": "Colocar para fora: {bin}"
+  "phone.reminderTitle": "Colocar para fora: {bin}",
+  "phone.suggestUse": "Parece que você está aqui: {country}. Usar as regras deste país?",
+  "phone.suggestOther": "Parece que você está aqui: {country}. Você vê as regras de: {region}.",
+  "phone.suggestYes": "Usar {country}",
+  "phone.suggestKeep": "Manter {region}",
+  "phone.suggestChoose": "Escolher um país"
 }

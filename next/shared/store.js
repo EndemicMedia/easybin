@@ -24,6 +24,9 @@
     // {language, region, mode, ...anything a layout saves, such as station setup}
     const settings = () => ({ ...guess(), ...read() });
 
+    /** Whether a person has chosen it, or it is only the first guess. */
+    const chosen = key => read()[key] !== undefined;
+
     function save(changes) {
         try {
             localStorage.setItem(KEY, JSON.stringify({ ...read(), ...changes }));
@@ -33,7 +36,7 @@
         return settings();
     }
 
-    const store = { LANGUAGES, guess, settings, save };
+    const store = { LANGUAGES, guess, settings, chosen, save };
     if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).store = store;
     if (typeof module !== 'undefined' && module.exports) module.exports = store;
 })();

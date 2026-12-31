@@ -57,7 +57,7 @@
   "phone.located": "Region set to {region}.",
   "phone.geoDenied": "Location access was refused. Pick your country above.",
   "phone.geoFailed": "Your location could not be found. Pick your country above.",
-  "phone.geoUnsupported": "No rules for your country yet. Pick the closest one above.",
+  "phone.geoUnsupported": "Your position matches no country we have a map for. Pick yours above if it is in the list.",
   "phone.loadFailed": "That could not be loaded. Check your connection.",
   "phone.geoNote": "Your position stays on this device.",
   "phone.station": "Station mode",
@@ -250,5 +250,10 @@
   "phone.reminderNoDay": "Choose at least one day.",
   "phone.reminderNoDate": "Enter the date of the next collection.",
   "phone.reminderNote": "Days moved by public holidays are not included.",
-  "phone.reminderTitle": "Put out: {bin}"
+  "phone.reminderTitle": "Put out: {bin}",
+  "phone.suggestUse": "You seem to be here: {country}. Use the rules from there?",
+  "phone.suggestOther": "You seem to be here: {country}. You see these rules: {region}.",
+  "phone.suggestYes": "Use {country}",
+  "phone.suggestKeep": "Keep {region}",
+  "phone.suggestChoose": "Choose a country"
 }

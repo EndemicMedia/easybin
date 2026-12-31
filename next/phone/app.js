@@ -4,6 +4,7 @@
     const BAR_COLORS = { phone: '#0b0d0f', light: '#f6f7f5', dark: '#101315' };
     const MAX_SIDE = 768;
     const SURE_FROM = 0.8;
+    const MAPPED = ['us', 'de', 'it', 'br']; // countries core/geo.js has borders for
     const VOICE_LANGUAGE = { pt: 'pt-BR' }; // our Portuguese is Brazilian
     const isKnown = item => item.category !== 'unknown';
     // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
@@ -142,6 +143,11 @@
         const [copy, setCopy] = useState(null); // copied | copyFailed
         const [scanned, setScanned] = useState(false); // a scan has succeeded in this visit
         const [, setTick] = useState(0);
+        // On the first start the time zone may know better than the browser's language. It only asks.
+        const [suggestion, setSuggestion] = useState(() => {
+            const code = !store.chosen('region') && window.EasyBin.suggestFromDevice()?.code.toLowerCase();
+            return code && code !== settings.region ? { code, known: packs.ids().includes(code) } : null;
+        });
         // Its own switch stays on: it is only asked to speak by a tap on the speaker or by the setting.
         const [voice] = useState(() => {
             const voice = window.EasyBin.createVoice();
@@ -188,6 +194,7 @@
                 return false;
             }
             setLoadFailed(false);
+            if (changes.region) setSuggestion(null);
             update(changes);
             return true;
         }
@@ -528,10 +535,13 @@
             if (!navigator.geolocation) return setGeo({ key: 'geoFailed' });
             setGeo({ key: 'locating', pending: true });
             navigator.geolocation.getCurrentPosition(async position => {
-                const country = countryAt(position.coords.latitude, position.coords.longitude);
-                if (!country) return setGeo({ key: 'geoUnsupported' });
-                if (!await choose({ region: country })) return setGeo(null);
-                setGeo({ key: 'located', region: country });
+                // Outside the borders we know, the time zone can still name the country.
+                const zone = window.EasyBin.suggestFromDevice()?.code.toLowerCase();
+                const found = countryAt(position.coords.latitude, position.coords.longitude)
+                    || (packs.ids().includes(zone) && !MAPPED.includes(zone) ? zone : null);
+                if (!found) return setGeo({ key: 'geoUnsupported' });
+                if (!await choose({ region: found })) return setGeo(null);
+                setGeo({ key: 'located', region: found });
             }, error => setGeo({ key: error.code === 1 ? 'geoDenied' : 'geoFailed' }),
             { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
         };
@@ -812,6 +822,21 @@
             </${Dialog}>`;
         }
 
+        function countryQuestion() {
+            const names = { country: country(suggestion.code), region: country(region) };
+            const keep = () => { setSuggestion(null); update({ region }); };
+            return html`<section class="suggest" aria-labelledby="suggest-title">
+                <p id="suggest-title">${t(suggestion.known ? 'suggestUse' : 'suggestOther', names)}</p>
+                ${loadFailed && html`<p role="alert">${t('loadFailed')}</p>`}
+                <div class="pair">
+                    ${suggestion.known
+                        ? html`<button type="button" class="primary" onClick=${() => choose({ region: suggestion.code })}>${t('suggestYes', names)}</button>`
+                        : html`<button type="button" class="primary" onClick=${() => openSheet('settings')}>${t('suggestChoose')}</button>`}
+                    <button type="button" class="secondary" onClick=${keep}>${t('suggestKeep', names)}</button>
+                </div>
+            </section>`;
+        }
+
         // ---- desktop: the camera on the left, this panel on the right ---
         function howTo() {
             return html`<section class="card howto-card" aria-labelledby="howto-title">
@@ -878,6 +903,7 @@
             </header>
             ${!online && html`<p class="banner" role="status">${t('offlineBanner')}</p>`}
 
+            ${suggestion && phase === 'live' && countryQuestion()}
             ${cameraProblem && phase === 'live' && html`<section class="nocam" aria-labelledby="nocam-title">
                 <span class="badge"><${Icon} name="camOff" /></span>
                 <h2 id="nocam-title">${t(cameraProblem[0])}</h2>

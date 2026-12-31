@@ -8,7 +8,7 @@
         const countries = await packs.list();
         let { region } = store.settings();
         // A saved country that is no longer there: start from the first guess again.
-        if (!countries.some(country => country.id === region)) ({ region } = store.save({ region: store.guess().region }));
+        if (!countries.some(country => country.id === region)) ({ region } = store.save({ region: undefined }));
         // The station shows every language at once, the personal app one.
         const languages = now === 'station' ? store.LANGUAGES : [store.settings().language];
         const [, ...words] = await Promise.all([packs.load(region, languages), ...languages.map(i18n.load)]);
