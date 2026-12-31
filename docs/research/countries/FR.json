@@ -1,0 +1,184 @@
+{
+ "code": "FR",
+ "name_en": "France",
+ "languages": [
+  "fr"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Bin colours and whether paper is collected apart differ by commune; food waste may be a kerbside bin, drop-off point or home composter; some communes use special sorting bags.",
+ "bins": [
+  {
+   "id": "jaune",
+   "name_local": "Poubelle jaune (bac de tri)",
+   "name_en": "Sorting bin (often yellow)",
+   "color": "#FFD100",
+   "kind": "bin"
+  },
+  {
+   "id": "verre",
+   "name_local": "Conteneur à verre",
+   "name_en": "Glass container",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "bio",
+   "name_local": "Bac à biodéchets / composteur",
+   "name_en": "Food waste bin or composter",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "gris",
+   "name_local": "Poubelle grise (ordures ménagères)",
+   "name_en": "Residual bin",
+   "color": "#4A4F55",
+   "kind": "bin"
+  },
+  {
+   "id": "piles",
+   "name_local": "Borne de collecte des piles",
+   "name_en": "Battery collection box",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "deee",
+   "name_local": "Magasin ou déchèterie",
+   "name_en": "Shop take-back or recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "decheterie",
+   "name_local": "Déchèterie",
+   "name_en": "Recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textile",
+   "name_local": "Point de collecte textile",
+   "name_en": "Textile collection point",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "tous les emballages, les éléments d’emballage et les papiers se déposent dans le bac",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "boîtes de céréales, cartons de pizza",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "verre",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "Seuls les emballages en verre sont à déposer dans un conteneur séparé.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "bouteilles, flacons, pots de yaourt, boîtes, barquettes",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "sachets, films plastiques",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "metal": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+   "quote": "boîtes de conserve, canettes, barquettes en aluminium",
+   "checked": "2026-12-31",
+   "note": "Metal packaging only."
+  },
+  "carton": {
+   "bin": "jaune",
+   "evidence": "official",
+   "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16217",
+   "quote": "brique de lait",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "bio",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/categories/biodechets/",
+   "quote": "Les déchets alimentaires (restes de repas, épluchures, coquilles d’œufs, marc de café, produits périmés non emballés…) doivent être compostés",
+   "checked": "2026-12-31",
+   "note": "Since 2024 every commune must offer a sorting solution; the form differs."
+  },
+  "battery": {
+   "bin": "piles",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/categories/equipements-electriques-electroniques-deee/",
+   "quote": "les déposer dans une borne de collecte dédiée",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "deee",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/categories/equipements-electriques-electroniques-deee/",
+   "quote": "le remettre au vendeur ou dans un bac de collecte.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "decheterie",
+   "evidence": "secondary",
+   "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16217",
+   "quote": "doivent être triés séparément des ordures ménagères classiques",
+   "checked": "2026-12-31",
+   "note": "The quote supports separate handling only; the recycling-centre destination is our inference."
+  },
+  "textile": {
+   "bin": "textile",
+   "evidence": "official",
+   "source": "https://quefairedemesdechets.ademe.fr/categories/vetements/",
+   "quote": "en point de collecte (boutiques ou conteneurs dédiés aux textiles sur la voie publique)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "residual": {
+   "bin": "gris",
+   "evidence": "official",
+   "source": "https://www.ecologie.gouv.fr/politiques-publiques/tri-dechets",
+   "quote": "doivent être jetés dans la poubelle grise ou poubelle du",
+   "checked": "2026-12-31",
+   "note": "Quote is about tissues, masks and wipes."
+  }
+ },
+ "deposit": {
+  "exists": false,
+  "bin": null,
+  "applies_to": [],
+  "source": null,
+  "quote": null,
+  "evidence": "unverified",
+  "checked": "2026-12-31",
+  "note": "No national deposit on single-use drink containers as far as known; not verified from a source."
+ }
+}

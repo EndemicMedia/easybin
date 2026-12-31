@@ -1,0 +1,204 @@
+{
+  "code": "AU",
+  "name_en": "Australia",
+  "languages": [
+    "en"
+  ],
+  "checked": "2026-12-31",
+  "varies_by_municipality": true,
+  "bins": [
+    {
+      "id": "recycling",
+      "name_local": "Recycling bin",
+      "name_en": "Recycling bin",
+      "color": null,
+      "kind": "bin",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "fogo",
+      "name_local": "Food Organics and Garden Organics (FOGO) bin",
+      "name_en": "Food and garden organics bin",
+      "color": null,
+      "kind": "bin",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "garbage",
+      "name_local": "Garbage bin",
+      "name_en": "General waste bin",
+      "color": null,
+      "kind": "bin",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "softplastic",
+      "name_local": "Soft plastics drop-off",
+      "name_en": "Soft plastics drop-off",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "battery",
+      "name_local": "B-cycle drop-off",
+      "name_en": "Battery drop-off",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "ewaste",
+      "name_local": "E-waste drop-off",
+      "name_en": "E-waste drop-off",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "chemicals",
+      "name_local": "Hazardous waste drop-off",
+      "name_en": "Hazardous waste drop-off or event",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "donate",
+      "name_local": "Charity or textile collection",
+      "name_en": "Donation or textile collection",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "cds",
+      "name_local": "Container deposit point",
+      "name_en": "Container deposit point",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    }
+  ],
+  "routes": {
+    "paper": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/office-paper",
+      "note": "Clean and dry. Shredded paper goes in garbage.",
+      "quote": "Make sure paper is clean and dry before putting it in the recycling bin",
+      "checked": "2026-12-31"
+    },
+    "cardboard": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/cardboard",
+      "note": "Clean, dry, flattened.",
+      "quote": "Almost all Australians can recycle cardboard in their recycling bins at home.",
+      "checked": "2026-12-31"
+    },
+    "glass": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/glass-containers",
+      "note": "Bottles and jars, empty and dry.",
+      "quote": "Most councils in Australia allow residents to put glass bottles and jars in their recycling bins at home.",
+      "checked": "2026-12-31"
+    },
+    "plastic": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/plastic-containers",
+      "note": "Depends on council and shape; codes 1, 2, 5 likely accepted.",
+      "quote": "The majority of councils in Australia accept plastic bottles in household recycling bins.",
+      "checked": "2026-12-31"
+    },
+    "wrapper": {
+      "bin": "softplastic",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/soft-plastics",
+      "note": "Never in the recycling bin unless the council has a bag scheme. Without a drop-off it is garbage.",
+      "quote": "should not be put in your household recycling bin",
+      "checked": "2026-12-31"
+    },
+    "metal": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/aluminium-cans",
+      "note": "Empty cans, including empty aerosols at most councils.",
+      "quote": "most Australians can recycle aluminium cans via their household recycling bin",
+      "checked": "2026-12-31"
+    },
+    "carton": {
+      "bin": "recycling",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/cartons",
+      "note": "Council dependent, especially foil-lined long-life cartons.",
+      "quote": "Fresh cartons are accepted for recycling by most councils in Australia.",
+      "checked": "2026-12-31"
+    },
+    "organic": {
+      "bin": "fogo",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/food",
+      "note": "Only if the council provides FOGO; otherwise garbage or home compost.",
+      "quote": "If your council has provided you with a Food Organics and Garden Organics (FOGO) bin, you can use it to recycle your food scraps.",
+      "checked": "2026-12-31"
+    },
+    "battery": {
+      "bin": "battery",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/batteries-single-use",
+      "note": "Never in any kerbside bin.",
+      "quote": "Do not put batteries in your recycling or garbage bin.",
+      "checked": "2026-12-31"
+    },
+    "electronics": {
+      "bin": "ewaste",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/computers",
+      "note": "",
+      "quote": "Computers and computer accessories should never be put in your household recycling bin.",
+      "checked": "2026-12-31"
+    },
+    "hazardous": {
+      "bin": "chemicals",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/chemicals",
+      "note": "Never in any kerbside bin.",
+      "quote": "Do not put them in your recycling or garbage bin.",
+      "checked": "2026-12-31"
+    },
+    "textile": {
+      "bin": "donate",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/clothing",
+      "note": "If unusable and no textile program: garbage.",
+      "quote": "You cannot recycle clothing and textiles by putting them in your recycling bin at home.",
+      "checked": "2026-12-31"
+    },
+    "residual": {
+      "bin": "garbage",
+      "evidence": "secondary",
+      "source": "https://recyclingnearyou.com.au/material/home/clothing",
+      "note": "No page on residual waste read; this page names the garbage bin for unrecyclable textiles.",
+      "quote": "the clothing or textile should be put in your garbage bin.",
+      "checked": "2026-12-31"
+    }
+  },
+  "deposit": {
+    "exists": true,
+    "bin": "cds",
+    "applies_to": [
+      "glass",
+      "plastic",
+      "metal",
+      "carton"
+    ],
+    "source": "https://recyclingnearyou.com.au/material/home/cartons",
+    "note": "Eligible beverage containers only; eligibility differs by state (e.g. which glass bottles) and was not checked. Source pages are partly out of date (they predate the Tasmanian launch).",
+    "quote": "All Australian states and territories have a Container Deposit Scheme that accepts eligible beverage cartons",
+    "evidence": "secondary"
+  },
+  "varies_note": "Councils decide which bins exist (FOGO, separate glass) and what is accepted, especially cartons, plastics and lids. Container deposit rules are by state."
+}

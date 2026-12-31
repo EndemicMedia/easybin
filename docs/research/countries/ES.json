@@ -1,0 +1,180 @@
+{
+ "code": "ES",
+ "name_en": "Spain",
+ "languages": [
+  "es",
+  "ca",
+  "eu",
+  "gl"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Brown organic container not yet everywhere; grey container may be green or dark in some cities (not verified); punto limpio acceptance and textile collection are municipal.",
+ "bins": [
+  {
+   "id": "amarillo",
+   "name_local": "Contenedor amarillo",
+   "name_en": "Yellow container (packaging)",
+   "color": "#FFD100",
+   "kind": "bin"
+  },
+  {
+   "id": "azul",
+   "name_local": "Contenedor azul",
+   "name_en": "Blue container (paper and card)",
+   "color": "#1456A0",
+   "kind": "bin"
+  },
+  {
+   "id": "verde",
+   "name_local": "Contenedor verde",
+   "name_en": "Green container (glass)",
+   "color": "#1B6E2C",
+   "kind": "bin"
+  },
+  {
+   "id": "marron",
+   "name_local": "Contenedor marrón",
+   "name_en": "Brown container (organic)",
+   "color": "#6D4324",
+   "kind": "bin"
+  },
+  {
+   "id": "gris",
+   "name_local": "Contenedor gris (restos)",
+   "name_en": "Grey container (residual)",
+   "color": "#4A4F55",
+   "kind": "bin"
+  },
+  {
+   "id": "punto",
+   "name_local": "Punto limpio",
+   "name_en": "Recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "ropa",
+   "name_local": "Contenedor de ropa",
+   "name_en": "Clothing container",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "azul",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-azul/",
+   "quote": "está destinado para papel y cartón exclusivamente",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "azul",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-azul/",
+   "quote": "está destinado para papel y cartón exclusivamente",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "verde",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-verde/",
+   "quote": "Aquí debemos depositar botellas de vidrio",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "amarillo",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-amarillo/",
+   "quote": "Botellas y envases de plástico",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "amarillo",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-amarillo/",
+   "quote": "Envoltorios hechos de papel film",
+   "checked": "2026-12-31",
+   "note": "Film and plastic bags are listed; snack bags not named."
+  },
+  "metal": {
+   "bin": "amarillo",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-amarillo/",
+   "quote": "Latas de conserva y bebidas",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "amarillo",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-azul/",
+   "quote": "El brik va siempre al contenedor amarillo",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "marron",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-marron/",
+   "quote": "Lo que debe depositarse en este contenedor es: restos de alimentos",
+   "checked": "2026-12-31",
+   "note": "The same page says not all regions have the brown container; where there is none it goes to grey."
+  },
+  "battery": {
+   "bin": "punto",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-gris/",
+   "quote": "Pilas Punto limpio.",
+   "checked": "2026-12-31",
+   "note": "Shops also commonly take batteries (not verified)."
+  },
+  "electronics": {
+   "bin": "punto",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-gris/",
+   "quote": "Móviles, ordenadores y CDs Punto limpio.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "punto",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No page read that names household chemicals or paint."
+  },
+  "textile": {
+   "bin": "ropa",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No page read that states the textile rule."
+  },
+  "residual": {
+   "bin": "gris",
+   "evidence": "official",
+   "source": "https://reducereutilizarecicla.org/contenedores-de-reciclaje/contenedor-gris/",
+   "quote": "Este es el contenedor para todo tipo de residuos como pañuelos usados",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": false,
+  "bin": null,
+  "applies_to": [],
+  "source": null,
+  "quote": null,
+  "evidence": "unverified",
+  "checked": "2026-12-31",
+  "note": "A deposit scheme has been discussed for Spain; current status NOT checked. Treat as unknown."
+ }
+}
