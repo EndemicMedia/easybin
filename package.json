@@ -6,6 +6,7 @@
   "scripts": {
     "build:css": "tailwindcss -i src/css/tailwind.css -o src/css/utilities.css --minify",
     "test": "jest --testPathIgnorePatterns='.*\\.spec\\.js$'",
+    "eval": "node tools/eval-gold.js",
     "test:watch": "jest --watch --testPathIgnorePatterns='.*\\.spec\\.js$'",
     "test:e2e": "playwright test tests/e2e.spec.js",
     "test:e2e:all": "playwright test",
