@@ -8,6 +8,7 @@ const answer = status => ({ ok: true, json: async () => ({ status }) });
 
 beforeAll(() => {
     window.AppConfig = { UPGRADE_URL: '', PORTAL_URL: '', SCAN_ENDPOINT: 'https://proxy.test/scan' };
+    require('../../src/js/dialogs');
     require('../../src/js/upgrade');
 });
 

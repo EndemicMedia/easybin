@@ -25,7 +25,7 @@ test.describe('EasyBin Bento Grid Redesign', () => {
 
                 // Check if all bento cards are present
                 const cards = page.locator('.bento-card');
-                await expect(cards).toHaveCount(5); // 5 cards: controls, camera, results, quick-actions, primary-action
+                await expect(cards).toHaveCount(4); // controls, camera, results, quick-actions
 
                 // Verify responsive layout classes
                 const body = page.locator('body');
@@ -220,7 +220,7 @@ test.describe('EasyBin Bento Grid Redesign', () => {
                 await expect(bentoGrid).toBeVisible();
 
                 const cards = page.locator('.bento-card');
-                await expect(cards).toHaveCount(5);
+                await expect(cards).toHaveCount(4);
 
                 // Test that Bento integration loaded
                 const bentoLoaded = await page.evaluate(() => {

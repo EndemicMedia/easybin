@@ -45,13 +45,13 @@
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center">
                             <i class="fas fa-cog text-2xl mr-3 text-gray-700 dark:text-white/90"></i>
-                            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Controls</h3>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white" data-i18n="controlsTitle">Controls</h3>
                         </div>
                         <div class="flex items-center gap-2">
                             <!-- Animated Theme Toggle -->
                             <button id="animated-theme-toggle"
-                                class="animated-theme-toggler bg-white/20 dark:bg-black/40 border-2 border-white/30 dark:border-white/20"
-                                aria-label="Toggle theme" title="Toggle dark/light mode">
+                                class="animated-theme-toggler w-11 h-11 rounded-full bg-white/20 dark:bg-black/40 border-2 border-white/30 dark:border-white/20"
+                                aria-label="Toggle theme" title="Toggle dark/light mode" data-i18n-aria="toggleTheme" data-i18n-title="toggleThemeTitle">
                                 <i id="theme-toggle-icon"
                                     class="fas fa-sun theme-icon text-yellow-500 dark:text-blue-300"
                                     aria-hidden="true"></i>
@@ -66,7 +66,7 @@
                         class="block text-gray-700 dark:text-white/90 mb-2 font-medium">Language</label>
                     <select id="language-select"
                         class="w-full p-3 rounded-lg glass-card bg-white/20 text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none transition-all duration-300"
-                        aria-label="Select language">
+                        aria-label="Select language" data-i18n-aria="selectLanguage">
                         <option value="en">English</option>
                         <option value="de">Deutsch</option>
                         <option value="it">Italiano</option>
@@ -80,11 +80,11 @@
                         class="block text-gray-700 dark:text-white/90 mb-2 font-medium">Region</label>
                     <select id="country-select"
                         class="w-full p-3 rounded-lg glass-card bg-white/20 text-gray-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none transition-all duration-300"
-                        aria-label="Select region">
-                        <option value="us">United States</option>
-                        <option value="de">Germany</option>
-                        <option value="it">Italy</option>
-                        <option value="br">Brazil</option>
+                        aria-label="Select region" data-i18n-aria="selectRegion">
+                        <option value="us" data-i18n="countryUS">United States</option>
+                        <option value="de" data-i18n="countryDE">Germany</option>
+                        <option value="it" data-i18n="countryIT">Italy</option>
+                        <option value="br" data-i18n="countryBR">Brazil</option>
                     </select>
                 </div>
 
@@ -93,7 +93,7 @@
                     class="blur-fade blur-fade-4 mb-4 text-sm text-gray-700 dark:text-gray-300 hidden">
                     <div class="glass-card p-2 inline-flex items-center">
                         <i class="fas fa-wifi text-blue-500 mr-2"></i>
-                        <span>Online</span>
+                        <span data-i18n="online">Online</span>
                     </div>
                 </div>
 
@@ -119,7 +119,7 @@
             <div class="beam-container"></div>
             <video id="camera" playsinline muted
                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 hover:scale-105 hidden"
-                aria-label="Camera view for item identification"></video>
+                aria-label="Camera view for item identification" data-i18n-aria="cameraView"></video>
             <div id="camera-overlay"
                 class="absolute inset-0 border-4 border-dashed border-green-400 pointer-events-none opacity-70 animate-pulse hidden"
                 aria-hidden="true"></div>
@@ -129,7 +129,7 @@
                 class="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 hidden">
                 <button id="scan-button"
                     class="shimmer-button px-8 py-4 text-xl font-bold shadow-2xl hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-full whitespace-nowrap"
-                    aria-label="Take photo to identify item">
+                    aria-label="Take photo to identify item" data-i18n-aria="identifyLabel">
                     <i class="fas fa-camera mr-3" aria-hidden="true"></i>
                     <span id="scan-button-text">Identify Item</span>
                 </button>
@@ -138,10 +138,10 @@
             <!-- Open Camera Button -->
             <div id="open-camera-container" class="absolute inset-0 flex items-center justify-center">
                 <button id="open-camera-button"
-                    class="shimmer-button px-8 py-4 text-xl font-bold shadow-lg hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none"
-                    aria-label="Open camera to scan an item">
+                    class="shimmer-button bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-10 py-5 text-2xl font-bold shadow-lg hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none"
+                    aria-label="Open camera to scan an item" data-i18n-aria="openCameraLabel">
                     <i class="fas fa-video mr-3" aria-hidden="true"></i>
-                    Open Camera
+                    <span data-i18n="openCamera">Open Camera</span>
                 </button>
             </div>
 
@@ -151,8 +151,8 @@
                 <div class="text-center text-white glass-card p-6 rounded-2xl">
                     <!-- Orbiting Circles Animation -->
                     <div class="orbiting-circles mb-4"></div>
-                    <p class="font-medium text-lg mb-2 hyper-text">Initializing camera...</p>
-                    <p class="text-sm opacity-75">Please allow camera access</p>
+                    <p class="font-medium text-lg mb-2 hyper-text" data-i18n="cameraInitializing">Initializing camera...</p>
+                    <p class="text-sm opacity-75" data-i18n="cameraAllow">Please allow camera access</p>
                 </div>
             </div>
 
@@ -161,20 +161,20 @@
                 class="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center hidden">
                 <div class="text-center text-white max-w-sm mx-4 glass-card p-6 rounded-2xl">
                     <div class="text-6xl mb-4">📱</div>
-                    <h3 class="text-xl font-bold mb-2">Camera Access Required</h3>
-                    <p class="text-gray-300 mb-4">EasyBin needs camera access to identify items for proper waste
+                    <h3 class="text-xl font-bold mb-2" data-i18n="cameraRequired">Camera Access Required</h3>
+                    <p class="text-gray-300 mb-4" data-i18n="cameraNeeded">EasyBin needs camera access to identify items for proper waste
                         sorting.</p>
                     <div class="glass-card rounded-lg p-4 mb-4 text-left">
-                        <h4 class="font-semibold mb-2">To enable camera:</h4>
+                        <h4 class="font-semibold mb-2" data-i18n="cameraEnable">To enable camera:</h4>
                         <ol class="text-sm text-gray-600 space-y-1">
-                            <li>1. Tap the camera icon in your browser's address bar</li>
-                            <li>2. Select "Allow" or "Always allow"</li>
-                            <li>3. Refresh this page</li>
+                            <li data-i18n="cameraStep1">1. Tap the camera icon in your browser's address bar</li>
+                            <li data-i18n="cameraStep2">2. Select "Allow" or "Always allow"</li>
+                            <li data-i18n="cameraStep3">3. Refresh this page</li>
                         </ol>
                     </div>
-                    <button id="retry-camera" class="shimmer-button px-6 py-3">
+                    <button id="retry-camera" class="shimmer-button bg-emerald-600 text-white rounded-full px-6 py-3">
                         <i class="fas fa-redo mr-2" aria-hidden="true"></i>
-                        Try Again
+                        <span data-i18n="tryAgain">Try Again</span>
                     </button>
                 </div>
             </div>
@@ -186,6 +186,16 @@
             class="results-card bento-card glass-card bg-white/80 dark:bg-black/40 backdrop-blur-xl overflow-auto shadow-xl ring-1 ring-white/20">
             <div class="magic-card h-full">
                 <div class="particles-container"></div>
+
+                <!-- Status, errors and the free scans left -->
+                <div id="output" class="relative z-10 flex flex-col items-center gap-1 px-4 pt-4" aria-live="polite">
+                    <div id="app-status"
+                        class="text-center text-sm text-gray-800 font-medium py-2 glass-card px-4 rounded-full">
+                        <i class="fas fa-leaf text-green-600 mr-1" aria-hidden="true"></i>
+                        Ready to scan
+                    </div>
+                    <p id="scans-left" class="text-sm text-gray-600"></p>
+                </div>
 
                 <!-- Welcome State (Default View) -->
                 <div id="welcome-state" class="text-center py-12 px-6 relative z-10">
@@ -201,9 +211,9 @@
                             class="text-4xl font-bold aurora-text mb-3 bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent">
                             EasyBin
                         </h2>
-                        <p class="text-gray-700 dark:text-gray-300 mb-4 text-lg font-medium">Smart waste sorting made
+                        <p class="text-gray-700 dark:text-gray-300 mb-4 text-lg font-medium" data-i18n="tagline">Smart waste sorting made
                             simple</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-8">Point your camera at any item to get
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-8" data-i18n="welcomeHint">Point your camera at any item to get
                             instant sorting instructions</p>
                     </div>
 
@@ -212,17 +222,17 @@
                         <div
                             class="bg-white/30 dark:bg-black/40 border border-white/40 dark:border-white/30 backdrop-blur-md rounded-lg p-3 transition-all duration-200 hover:-translate-y-1">
                             <div class="text-2xl font-bold text-green-600 number-ticker" id="items-sorted">0</div>
-                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">Items Identified</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1" data-i18n="itemsIdentified">Items Identified</div>
                         </div>
                         <div
                             class="bg-white/30 dark:bg-black/40 border border-white/40 dark:border-white/30 backdrop-blur-md rounded-lg p-3 transition-all duration-200 hover:-translate-y-1">
                             <div class="text-2xl font-bold text-blue-600 number-ticker" id="co2-saved">0.0</div>
-                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">kg CO₂ (est.)</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1" data-i18n="co2Estimate">kg CO₂ (est.)</div>
                         </div>
                         <div
                             class="bg-white/30 dark:bg-black/40 border border-white/40 dark:border-white/30 backdrop-blur-md rounded-lg p-3 transition-all duration-200 hover:-translate-y-1">
                             <div class="text-2xl font-bold text-purple-600 number-ticker" id="accuracy-rate">–</div>
-                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1">% Confirmed</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-300 mt-1" data-i18n="confirmedRate">% Confirmed</div>
                         </div>
                     </div>
 
@@ -230,28 +240,28 @@
                     <div class="blur-fade blur-fade-4 mt-8 px-4">
                         <h3 class="text-lg font-semibold text-gray-700 mb-4 flex items-center justify-center">
                             <i class="fas fa-history mr-2 text-blue-500" aria-hidden="true"></i>
-                            Recent Scans
+                            <span data-i18n="recentScans">Recent Scans</span>
                         </h3>
                         <div id="recent-history-list" class="animated-list space-y-2">
                             <div
                                 class="text-center text-sm py-4 glass-card bg-white/35 dark:bg-black/40 border border-white/40 dark:border-white/30 text-gray-800 dark:text-gray-200">
                                 <i class="fas fa-camera text-gray-600 dark:text-gray-400 text-2xl mb-2 block"
                                     aria-hidden="true"></i>
-                                No scans yet. Start by identifying an item!
+                                <span data-i18n="noScansStart">No scans yet. Start by identifying an item!</span>
                             </div>
                         </div>
                         <div class="text-center mt-4">
                             <button id="view-all-history"
                                 class="text-sm font-bold transition-colors glass-card bg-white/35 dark:bg-black/40 border border-white/40 dark:border-white/30 text-blue-800 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 px-4 py-2 rounded-lg">
                                 <i class="fas fa-list mr-1" aria-hidden="true"></i>
-                                View All History
+                                <span data-i18n="viewAllHistory">View All History</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Enhanced Scan Results (Hidden by Default) -->
-                <div id="result-content" class="p-6 hidden" role="region" aria-label="Identification results">
+                <div id="result-content" class="p-6 hidden" role="region" aria-label="Identification results" data-i18n-aria="resultsRegion">
                     <div id="bin-header"
                         class="text-center text-2xl font-bold mb-4 rounded-2xl transition-all duration-500 morphing-text">
                     </div>
@@ -268,17 +278,7 @@
                                     class="max-w-full max-h-48 rounded-lg shadow-lg">
                                 <div class="lens-zoom"></div>
                             </div>
-                            <p class="text-sm text-gray-500 mt-2">Click image to zoom</p>
-                            <button id="settings-button" class="settings-button" aria-label="Settings">
-                                <svg class="settings-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                    <path
-                                        d="M12 1v6m0 6v6m5.66-13.66l-4.24 4.24m-2.82 2.82l-4.24 4.24m13.66 1.42l-4.24-4.24m-2.82-2.82l-4.24-4.24">
-                                    </path>
-                                </svg>
-                            </button>
+                            <p class="text-sm text-gray-500 mt-2" data-i18n="zoomHint">Click image to zoom</p>
                         </div>
                     </div>
                     <div id="country-note" style="display: none;"></div>
@@ -286,34 +286,25 @@
                     <!-- Action Buttons -->
                     <div class="mt-6 space-y-4">
                         <button id="retake-button"
-                            class="w-full bg-white/40 dark:bg-black/40 border border-white/30 dark:border-white/30 text-gray-800 dark:text-gray-200 p-3 flex items-center justify-center rounded-lg backdrop-blur-sm hover:bg-white/50 dark:hover:bg-black/50 transition-all duration-200"
-                            aria-label="Take another photo">
+                            class="w-full bg-white/40 dark:bg-black/40 border border-gray-300 dark:border-white/30 text-gray-800 dark:text-gray-200 p-3 flex items-center justify-center rounded-lg backdrop-blur-sm hover:bg-white/50 dark:hover:bg-black/50 transition-all duration-200"
+                            aria-label="Take another photo" data-i18n-aria="retake">
                             <i class="fas fa-camera mr-2" aria-hidden="true"></i>
-                            <span id="retake-button-text">Take Another Photo</span>
+                            <span id="retake-button-text" data-i18n="retake">Take Another Photo</span>
                         </button>
 
                         <button id="share-button"
                             class="w-full bg-blue-500 hover:bg-blue-600 text-white p-3 flex items-center justify-center rounded-lg backdrop-blur-sm transition-all duration-200"
-                            aria-label="Share results">
+                            aria-label="Share results" data-i18n-aria="share">
                             <i class="fas fa-share-alt mr-2" aria-hidden="true"></i>
-                            <span id="share-button-text">Share Results</span>
+                            <span id="share-button-text" data-i18n="share">Share Results</span>
                         </button>
 
                         <button id="save-button"
                             class="w-full bg-green-500 hover:bg-green-600 text-white p-3 flex items-center justify-center rounded-lg backdrop-blur-sm transition-all duration-200"
-                            aria-label="Save results to photos">
+                            aria-label="Save results to photos" data-i18n-aria="save">
                             <i class="fas fa-download mr-2" aria-hidden="true"></i>
-                            <span id="save-button-text">Save to Photos</span>
+                            <span id="save-button-text" data-i18n="save">Save to Photos</span>
                         </button>
-                    </div>
-                </div>
-
-                <!-- Status and Loading State -->
-                <div id="output" class="absolute bottom-4 left-1/2 transform -translate-x-1/2" aria-live="polite">
-                    <div id="app-status"
-                        class="text-center text-sm text-gray-800 font-medium py-2 glass-card px-4 rounded-full">
-                        <i class="fas fa-leaf text-green-600 mr-1" aria-hidden="true"></i>
-                        Ready to scan
                     </div>
                 </div>
             </div>
@@ -326,7 +317,7 @@
                 <div class="blur-fade blur-fade-1">
                     <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
                         <i class="fas fa-bolt mr-2 text-yellow-500"></i>
-                        Quick Actions
+                        <span data-i18n="quickActions">Quick Actions</span>
                     </h3>
                 </div>
 
@@ -339,7 +330,7 @@
                 <button id="tips-button"
                     class="bg-purple-500 hover:bg-purple-600 hover:scale-105 text-white p-3 flex items-center justify-center rounded-lg backdrop-blur-sm transition-all duration-300 blur-fade blur-fade-3 shadow-md focus:ring-2 focus:ring-purple-500/50 focus:outline-none">
                     <i class="fas fa-lightbulb mr-2" aria-hidden="true"></i>
-                    <span id="tips-button-text">Quick Tips</span>
+                    <span id="tips-button-text" data-i18n="quickTips">Quick Tips</span>
                 </button>
 
                 <button id="upgrade-button"
@@ -350,31 +341,9 @@
 
                 <button id="pwa-install-button"
                     class="bg-green-500 hover:bg-green-600 text-white p-3 flex items-center justify-center rounded-lg backdrop-blur-sm transition-all duration-200 hidden blur-fade blur-fade-4"
-                    aria-label="Install app">
+                    aria-label="Install app" data-i18n-aria="installApp">
                     <i class="fas fa-download mr-2" aria-hidden="true"></i>
-                    <span>Install App</span>
-                </button>
-
-                <button id="enable-notifications-button"
-                    class="bg-orange-500 hover:bg-orange-600 text-white p-3 flex items-center justify-center rounded-lg backdrop-blur-sm transition-all duration-200 blur-fade blur-fade-4"
-                    aria-label="Enable notifications">
-                    <i class="fas fa-bell mr-2" aria-hidden="true"></i>
-                    <span id="enable-notifications-button-text">Enable Notifications</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Primary Action Card -->
-        <div
-            class="primary-action-card bento-card neon-gradient-card bg-white/10 backdrop-blur-lg text-gray-900 dark:text-white cool-mode-container shadow-2xl ring-1 ring-white/20">
-            <div class="particles-container"></div>
-            <div class="flickering-grid"></div>
-            <div class="relative z-10 flex items-center justify-center h-full p-6">
-                <button id="scan-button-old"
-                    class="rainbow-button w-full h-16 text-xl font-bold shadow-2xl hover:scale-105 transition-all duration-300 focus:ring-2 focus:ring-white/50 focus:outline-none"
-                    aria-label="Take photo to identify item" disabled>
-                    <i class="fas fa-camera mr-3" aria-hidden="true"></i>
-                    <span id="scan-button-text-old">Identify Item</span>
+                    <span data-i18n="installApp">Install App</span>
                 </button>
             </div>
         </div>
@@ -382,13 +351,13 @@
 
     <!-- History Modal -->
     <div id="history-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="magic-card glass-card rounded-2xl max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
+        <div class="magic-card bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col"
+            role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
             <div class="p-6 border-b border-gray-200">
                 <div class="flex items-center justify-between">
                     <h3 id="history-modal-title" class="text-lg font-semibold text-gray-900">Scan History</h3>
-                    <button
-                        onclick="document.getElementById('history-modal').classList.add('hidden'); document.getElementById('history-modal').classList.remove('flex')"
-                        class="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100">
+                    <button data-dialog-close aria-label="Close" data-i18n-aria="close"
+                        class="w-11 h-11 flex items-center justify-center text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100">
                         <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -401,20 +370,20 @@
                             class="absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-gray-100 rounded-full opacity-50">
                         </div>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-700 mb-2">No scans yet</h3>
-                    <p class="text-gray-500 mb-4">Start scanning items to build your waste sorting history</p>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2" data-i18n="emptyTitle">No scans yet</h3>
+                    <p class="text-gray-500 mb-4" data-i18n="emptyText">Start scanning items to build your waste sorting history</p>
                     <div class="flex justify-center space-x-4 text-sm">
                         <div class="flex items-center text-gray-700 font-medium glass-card px-3 py-2 rounded-lg">
                             <i class="fas fa-camera mr-1" aria-hidden="true"></i>
-                            <span>Take a photo</span>
+                            <span data-i18n="emptyStepPhoto">Take a photo</span>
                         </div>
                         <div class="flex items-center text-gray-700 font-medium glass-card px-3 py-2 rounded-lg">
                             <i class="fas fa-recycle mr-1" aria-hidden="true"></i>
-                            <span>Get instructions</span>
+                            <span data-i18n="emptyStepInstructions">Get instructions</span>
                         </div>
                         <div class="flex items-center text-gray-700 font-medium glass-card px-3 py-2 rounded-lg">
                             <i class="fas fa-history mr-1" aria-hidden="true"></i>
-                            <span>Track progress</span>
+                            <span data-i18n="emptyStepProgress">Track progress</span>
                         </div>
                     </div>
                 </div>
@@ -427,46 +396,18 @@
 
     <!-- Quick Tips Overlay -->
     <div id="quick-tips-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="magic-card glass-card rounded-2xl max-w-md w-full mx-4 p-6">
+        <div class="magic-card bg-white rounded-2xl max-w-md w-full mx-4 p-6 max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="tips-title">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900">Quick Tips</h3>
-                <button id="close-tips" class="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100">
+                <h3 id="tips-title" class="text-lg font-semibold text-gray-900" data-i18n="quickTips">Quick Tips</h3>
+                <button id="close-tips" data-dialog-close aria-label="Close" data-i18n-aria="close"
+                    class="w-11 h-11 flex items-center justify-center text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
-            <div id="tips-content" class="space-y-4">
-                <div class="tip-item glass-card p-4 rounded-lg">
-                    <h4 class="font-medium text-gray-900 mb-2">📸 Better Photos</h4>
-                    <p class="text-gray-600 text-sm">Ensure good lighting and focus on a single item for best results.
-                    </p>
-                </div>
-                <div class="tip-item glass-card p-4 rounded-lg">
-                    <h4 class="font-medium text-gray-900 mb-2">♻️ Recycling Rules</h4>
-                    <p class="text-gray-600 text-sm">Clean containers have higher recycling rates. Rinse food residue
-                        when possible.</p>
-                </div>
-                <div class="tip-item glass-card p-4 rounded-lg">
-                    <h4 class="font-medium text-gray-900 mb-2">🌍 Regional Differences</h4>
-                    <p class="text-gray-600 text-sm">Recycling rules vary by location. Check your local guidelines for
-                        specifics.</p>
-                </div>
-                <!-- Scratch to Reveal Environmental Tip -->
-                <div class="scratch-to-reveal h-32">
-                    <div class="scratch-surface">
-                        <div class="flex items-center justify-center h-full text-white">
-                            <i class="fas fa-hand-pointer text-2xl mr-2"></i>
-                            <span class="font-medium">Scratch to reveal eco-tip!</span>
-                        </div>
-                    </div>
-                    <div class="scratch-content">
-                        <h4 class="font-bold text-white mb-2">🌿 Eco Bonus Tip!</h4>
-                        <p class="text-white text-sm">Recycling an aluminium can takes about 95% less energy than making a new one
-                            from raw material.</p>
-                    </div>
-                </div>
-            </div>
+            <div id="tips-content" class="space-y-4"></div>
             <div class="mt-6 text-center">
-                <button id="next-tip" class="shimmer-button px-6 py-2">
+                <button id="next-tip" class="shimmer-button bg-emerald-600 text-white rounded-full px-6 py-3" data-i18n="nextTip">
                     Next Tip
                 </button>
             </div>
@@ -475,18 +416,18 @@
 
     <!-- Footer -->
     <footer
-        class="fixed bottom-0 left-0 right-0 bg-gray-800/90 backdrop-blur-sm text-white text-center py-2 text-xs z-40">
+        class="app-footer bg-gray-800 text-white text-center py-2 text-xs">
         <div class="container mx-auto px-4">
             <div class="flex flex-col sm:flex-row justify-between items-center space-y-1 sm:space-y-0">
                 <div class="flex items-center space-x-2">
                     <span>&copy; 2025-2026 EasyBin</span>
                     <span class="text-gray-400">|</span>
-                    <span id="footer-tagline">Smart waste sorting made simple</span>
+                    <span id="footer-tagline" data-i18n="tagline">Smart waste sorting made simple</span>
                 </div>
                 <div class="flex items-center space-x-2">
                     <button id="privacy-link" class="text-gray-300 hover:text-white transition-colors px-2">
                         <i class="fas fa-shield-alt mr-1" aria-hidden="true"></i>
-                        <span>Privacy</span>
+                        <span data-i18n="privacy">Privacy</span>
                     </button>
                     <span class="text-gray-400">|</span>
                     <div id="app-version" class="text-gray-400">
@@ -507,6 +448,7 @@
     <script defer src="src/js/config.js"></script>
     <script defer src="src/js/translations.js"></script>
     <script defer src="src/js/binStyles.js"></script>
+    <script defer src="src/js/dialogs.js"></script>
     <script defer src="src/js/image-compression.js"></script>
 
     <script defer src="src/js/relay-client.js"></script>
@@ -621,15 +563,15 @@
                     <div class="flex-1">
                         <div class="flex items-center">
                             <i class="fas fa-mobile-alt mr-2"></i>
-                            <strong>Install EasyBin</strong>
+                            <strong>${tr('installTitle')}</strong>
                         </div>
-                        <p class="text-sm opacity-90 mt-1">Get quick access and offline functionality</p>
+                        <p class="text-sm opacity-90 mt-1">${tr('installText')}</p>
                     </div>
                     <div class="flex items-center space-x-2">
                         <button id="banner-install-btn" class="bg-white text-green-600 px-4 py-2 rounded font-medium hover:bg-gray-100 transition-colors">
-                            Install
+                            ${tr('install')}
                         </button>
-                        <button id="banner-dismiss" class="text-white hover:text-gray-200 transition-colors p-2" aria-label="Dismiss">
+                        <button id="banner-dismiss" class="text-white hover:text-gray-200 transition-colors p-2" aria-label="${tr('dismiss')}">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -673,11 +615,11 @@
             updateNotification.innerHTML = `
                 <div class="flex items-center justify-between">
                     <div>
-                        <strong>Update Available</strong>
-                        <p class="text-sm">Reload to get the latest features</p>
+                        <strong>${tr('updateTitle')}</strong>
+                        <p class="text-sm">${tr('updateText')}</p>
                     </div>
                     <button id="reload-btn" class="bg-white text-blue-600 px-3 py-1 rounded font-medium ml-4">
-                        Reload
+                        ${tr('reload')}
                     </button>
                 </div>
             `;

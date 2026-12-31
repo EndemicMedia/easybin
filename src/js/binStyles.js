@@ -6,6 +6,7 @@ const binColorClasses = {
     'us-hazardous': 'bg-red-600',
     'de-recyclable-yellow': 'bg-yellow-500',
     'de-recyclable-paper': 'bg-blue-500',
+    'de-recyclable-glass': 'bg-green-700',
     'de-organic': 'bg-lime-600', // Adjusted from brown/green to lime for distinction
     'de-general-waste': 'bg-gray-800',
     'de-hazardous': 'bg-red-500',
@@ -36,6 +37,7 @@ const binBorderColorClasses = {
     'us-hazardous': 'border-red-600',
     'de-recyclable-yellow': 'border-yellow-500',
     'de-recyclable-paper': 'border-blue-500',
+    'de-recyclable-glass': 'border-green-700',
     'de-organic': 'border-lime-600',
     'de-general-waste': 'border-gray-800',
     'de-hazardous': 'border-red-500',
