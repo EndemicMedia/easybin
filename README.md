@@ -41,7 +41,8 @@ EasyBin is a Progressive Web App (PWA) that can be installed directly from the b
 Scans go to Relay without any key: Relay recognises the published origin
 (`https://endemicmedia.github.io`). From `localhost` live scans are refused, so
 local tests use a mock. `npm run test:ai` runs two real scans and spends quota.
-For a per-user daily limit see [proxy/README.md](proxy/README.md).
+Each browser gets 50 scans a day (`FREE_SCANS_PER_DAY` in `src/js/config.js`).
+The count lives in browser storage, so it is a fair-use limit, not a lock.
 
 Run the unit tests with:
 ```bash

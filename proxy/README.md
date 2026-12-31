@@ -1,5 +1,8 @@
 # Scan quota proxy
 
+**Not deployed or used.** The 50-a-day limit is counted in the app. This stays
+only as an option if subscriptions need a server.
+
 The app calls Relay directly without a key. Relay's own limits are per project
 (set in the Relay console), not per user. This Cloudflare Worker adds the free
 limit of 50 scans a day per user, enforced on the server, and lets subscribers

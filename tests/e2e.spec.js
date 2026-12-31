@@ -374,4 +374,24 @@ test.describe('EasyBin E2E Tests', () => {
     await expect(page.locator('#upgrade-modal')).toContainText('Unlimited scans');
     await expect(page.locator('#upgrade-subscribe')).toHaveAttribute('href', 'https://whop.com/checkout/plan_test');
   });
+
+  test('stops after 50 scans a day in this browser', async ({ page }) => {
+    let calls = 0;
+    await page.route('https://llm.endemicmedia.com/v1/messages', route => {
+      calls++;
+      return route.fulfill({ json: answer(bottle) });
+    });
+    await page.evaluate(() => {
+      const now = new Date();
+      const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      localStorage.setItem('easybin-daily-scans', JSON.stringify({ day, used: 49 }));
+    });
+    await openCamera(page);
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#item-name')).toContainText('Mock Bottle');
+    await page.locator('#retake-button').click();
+    await page.locator('#scan-button').click();
+    await expect(page.locator('#output [role="alert"]')).toContainText('Daily scan limit reached');
+    expect(calls).toBe(1);
+  });
 });

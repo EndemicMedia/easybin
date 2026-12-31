@@ -1588,6 +1588,10 @@ scanButton.onclick = function () {
         updateAppStatus('Camera is still starting...', 'loading');
         return;
     }
+    if (window.DailyLimit.reached(window.AppConfig.FREE_SCANS_PER_DAY)) {
+        showScanError({ code: 'limit', message: 'Free daily limit reached', resetAt: window.DailyLimit.resetsAt() });
+        return;
+    }
     clearTimeout(identifyButtonShowTimer);
     // Hide identify button during processing with animation
     const identifyButtonContainer = document.getElementById('identify-button-container');
@@ -1633,7 +1637,10 @@ scanButton.onclick = function () {
         const prompt = window.AppConfig.AI_VISION_PROMPT;
 
         visionClient.analyze(window.AppConfig.AI_VISION_PROMPT, imageData, currentLanguage)
-            .then(handleAIResponse)
+            .then(response => {
+                window.DailyLimit.record();
+                handleAIResponse(response);
+            })
             .catch(showScanError)
             .finally(hideSpinner);
 

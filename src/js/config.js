@@ -14,6 +14,9 @@ const appConfig = {
     SCAN_ENDPOINT: 'https://llm.endemicmedia.com/v1/messages',
     SCAN_MODEL: 'deepseek-v4.1-flash',
 
+    /** Scans per day in one browser. */
+    FREE_SCANS_PER_DAY: 50,
+
     /**
      * Whop checkout link for the subscription, and where buyers manage it. The
      * Upgrade button appears once UPGRADE_URL is set; it needs the proxy.
