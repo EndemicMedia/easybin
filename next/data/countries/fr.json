@@ -1,0 +1,245 @@
+{
+  "id": "fr",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "fr"
+  ],
+  "timeZones": [
+    "Europe/Paris"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://quefairedemesdechets.ademe.fr/reduction-des-dechets/tri-poubelle-jaune/",
+      "publisher": "quefairedemesdechets.ademe.fr",
+      "supports": [
+        "paper",
+        "cardboard",
+        "glass",
+        "plastic",
+        "wrapper",
+        "metal",
+        "carton",
+        "color"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://quefairedemesdechets.ademe.fr/categories/biodechets/",
+      "publisher": "quefairedemesdechets.ademe.fr",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://quefairedemesdechets.ademe.fr/categories/equipements-electriques-electroniques-deee/",
+      "publisher": "quefairedemesdechets.ademe.fr",
+      "supports": [
+        "battery",
+        "electronics"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://quefairedemesdechets.ademe.fr/categories/vetements/",
+      "publisher": "quefairedemesdechets.ademe.fr",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.ecologie.gouv.fr/politiques-publiques/tri-dechets",
+      "publisher": "ecologie.gouv.fr",
+      "supports": [
+        "residual",
+        "color"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "jaune",
+      "kind": "bin",
+      "color": "yellow",
+      "colorSource": "s1",
+      "concept": "bin.recycling",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "fr": "Poubelle jaune"
+      }
+    },
+    {
+      "id": "verre",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.glassContainer",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null
+    },
+    {
+      "id": "bio",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null
+    },
+    {
+      "id": "gris",
+      "kind": "bin",
+      "color": "grey",
+      "colorSource": "s5",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "fr": "Poubelle grise"
+      }
+    },
+    {
+      "id": "piles",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "deee",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "textile",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "jaune",
+    "cardboard": "jaune",
+    "glass": "verre",
+    "plastic": "jaune",
+    "wrapper": "jaune",
+    "metal": "jaune",
+    "carton": "jaune",
+    "organic": "bio",
+    "battery": "piles",
+    "electronics": "deee",
+    "textile": "textile",
+    "residual": "gris"
+  },
+  "soiled": {
+    "paper": "gris",
+    "cardboard": "gris",
+    "glass": "gris",
+    "plastic": "gris",
+    "metal": "gris",
+    "carton": "gris",
+    "textile": "gris"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "tous les emballages, les éléments d’emballage et les papiers se déposent dans le bac"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "boîtes de céréales, cartons de pizza"
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Seuls les emballages en verre sont à déposer dans un conteneur séparé."
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "bouteilles, flacons, pots de yaourt, boîtes, barquettes"
+    },
+    "wrapper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "sachets, films plastiques"
+    },
+    "metal": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "boîtes de conserve, canettes, barquettes en aluminium"
+    },
+    "carton": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "tous les emballages, les éléments d’emballage et les papiers se déposent dans le bac"
+    },
+    "organic": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Les biodéchets doivent être triés séparément des autres déchets."
+    },
+    "battery": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "les déposer dans une borne de collecte dédiée"
+    },
+    "electronics": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "le remettre au vendeur ou dans un bac de collecte."
+    },
+    "textile": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "en point de collecte (boutiques ou conteneurs dédiés aux textiles sur la voie publique)"
+    },
+    "residual": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "doivent être jetés dans la poubelle grise ou poubelle du"
+    }
+  }
+}

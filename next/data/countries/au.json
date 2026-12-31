@@ -1,0 +1,310 @@
+{
+  "id": "au",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "en"
+  ],
+  "timeZones": [
+    "Australia/Lord_Howe",
+    "Antarctica/Macquarie",
+    "Australia/Hobart",
+    "Australia/Melbourne",
+    "Australia/Sydney",
+    "Australia/Broken_Hill",
+    "Australia/Brisbane",
+    "Australia/Lindeman",
+    "Australia/Adelaide",
+    "Australia/Darwin",
+    "Australia/Perth",
+    "Australia/Eucla"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://recyclingnearyou.com.au/material/home/office-paper",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://recyclingnearyou.com.au/material/home/cardboard",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://recyclingnearyou.com.au/material/home/glass-containers",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "glass",
+        "deposit"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://recyclingnearyou.com.au/material/home/plastic-containers",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://recyclingnearyou.com.au/material/home/soft-plastics",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://recyclingnearyou.com.au/material/home/aluminium-cans",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://recyclingnearyou.com.au/material/home/cartons",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://recyclingnearyou.com.au/material/home/batteries-single-use",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://recyclingnearyou.com.au/material/home/computers",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://recyclingnearyou.com.au/material/home/chemicals",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://recyclingnearyou.com.au/material/home/clothing",
+      "publisher": "recyclingnearyou.com.au",
+      "supports": [
+        "textile",
+        "residual"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "recycling",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.recycling",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Recycling bin"
+      }
+    },
+    {
+      "id": "garbage",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Garbage bin"
+      }
+    },
+    {
+      "id": "softplastic",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.wrapper",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null
+    },
+    {
+      "id": "battery",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "ewaste",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "chemicals",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null
+    },
+    {
+      "id": "donate",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "recycling",
+    "cardboard": "recycling",
+    "glass": "recycling",
+    "plastic": "recycling",
+    "wrapper": "softplastic",
+    "metal": "recycling",
+    "carton": "recycling",
+    "battery": "battery",
+    "electronics": "ewaste",
+    "hazardous": "chemicals",
+    "textile": "donate",
+    "residual": "garbage"
+  },
+  "soiled": {
+    "paper": "garbage",
+    "cardboard": "garbage",
+    "glass": "garbage",
+    "plastic": "garbage",
+    "metal": "garbage",
+    "carton": "garbage",
+    "textile": "garbage"
+  },
+  "deposit": {
+    "categories": [
+      "glass",
+      "plastic",
+      "metal",
+      "carton"
+    ],
+    "step": "step.depositCheck"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "Make sure paper is clean and dry before putting it in the recycling bin"
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "Almost all Australians can recycle cardboard in their recycling bins at home."
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Most councils in Australia allow residents to put glass bottles and jars in their recycling bins at home."
+    },
+    "plastic": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "The majority of councils in Australia accept plastic bottles in household recycling bins."
+    },
+    "wrapper": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Soft plastics can be recycled at over 700 Woolworths stores and some Coles stores."
+    },
+    "metal": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "most Australians can recycle aluminium cans via their household recycling bin"
+    },
+    "carton": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "Fresh cartons are accepted for recycling by most councils in Australia."
+    },
+    "battery": {
+      "source": "s8",
+      "kind": "secondary",
+      "quote": "Australia has a national recycling scheme for common household batteries, with thousands of drop-off locations across the country."
+    },
+    "electronics": {
+      "source": "s9",
+      "kind": "secondary",
+      "quote": "Computers and computer accessories should never be put in your household recycling bin. They can be dropped off for recycling at designated collection points"
+    },
+    "hazardous": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "Most councils will accept small quantities of these items at designated collection points."
+    },
+    "textile": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "They must be dropped off at designated collection points."
+    },
+    "residual": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "the clothing or textile should be put in your garbage bin."
+    },
+    "deposit": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Nearly all states and territories in Australia have Container Deposit Schemes"
+    }
+  }
+}

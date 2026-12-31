@@ -1,0 +1,380 @@
+{
+  "id": "no",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "no"
+  ],
+  "timeZones": [
+    "Europe/Oslo"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://sortere.no/avfallstype/papir/97",
+      "publisher": "sortere.no",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://sortere.no/avfallstype/papp/18",
+      "publisher": "sortere.no",
+      "supports": [
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://sortere.no/avfallstype/glassemballasje/46",
+      "publisher": "sortere.no",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://sortere.no/avfallstype/plastemballasje/104",
+      "publisher": "sortere.no",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://sortere.no/avfallstype/metallemballasje/80",
+      "publisher": "sortere.no",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://sortere.no/avfallstype/drikkekartong/26",
+      "publisher": "sortere.no",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://sortere.no/avfallstype/matavfall/75",
+      "publisher": "sortere.no",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://sortere.no/avfallstype/batteri/9",
+      "publisher": "sortere.no",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://sortere.no/avfallstype/elektronikk/29",
+      "publisher": "sortere.no",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://sortere.no/avfallstype/farlig_avfall/37",
+      "publisher": "sortere.no",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://sortere.no/avfallstype/brukbare_klær_og_tekstiler/130",
+      "publisher": "sortere.no",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s12",
+      "url": "https://sortere.no/avfallstype/restavfall/110",
+      "publisher": "sortere.no",
+      "supports": [
+        "residual"
+      ]
+    },
+    {
+      "id": "s13",
+      "url": "https://sortere.no/avfallstype/flasker_og_bokser_med_pant/40",
+      "publisher": "sortere.no",
+      "supports": [
+        "deposit"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papir",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Papir"
+      }
+    },
+    {
+      "id": "papp",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.cardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Papp"
+      }
+    },
+    {
+      "id": "glass",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Glassemballasje"
+      }
+    },
+    {
+      "id": "plast",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.plastic",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Plastemballasje"
+      }
+    },
+    {
+      "id": "metall",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.metal",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Metallemballasje"
+      }
+    },
+    {
+      "id": "mat",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Matavfall"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Restavfall"
+      }
+    },
+    {
+      "id": "batteri",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "ee",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "farlig",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "no": "Farlig avfall"
+      }
+    },
+    {
+      "id": "tekstil",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    },
+    {
+      "id": "pant",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "papir",
+    "cardboard": "papp",
+    "glass": "glass",
+    "plastic": "plast",
+    "metal": "metall",
+    "carton": "papir",
+    "organic": "mat",
+    "battery": "batteri",
+    "electronics": "ee",
+    "hazardous": "farlig",
+    "textile": "tekstil",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest",
+    "textile": "rest"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "pant"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "Har du større mengder papir, kan dette leveres på gjenvinningsstasjon."
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "Da tar den mindre plass og du får mer plass i dunken."
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Sorter og legg løst i beholder/container."
+    },
+    "plastic": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Typiske ting du sorterer som Plastemballasje"
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Sorter og legg løst i beholder/container."
+    },
+    "carton": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "Drikkekartonger sorterer du sammen med papiret."
+    },
+    "organic": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "Matavfall er alt avfall som kommer fra det du kan putte i munnen."
+    },
+    "battery": {
+      "source": "s8",
+      "kind": "secondary",
+      "quote": "Batterier leveres gratis til alle butikker som selger samme type batteri"
+    },
+    "electronics": {
+      "source": "s9",
+      "kind": "secondary",
+      "quote": "Lever ødelagt elektronikk i butikker som selger samme type produkt"
+    },
+    "hazardous": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "Lever til nærmeste gjenvinningsstasjon."
+    },
+    "textile": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "Det er ulike løsninger for innlevering av klær og tekstiler fra kommune til kommune."
+    },
+    "residual": {
+      "source": "s12",
+      "kind": "secondary",
+      "quote": "Restavfallet er det avfallet som blir igjen når du har sortert alt du har mulighet til der du bor."
+    },
+    "deposit": {
+      "source": "s13",
+      "kind": "secondary",
+      "quote": "Pant alle bokser og flasker med pantemerke."
+    }
+  }
+}

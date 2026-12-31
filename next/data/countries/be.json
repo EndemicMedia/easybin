@@ -1,0 +1,229 @@
+{
+  "id": "be",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "nl",
+    "fr",
+    "de"
+  ],
+  "timeZones": [
+    "Europe/Brussels"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-papier-karton",
+      "publisher": "betersorteren.be",
+      "supports": [
+        "paper",
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-glas",
+      "publisher": "betersorteren.be",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.betersorteren.be/sorteren/zo-sorteer-je-correct-pmd",
+      "publisher": "betersorteren.be",
+      "supports": [
+        "plastic",
+        "wrapper",
+        "metal",
+        "carton",
+        "residual",
+        "color"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.bebat.be/nl",
+      "publisher": "bebat.be",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.recupel.be/nl/",
+      "publisher": "recupel.be",
+      "supports": [
+        "electronics"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papier",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Papier-karton"
+      }
+    },
+    {
+      "id": "glas",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.glassContainer",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Glasbol"
+      }
+    },
+    {
+      "id": "pmd",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s3",
+      "concept": "bin.packaging",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "PMD"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Restafval"
+      }
+    },
+    {
+      "id": "bebat",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Bebat"
+      }
+    },
+    {
+      "id": "recupel",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "nl": "Recupel"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "papier",
+    "cardboard": "papier",
+    "glass": "glas",
+    "plastic": "pmd",
+    "wrapper": "pmd",
+    "metal": "pmd",
+    "carton": "pmd",
+    "battery": "bebat",
+    "electronics": "recupel",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Kranten en tijdschriften"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Alle verpakkingen uit papier en karton: dozen, zakken en rollen"
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "in de glascontainer of glasbol"
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Plastic verpakkingen Flessen en flacons Schaaltjes, vlootjes en bakjes"
+    },
+    "wrapper": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Folies en zakken"
+    },
+    "metal": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Drank- en conservenblikken"
+    },
+    "carton": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Van melk en fruitsap, maar ook van soep of room."
+    },
+    "battery": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "Breng ze regelmatig binnen bij een inzamelpunt in je buurt."
+    },
+    "electronics": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "Vind eenvoudig een Recupel-inzamelpunt in je buurt voor oude lampen en elektro."
+    },
+    "residual": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Plastic voorwerpen zijn geen verpakkingen en horen daarom bij restafval."
+    }
+  }
+}

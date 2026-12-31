@@ -1,0 +1,321 @@
+{
+  "id": "at",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "de"
+  ],
+  "timeZones": [
+    "Europe/Vienna"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/altpapier",
+      "publisher": "oesterreich.gv.at",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+      "publisher": "bmluk.gv.at",
+      "supports": [
+        "cardboard",
+        "glass",
+        "plastic",
+        "organic",
+        "residual",
+        "color"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/verpackungen",
+      "publisher": "oesterreich.gv.at",
+      "supports": [
+        "wrapper",
+        "carton"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/metallverpackungen",
+      "publisher": "oesterreich.gv.at",
+      "supports": [
+        "metal",
+        "deposit"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/problemstoffe",
+      "publisher": "oesterreich.gv.at",
+      "supports": [
+        "battery",
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://www.elektro-ade.at/elektrogeraete-sammeln/",
+      "publisher": "elektro-ade.at",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/alttextilien",
+      "publisher": "oesterreich.gv.at",
+      "supports": [
+        "textile"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papier",
+      "kind": "bin",
+      "color": "red",
+      "colorSource": "s2",
+      "concept": "bin.paperCardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Altpapier"
+      }
+    },
+    {
+      "id": "glas",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null
+    },
+    {
+      "id": "gelb",
+      "kind": "bin",
+      "color": "yellow",
+      "colorSource": "s2",
+      "concept": "bin.packaging",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Gelbe Tonne"
+      }
+    },
+    {
+      "id": "bio",
+      "kind": "bin",
+      "color": "brown",
+      "colorSource": "s2",
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Biotonne"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": "black",
+      "colorSource": "s2",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Restmüll"
+      }
+    },
+    {
+      "id": "problem",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Problemsammelstelle"
+      }
+    },
+    {
+      "id": "batterie",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "elektro",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "textil",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null
+    },
+    {
+      "id": "pfand",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "papier",
+    "cardboard": "papier",
+    "glass": "glas",
+    "plastic": "gelb",
+    "wrapper": "gelb",
+    "metal": "gelb",
+    "carton": "gelb",
+    "organic": "bio",
+    "battery": "batterie",
+    "electronics": "elektro",
+    "hazardous": "problem",
+    "textile": "textil",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest",
+    "textile": "rest"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "pfand"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Zeitungen, Kataloge, Prospekte"
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Papier und Karton werden getrennt im Altpapier - in der Roten Tonne - gesammelt."
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "wird nach Buntglas ( grüner Tonnendeckel ) und Weißglas ( weißer Tonnendeckel ) sortiert entsorgt."
+    },
+    "plastic": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "aus Kunststoff, Metall oder Verbundstoffen (untrennbare unterschiedliche Materialien wie Getränkeverbundkartons) gehören in die gelbe Tonne"
+    },
+    "wrapper": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Verpackungsfolien, Plastikbecher und -tassen"
+    },
+    "metal": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "Konservendosen und Tierfutterschalen"
+    },
+    "carton": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Getränkeverbundkartons samt Verschlüssen"
+    },
+    "organic": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Bioabfälle gehören ausschließlich - ohne Plastik - in die braune Biotonne"
+    },
+    "battery": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "alte Batterien, Knopfzellen und Akkus kostenlos zurücknehmen"
+    },
+    "electronics": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "Abgesehen von der Rückgabemöglichkeit beim Handel sind die kommunalen Sammelstellen die erste Anlaufstelle für die Konsumenten."
+    },
+    "hazardous": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "Sie werden deshalb auf eigenen Problemsammelstellen gesammelt"
+    },
+    "textile": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "in Sammelcontainern, die von karitativen Organisationen"
+    },
+    "residual": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Alle weiteren Abfälle gehören in den Restmüll"
+    },
+    "deposit": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "Seit 1. Jänner 2025 gilt für Plastikflaschen und Getränkedosen ein Einwegpfand"
+    }
+  }
+}

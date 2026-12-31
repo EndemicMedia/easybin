@@ -1,0 +1,202 @@
+{
+  "id": "co",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": [
+    "es"
+  ],
+  "timeZones": [
+    "America/Bogota"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "publisher": "normas.cra.gov.co",
+      "supports": [
+        "paper",
+        "cardboard",
+        "glass",
+        "plastic",
+        "metal",
+        "carton",
+        "organic",
+        "residual",
+        "color"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+      "publisher": "minambiente.gov.co",
+      "supports": [
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.minambiente.gov.co/wp-content/uploads/2020/12/CODIGO_COLORES_VFF.pdf",
+      "publisher": "minambiente.gov.co",
+      "supports": [
+        "battery",
+        "electronics",
+        "hazardous"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "white",
+      "kind": "bin",
+      "color": "white",
+      "colorSource": "s1",
+      "concept": "bin.recycling",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Aprovechables"
+      }
+    },
+    {
+      "id": "green",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s1",
+      "concept": "bin.organic",
+      "steps": [
+        "step.noPlasticBags"
+      ],
+      "note": null,
+      "printed": {
+        "es": "Orgánicos aprovechables"
+      }
+    },
+    {
+      "id": "black",
+      "kind": "bin",
+      "color": "black",
+      "colorSource": "s1",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "es": "No aprovechables"
+      }
+    },
+    {
+      "id": "posconsumo",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.takeBack",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.tapeTerminals",
+        "step.wipeData",
+        "step.keepClosed"
+      ],
+      "note": null
+    }
+  ],
+  "routes": {
+    "paper": "white",
+    "cardboard": "white",
+    "glass": "white",
+    "plastic": "white",
+    "wrapper": "white",
+    "metal": "white",
+    "carton": "white",
+    "organic": "green",
+    "battery": "posconsumo",
+    "electronics": "posconsumo",
+    "hazardous": "posconsumo",
+    "residual": "black"
+  },
+  "soiled": {
+    "paper": "black",
+    "cardboard": "black",
+    "glass": "black",
+    "plastic": "black",
+    "metal": "black",
+    "carton": "black"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "wrapper": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "empaques de dulces y mecato"
+    },
+    "metal": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "carton": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón."
+    },
+    "organic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "a) Color verde para depositar residuos orgánicos aprovechables."
+    },
+    "battery": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Los residuos peligrosos no pueden"
+    },
+    "electronics": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "peligrosos, como baterías, pilas y celulares?"
+    },
+    "hazardous": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Los residuos peligrosos no pueden"
+    },
+    "residual": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "c) Color negro para depositar los residuos no aprovechables."
+    }
+  }
+}
