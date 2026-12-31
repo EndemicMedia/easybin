@@ -12,7 +12,7 @@
     const DEFAULTS = {
         endpoint: 'https://llm.endemicmedia.com/v1/messages',
         model: 'deepseek-v4.1-flash',
-        maxTokens: 3000,
+        maxTokens: 5000,
         timeoutMs: 45000,
         retryDelayMs: 1500
     };

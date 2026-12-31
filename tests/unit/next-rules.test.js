@@ -3,10 +3,10 @@ const { CATEGORIES, REGIONS, binFor, binsFor } = require('../../next/core/rules.
 const LANGUAGES = ['en', 'de', 'it', 'pt'];
 const own = ['battery', 'electronics', 'hazardous', 'textile'];
 const EXPECTED = {
-    us: { paper: 'recycling', cardboard: 'recycling', glass: 'recycling', plastic: 'recycling', metal: 'recycling', carton: 'recycling', organic: 'compost', residual: 'trash' },
-    de: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'packaging', organic: 'organic', residual: 'residual' },
-    it: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'paper', organic: 'organic', residual: 'residual' },
-    br: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'plastic', metal: 'metal', carton: 'paper', organic: 'organic', residual: 'residual' }
+    us: { paper: 'recycling', cardboard: 'recycling', glass: 'recycling', plastic: 'recycling', metal: 'recycling', carton: 'recycling', organic: 'compost', wrapper: 'trash', residual: 'trash' },
+    de: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'packaging', organic: 'organic', wrapper: 'packaging', residual: 'residual' },
+    it: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'paper', organic: 'organic', wrapper: 'packaging', residual: 'residual' },
+    br: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'plastic', metal: 'metal', carton: 'paper', organic: 'organic', wrapper: 'residual', residual: 'residual' }
 };
 const residualOf = region => `${region}-${EXPECTED[region].residual}`;
 
@@ -29,7 +29,7 @@ function expectWellFormed(bin) {
 const cases = REGIONS.flatMap(region => CATEGORIES.map(category => [region, category]));
 
 test('lists the contract categories and regions', () => {
-    expect(CATEGORIES).toEqual(['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'organic',
+    expect(CATEGORIES).toEqual(['paper', 'cardboard', 'glass', 'plastic', 'wrapper', 'metal', 'carton', 'organic',
         'battery', 'electronics', 'hazardous', 'textile', 'residual', 'unknown']);
     expect(REGIONS).toEqual(['us', 'de', 'it', 'br']);
 });

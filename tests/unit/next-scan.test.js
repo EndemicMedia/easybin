@@ -24,7 +24,7 @@ test('sends the Relay request shape without any auth header', async () => {
     expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' });
     expect(JSON.parse(init.body)).toEqual({
         model: 'deepseek-v4.1-flash',
-        max_tokens: 3000,
+        max_tokens: 5000,
         thinking: { type: 'disabled' },
         metadata: { language: 'de' },
         messages: [{

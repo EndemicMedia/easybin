@@ -35,7 +35,10 @@ async function check(entry) {
 
 (async () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(GOLD, 'manifest.json'), 'utf8'));
-    const todo = manifest.filter(entry => !only.length || only.includes(entry.category));
+    // Some photos are not in the repository (see tests/gold/README.md).
+    const present = manifest.filter(entry => fs.existsSync(path.join(GOLD, entry.file)));
+    if (present.length < manifest.length) console.log(`${manifest.length - present.length} photos of the manifest are not here`);
+    const todo = present.filter(entry => !only.length || only.includes(entry.category));
     const results = [];
     let next = 0;
     await Promise.all([0, 1].map(async () => {

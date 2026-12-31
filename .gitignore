@@ -88,3 +88,8 @@ test-*.js
 
 # Build artifacts
 tailwind-generated.cssperformance-report.json
+
+# Gold photos whose licence is only the uploader's claim: kept out of the public repository
+tests/gold/images/organic-*
+tests/gold/images/textile-*
+tests/gold/images/unknown-*

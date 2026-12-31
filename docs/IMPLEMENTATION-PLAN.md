@@ -32,7 +32,7 @@ Today the model picks the bin and writes a free-text material, and the app guess
            "contaminated":false,"deposit":false,"tip":"Remove the cap."}]}
 ```
 
-`category` is one of: `paper`, `cardboard`, `glass`, `plastic`, `metal`, `carton` (drink carton), `organic`, `battery`, `electronics`, `hazardous`, `textile`, `residual`, `unknown`. `name` and `tip` are written in the UI language. An empty hand, a face or a blurred picture is `unknown`.
+`category` is one of: `paper`, `cardboard`, `glass`, `plastic`, `wrapper` (snack bags, foil, film), `metal`, `carton` (drink carton), `organic`, `battery`, `electronics`, `hazardous`, `textile`, `residual`, `unknown`. `name` and `tip` are written in the UI language. An empty hand, a face or a blurred picture is `unknown`.
 
 Core interface (`next/core/`, plain scripts that also load in Node):
 

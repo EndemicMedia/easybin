@@ -3,7 +3,7 @@
  * these fixed rules decide the bin. National guidance, towns can differ.
  */
 (function () {
-    const CATEGORIES = Object.freeze(['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'organic',
+    const CATEGORIES = Object.freeze(['paper', 'cardboard', 'glass', 'plastic', 'wrapper', 'metal', 'carton', 'organic',
         'battery', 'electronics', 'hazardous', 'textile', 'residual', 'unknown']);
     const REGIONS = Object.freeze(['us', 'de', 'it', 'br']);
 
@@ -144,10 +144,10 @@
     };
 
     const ROUTES = {
-        us: { paper: 'recycling', cardboard: 'recycling', glass: 'recycling', plastic: 'recycling', metal: 'recycling', carton: 'recycling', organic: 'compost', residual: 'trash' },
-        de: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'packaging', organic: 'organic', residual: 'residual' },
-        it: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'paper', organic: 'organic', residual: 'residual' },
-        br: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'plastic', metal: 'metal', carton: 'paper', organic: 'organic', residual: 'residual' }
+        us: { paper: 'recycling', cardboard: 'recycling', glass: 'recycling', plastic: 'recycling', wrapper: 'trash', metal: 'recycling', carton: 'recycling', organic: 'compost', residual: 'trash' },
+        de: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', wrapper: 'packaging', metal: 'packaging', carton: 'packaging', organic: 'organic', residual: 'residual' },
+        it: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', wrapper: 'packaging', metal: 'packaging', carton: 'paper', organic: 'organic', residual: 'residual' },
+        br: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'plastic', wrapper: 'residual', metal: 'metal', carton: 'paper', organic: 'organic', residual: 'residual' }
     };
     for (const region of REGIONS) {
         for (const own of ['battery', 'electronics', 'hazardous', 'textile']) ROUTES[region][own] = own;
@@ -181,6 +181,7 @@
 
     const DEPOSIT_CATEGORIES = ['glass', 'plastic', 'metal'];
     const SOILABLE = ['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'textile'];
+    // Wrappers are left out: crumbs in a snack bag do not change where it goes.
 
     const has = (list, value) => list.indexOf(value) !== -1;
     const copy = b => ({ ...b, steps: b.steps.slice() });
