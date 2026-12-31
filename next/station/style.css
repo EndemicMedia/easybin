@@ -1,0 +1,179 @@
+/* Station layout. Sizes follow the screen (vmin) so text reads from a few metres. */
+.station {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #f3f5ef;
+    color: #14201a;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.station *, .station *::before, .station *::after { box-sizing: border-box; }
+.station h1, .station p, .station ol, .station ul { margin: 0; padding: 0; }
+.station ol, .station ul { list-style: none; }
+.station button, .station select, .station input { font: inherit; }
+.station button { cursor: pointer; }
+.station button:disabled { cursor: default; opacity: .4; }
+.station :focus-visible { outline: 4px solid #ff8a00; outline-offset: 2px; }
+
+.station .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.500vmin;
+    padding: 1.800vmin 3vmin;
+}
+.station .brand { display: flex; align-items: center; gap: 1.200vmin; font-size: 4vmin; font-weight: 800; touch-action: none; min-height: 44px; }
+.station .logo-mark { width: 5.500vmin; height: 5.500vmin; min-width: 34px; min-height: 34px; }
+.station .languages { display: flex; gap: 1.200vmin; }
+.station .languages button {
+    min-height: max(48px, 6.500vmin);
+    padding: 0 2.400vmin;
+    border: 3px solid #14201a;
+    border-radius: 999px;
+    background: #fff;
+    color: #14201a;
+    font-size: max(16px, 2.600vmin);
+    font-weight: 700;
+}
+.station .languages button[aria-pressed="true"] { background: #14201a; color: #fff; }
+
+.station main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 3vmin; }
+
+/* The camera stays in the page on every screen, because it is also the sensor. */
+.station .camera { position: absolute; width: 4px; height: 4px; overflow: hidden; opacity: 0; pointer-events: none; }
+.station video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); background: #101512; }
+.station[data-screen="idle"] main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 4vmin; }
+.station[data-screen="idle"] .camera, .station[data-screen="hold"] .camera {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    opacity: 1;
+    border-radius: 2.500vmin;
+    background: #101512;
+}
+.station[data-screen="idle"] video, .station[data-screen="hold"] video { position: absolute; inset: 0; }
+
+.station .howto { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.station .howto h1 { font-size: 6.500vmin; line-height: 1.05; }
+.station .howto .sub { font-size: 3vmin; margin: 1vmin 0 2.500vmin; }
+.station .howto ol { display: flex; flex-direction: column; gap: 1.800vmin; min-height: 0; }
+.station .howto li { display: flex; align-items: center; gap: 2vmin; padding: 1.200vmin 2vmin; background: #fff; border-radius: 2vmin; font-size: 3.600vmin; font-weight: 700; line-height: 1.15; }
+.station .howto li svg { width: 11vmin; height: 11vmin; flex: none; }
+.station .howto .number { display: grid; place-items: center; flex: none; width: 6vmin; height: 6vmin; border-radius: 50%; background: #14201a; color: #fff; font-size: 3.200vmin; }
+
+/* At the bottom, so the item stays visible in the middle of the picture. */
+.station .holding { position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%); display: flex; align-items: center; gap: 2.500vmin; padding: 1.500vmin 3.500vmin 1.500vmin 1.800vmin; border-radius: 99vmin; background: rgba(0, 0, 0, .82); white-space: nowrap; }
+.station .holding svg { width: 13vmin; height: 13vmin; transform: rotate(-90deg); }
+.station .holding circle { fill: none; stroke-width: 16; }
+.station .holding .track { stroke: #555; }
+.station .holding .fill { stroke: #7dff8f; transition: stroke-dasharray .15s linear; }
+.station .holding h1 { font-size: 8vmin; color: #fff; }
+
+.station .message { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.500vmin; max-width: 130vmin; }
+.station .message h1 { font-size: 8.500vmin; line-height: 1.05; }
+.station .message p { font-size: 4.200vmin; line-height: 1.3; }
+.station .state-icon { width: 22vmin; height: 22vmin; }
+.station .spinner { width: 20vmin; height: 20vmin; border: 2.500vmin solid #cdd6c8; border-top-color: #1B6E2C; border-radius: 50%; animation: station-spin 1s linear infinite; }
+@keyframes station-spin { to { transform: rotate(360deg); } }
+
+/* Bin row: the same left-to-right order as the real bins. */
+.station .bottom { padding: 2vmin 3vmin; }
+.station .binrow { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)); gap: 1.500vmin; }
+.station .bin {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 11vmin;
+    padding: 2.200vmin .6vmin 1vmin;
+    border: 3px solid #14201a;
+    border-radius: 1vmin 1vmin 2.500vmin 2.500vmin;
+    background: var(--bin);
+    color: var(--bin-text);
+    text-align: center;
+    font-size: max(12px, 2.200vmin);
+    font-weight: 700;
+    line-height: 1.15;
+}
+.station .lid { position: absolute; top: .6vmin; left: 12%; right: 12%; height: .9vmin; border-radius: 1vmin; background: var(--bin-text); opacity: .6; }
+.station .bin-name { overflow-wrap: break-word; hyphens: auto; max-width: 100%; }
+.station .controls { display: flex; align-items: center; justify-content: space-between; gap: 3vmin; margin-top: 2vmin; min-height: max(56px, 9vmin); }
+.station .notice { font-size: max(14px, 2.100vmin); line-height: 1.3; max-width: 90vmin; }
+.station .check-button {
+    flex: none;
+    min-height: max(56px, 9vmin);
+    padding: 0 6vmin;
+    border: 0;
+    border-radius: 2vmin;
+    background: #1B6E2C;
+    color: #fff;
+    font-size: max(20px, 4vmin);
+    font-weight: 800;
+}
+
+/* Answer: the whole screen takes the bin colour. */
+.station[data-screen="answer"] { background: var(--answer); color: var(--answer-text); }
+.station[data-screen="answer"] main { justify-content: flex-start; }
+.station .answer { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1vmin; }
+.station .item-name { font-size: 5.500vmin; font-weight: 800; line-height: 1.1; }
+.station .lead { font-size: 3.200vmin; }
+.station .not-here { font-size: 5vmin; font-weight: 800; background: #fff; color: #8a1010; padding: .6vmin 3vmin; border-radius: 1.500vmin; }
+.station .bin-title { font-size: 12vmin; line-height: 1; letter-spacing: -.02em; max-width: 100%; overflow-wrap: break-word; hyphens: auto; padding: 0 2vmin .8vmin; border-radius: 2vmin; }
+.station .bin-title.long { font-size: 8.500vmin; }
+.station .steps { margin-top: 1vmin !important; max-width: 150vmin; }
+.station .steps li { font-size: 2.600vmin; line-height: 1.3; }
+.station .steps li + li { margin-top: .6vmin; }
+.station[data-screen="answer"] .logo-mark { border: 2px solid #fff; border-radius: 1.500vmin; }
+.station .steps li:first-child { font-size: 4vmin; font-weight: 700; }
+.station .tip, .station .also { font-size: 2.600vmin; max-width: 150vmin; }
+.station .countdown { width: 30vmin; height: .9vmin; border-radius: 1vmin; background: currentColor; margin-top: 1vmin; transform-origin: left; animation: station-shrink linear forwards; flex: none; }
+@keyframes station-shrink { to { transform: scaleX(0); } }
+.station[data-screen="answer"] .top .languages button { border-color: #fff; box-shadow: 0 0 0 2px #14201a; }
+.station[data-screen="answer"] .bottom { background: #101512; padding-top: 12vmin; }
+.station[data-screen="answer"] .bin { border-color: #fff; min-height: 12vmin; }
+.station[data-screen="answer"] .bin.is-other { opacity: .5; }
+.station[data-screen="answer"] .bin.is-target { border-width: .9vmin; font-size: max(14px, 2.600vmin); box-shadow: 0 0 0 .7vmin #101512, 0 0 0 1.300vmin #fff; }
+.station .arrow { position: absolute; left: 50%; bottom: calc(100% + 1.800vmin); width: 9vmin; height: 9vmin; margin-left: -4.500vmin; fill: #fff; animation: station-bounce .9s ease-in-out infinite alternate; }
+@keyframes station-bounce { to { transform: translateY(1.200vmin); } }
+
+/* Operator setup */
+.station .setup { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #f3f5ef; color: #14201a; font-size: 16px; -webkit-user-select: auto; user-select: auto; }
+.station .setup > header { padding: 14px 24px; border-bottom: 1px solid #c9d0c4; }
+.station .setup h1 { font-size: 26px; }
+.station .setup-body { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 24px; padding: 20px 24px; align-items: start; }
+.station .fields { display: flex; flex-direction: column; gap: 14px; }
+.station .fields label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.station .setup label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; }
+.station .setup input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; }
+.station .setup select, .station .setup input[type="text"] { min-height: 44px; padding: 0 10px; border: 2px solid #56635a; border-radius: 8px; background: #fff; color: #14201a; min-width: 0; }
+.station .setup fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.station .setup legend { font-size: 20px; font-weight: 800; padding: 0; }
+.station .bin-editor li { display: grid; grid-template-columns: 130px 56px minmax(0, 1fr) 44px 44px; gap: 8px; align-items: center; margin-top: 8px; }
+.station .setup input[type="color"] { width: 56px; height: 44px; padding: 2px; }
+.station .setup .move, .station .setup .secondary, .station .setup .primary { min-height: 44px; border: 2px solid #14201a; border-radius: 8px; background: #fff; color: #14201a; padding: 0 16px; font-weight: 700; }
+.station .setup .move { padding: 0; }
+.station .setup .primary { background: #1B6E2C; border-color: #1B6E2C; color: #fff; min-width: 160px; }
+.station .setup > footer { padding: 12px 24px; border-top: 1px solid #c9d0c4; }
+.station .setup .binrow .bin { min-height: 56px; padding-top: 14px; font-size: 14px; border-radius: 6px 6px 14px 14px; }
+.station .setup .need { color: #8a1010; font-weight: 700; margin-top: 8px; }
+.station .setup .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+
+@media (orientation: portrait) {
+    .station[data-screen="idle"] main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .station .top { justify-content: center; }
+    .station .controls { flex-direction: column; text-align: center; }
+    .station .setup-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .station .bin-title { font-size: 11.500vmin; hyphens: manual; }
+    .station .bin-title.long { font-size: 10vmin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .station .arrow, .station .countdown { animation: none; }
+}
