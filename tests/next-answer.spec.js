@@ -176,3 +176,61 @@ for (const language of ['en', 'de', 'it', 'pt']) {
         });
     }
 }
+
+test.describe('subscription', () => {
+    const config = { UPGRADE_URL: 'https://buy.test/link', PORTAL_URL: 'https://buy.test/portal', SCAN_ENDPOINT: 'https://llm.endemicmedia.com/v1/messages', FREE_SCANS_PER_DAY: 1 };
+    const openSettings = page => page.locator('.chip.settings').click();
+
+    test('is not mentioned while there is nothing to buy, and no key is sent', async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem('easybin-license', 'OLD'));
+        await open(page, 'phone', { config: { FREE_SCANS_PER_DAY: 1 } });
+        const sent = page.waitForRequest(/v1\/messages/);
+        await scan(page);
+        expect((await sent).headers()['x-license-key']).toBeUndefined();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.quota')).toContainText('0 left');
+        await page.locator('.shutter').click();
+        await expect(page.locator('.problem')).toBeVisible();
+        await expect(page.getByText('Unlimited scans')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await openSettings(page);
+        await expect(page.getByText('Unlimited scans')).toHaveCount(0);
+    });
+
+    for (const view of ['phone', 'desktop']) {
+        test(`${view}: from the limit card to unlimited scans`, async ({ page }) => {
+            await open(page, view, { config });
+            let status = 'invalid';
+            await page.route('https://llm.endemicmedia.com/v1/license', route => route.fulfill({
+                contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: JSON.stringify({ status }) }));
+            await scan(page);
+            await page.keyboard.press('Escape');
+            await page.locator('.shutter, .check').click();
+            await page.locator('.problem').getByRole('button', { name: 'Unlimited scans' }).click();
+            const dialog = page.getByRole('dialog', { name: 'Unlimited scans' });
+            await expect(dialog.getByRole('link', { name: 'Subscribe' })).toHaveAttribute('href', config.UPGRADE_URL);
+            await expect(dialog.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', config.PORTAL_URL);
+            await dialog.getByLabel('Subscription key').fill(' K1 ');
+            await dialog.getByRole('button', { name: 'Activate' }).click();
+            await expect(dialog.getByRole('status')).toContainText('not valid');
+            if (SHOTS) await page.screenshot({ path: `${SHOTS}/upgrade-${view}.png` });
+            status = 'active';
+            await dialog.getByRole('button', { name: 'Activate' }).click();
+            await expect(dialog.getByRole('status')).toContainText('Scans are unlimited');
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.quota')).toHaveText('Unlimited');
+            const sent = page.waitForRequest(/v1\/messages/);
+            await scan(page);
+            expect((await sent).headers()['x-license-key']).toBe('K1');
+
+            await page.keyboard.press('Escape');
+            await openSettings(page);
+            await page.getByRole('button', { name: /^Unlimited scans/ }).click();
+            await dialog.getByRole('button', { name: 'Remove key' }).click();
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.quota')).toContainText('0 left');
+        });
+    }
+});

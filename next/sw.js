@@ -17,6 +17,7 @@ const SHELL = [
     '../src/js/config.js',
     '../src/js/daily-limit.js',
     '../src/js/impact.js',
+    '../src/js/upgrade.js',
     'core/rules.js',
     'core/prompt.js',
     'core/parse.js',

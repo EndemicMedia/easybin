@@ -66,14 +66,16 @@
         return new ScanError(offline ? 'offline' : 'busy', error.message);
     }
 
-    async function request(body, { endpoint, timeoutMs, retryDelayMs, fetchImpl }) {
+    async function request(body, { endpoint, timeoutMs, retryDelayMs, fetchImpl, licenseKey }) {
+        const headers = { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' };
+        if (licenseKey) headers['X-License-Key'] = licenseKey; // only ever set together with our proxy
         // One retry, only for gateway/overload errors: every attempt costs quota.
         for (let attempt = 1; ; attempt++) {
             let response;
             try {
                 response = await fetchImpl(endpoint, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' },
+                    headers,
                     body,
                     signal: AbortSignal.timeout(timeoutMs)
                 });

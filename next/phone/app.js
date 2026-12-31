@@ -133,6 +133,7 @@
         const [geo, setGeo] = useState(null);
         const [confirmClear, setConfirmClear] = useState(false);
         const [installState, setInstallState] = useState(() => window.EasyBin.install.state());
+        const [upgrade, setUpgrade] = useState(null); // {key, state} while its dialog is open
         const [guide, setGuide] = useState(false); // the iOS install instructions
         const [copy, setCopy] = useState(null); // copied | copyFailed
         const [scanned, setScanned] = useState(false); // a scan has succeeded in this visit
@@ -150,8 +151,9 @@
         const desktop = view === 'desktop';
         const { language, region } = settings;
         const t = (key, values) => phoneStrings.translate(language, key, values);
-        const used = limit.used();
-        const left = Math.max(0, config.FREE_SCANS_PER_DAY - used);
+        const unlimited = Boolean(window.Upgrade.activeKey());
+        const limitReached = () => !unlimited && limit.reached(config.FREE_SCANS_PER_DAY);
+        const left = unlimited ? Infinity : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
 
         const update = changes => setSettings(store.save(changes));
 
@@ -258,13 +260,13 @@
         }
 
         async function send(picture, mirror = false) {
-            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', picture, null, mirror);
+            if (limitReached()) return fail('limit', picture, null, mirror);
             if (navigator.onLine === false) return fail('offline', picture, null, mirror);
             setProblem(null);
             setResult({ picture, mirror, items: [] });
             setPhase('scanning');
             try {
-                const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL });
+                const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL, licenseKey: window.Upgrade.activeKey() || undefined });
                 limit.record();
                 const items = answer.items.map(({ bin, ...item }) => item);
                 const known = items.filter(isKnown);
@@ -295,14 +297,14 @@
         }
 
         const shoot = () => once(async () => {
-            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', null);
+            if (limitReached()) return fail('limit', null);
             const live = video.current;
             if (!live.videoWidth) return;
             await send(shrink(live, live.videoWidth, live.videoHeight, MAX_SIDE, 0.8), mirrored);
         });
 
         const choose = () => {
-            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', null);
+            if (limitReached()) return fail('limit', null);
             picker.current.click();
         };
 
@@ -313,7 +315,7 @@
         };
 
         function sendFile(file) {
-            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', null);
+            if (limitReached()) return fail('limit', null);
             once(async () => {
                 let picture;
                 try {
@@ -353,7 +355,7 @@
         }, [phase, result?.picture]);
 
         useLayoutEffect(() => {
-            const dialog = sheet || privacy || guide;
+            const dialog = sheet || privacy || guide || upgrade;
             const key = event => {
                 if (dialog) return;
                 if (event.key === 'Escape' && (phase === 'answer' || phase === 'problem')) back();
@@ -452,6 +454,23 @@
             mode.select(code);
             setSettings(store.settings());
             setView(mode.current());
+        };
+
+        // ---- subscription: only once there is something to buy ----------
+        const openUpgrade = () => setUpgrade({ key: window.Upgrade.licenseKey() || '', state: '' });
+
+        async function activate(event) {
+            event.preventDefault();
+            const key = upgrade.key.trim();
+            if (!key) return;
+            setUpgrade({ key, state: 'checking' });
+            const state = await window.Upgrade.activate(key);
+            setUpgrade(open => open && { ...open, state });
+        }
+
+        const deactivate = () => {
+            window.Upgrade.remove();
+            setUpgrade({ key: '', state: '' });
         };
 
         // ---- install ---------------------------------------------------
@@ -564,8 +583,9 @@
                     </div>
                 </div>
                 <footer>
+                    ${code === 'limit' && window.Upgrade.configured() && html`<button type="button" class="primary" onClick=${openUpgrade}>${t('upgradeTitle')}</button>`}
                     ${code !== 'limit' && problem.picture && html`<button type="button" class="primary" onClick=${() => once(() => send(problem.picture, problem.mirror))}>${t('tryAgain')}</button>`}
-                    <button type="button" class=${code === 'limit' ? 'primary' : 'secondary'} onClick=${back}>${t(code === 'limit' ? 'close' : 'newPicture')}</button>
+                    <button type="button" class=${code === 'limit' && !window.Upgrade.configured() ? 'primary' : 'secondary'} onClick=${back}>${t(code === 'limit' ? 'close' : 'newPicture')}</button>
                 </footer>
             </section>`;
         }
@@ -596,6 +616,7 @@
                 </fieldset>
                 <nav>
                     ${installState && html`<button type="button" class="row-link install-row" onClick=${install}><b>${t('installApp')}</b><small>${t('installText')}</small></button>`}
+                    ${window.Upgrade.configured() && html`<button type="button" class="row-link" onClick=${openUpgrade}><b>${t('upgradeTitle')}</b><small>${t(unlimited ? 'upgradeActive' : 'upgradeShort', { n: config.FREE_SCANS_PER_DAY })}</small></button>`}
                     <button type="button" class="row-link" onClick=${() => mode.select('station')}><b>${t('station')}</b><small>${t('stationText')}</small></button>
                     <a class="row-link" href="../"><b>${t('classic')}</b></a>
                     <button type="button" class="row-link" onClick=${() => setPrivacy(true)}><b>${t('privacy')}</b><small>${t('aiNote')}</small></button>
@@ -641,6 +662,23 @@
                         </li>`;
                     })}</ul>
                     <button type="button" class="secondary danger" onClick=${clear}>${t(confirmClear ? 'clearConfirm' : 'clearAll')}</button>`}
+            </${Dialog}>`;
+        }
+
+        function upgradeDialog() {
+            const states = { checking: 'upgradeChecking', active: 'upgradeActive', invalid: 'upgradeInvalid', unknown: 'busyText' };
+            return html`<${Dialog} title=${t('upgradeTitle')} closeLabel=${t('close')} onClose=${() => setUpgrade(null)}>
+                <p>${t('upgradeText', { n: config.FREE_SCANS_PER_DAY })}</p>
+                <a class="primary" href=${config.UPGRADE_URL} target="_blank" rel="noopener">${t('upgradeSubscribe')}</a>
+                <form class="keyform" onSubmit=${activate}>
+                    <label for="upgrade-key">${t('upgradeKey')}</label>
+                    <input id="upgrade-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value=${upgrade.key}
+                        onInput=${e => setUpgrade({ key: e.target.value, state: '' })} />
+                    <button type="submit" class="secondary" disabled=${upgrade.state === 'checking'}>${t('upgradeActivate')}</button>
+                    ${window.Upgrade.licenseKey() && html`<button type="button" class="secondary danger" onClick=${deactivate}>${t('upgradeRemove')}</button>`}
+                </form>
+                <p class="status" role="status">${upgrade.state && t(states[upgrade.state])}</p>
+                ${config.PORTAL_URL && html`<a class="row-link" href=${config.PORTAL_URL} target="_blank" rel="noopener"><b>${t('upgradeManage')}</b></a>`}
             </${Dialog}>`;
         }
 
@@ -692,7 +730,8 @@
         const settingsChip = html`<button type="button" class="chip settings" aria-haspopup="dialog" onClick=${() => openSheet('settings')}
             aria-label=${t('openSettings', { region: t(region), language: LANGUAGE_NAMES[language] })}>
             <${Icon} name="gear" /><span>${t(region)} · ${language.toUpperCase()}</span></button>`;
-        const quotaChip = html`<span class=${'chip quota' + (left ? '' : ' warn')} title=${t('leftLong', { n: left })}><span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span></span>`;
+        const quotaChip = html`<span class=${'chip quota' + (left ? '' : ' warn')} title=${unlimited ? '' : t('leftLong', { n: left })}>${unlimited ? t('unlimited')
+            : html`<span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span>`}</span>`;
         const privacyLink = html`<button type="button" class="privacy-link" aria-haspopup="dialog" onClick=${() => setPrivacy(true)}>${t('aiNote')} · <u>${t('privacy')}</u></button>`;
 
         // A failed picture stays in view too.
@@ -752,6 +791,7 @@
             ${sheet === 'settings' && settingsSheet()}
             ${sheet === 'history' && historySheet()}
             ${guide && installState && installGuide()}
+            ${upgrade && upgradeDialog()}
             ${privacy && html`<${Dialog} title=${t('privacy')} closeLabel=${t('close')} onClose=${() => setPrivacy(false)}>
                 <p>${t('privacyText1')}</p><p>${t('privacyText2')}</p><p>${t('privacyText3')}</p>
             </${Dialog}>`}

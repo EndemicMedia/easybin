@@ -359,13 +359,14 @@
     function Station() {
         const { html, useState, useEffect, useRef } = window.htmPreact;
         const appConfig = window.AppConfig || {};
+        const limitReached = () => !window.Upgrade.activeKey() && window.DailyLimit.reached(appConfig.FREE_SCANS_PER_DAY);
         const [config, setConfig] = useState(readConfig);
         const [language, setLanguage] = useState(config.language);
         const [phase, setPhase] = useState({ name: 'idle' });
         const [hold, setHold] = useState(0);
         const [setupOpen, setSetupOpen] = useState(() => new URLSearchParams(location.search).get('setup') === '1');
         const [online, setOnline] = useState(navigator.onLine !== false);
-        const [limited, setLimited] = useState(() => window.DailyLimit.reached(appConfig.FREE_SCANS_PER_DAY));
+        const [limited, setLimited] = useState(() => limitReached());
         const videoRef = useRef(null);
         const serverLimitUntil = useRef(0);
         const sequence = useRef(0);
@@ -391,7 +392,7 @@
             const video = videoRef.current;
             const { screen: now, language: spoken, config: current } = live.current;
             if (live.current.looking || ['setup', 'answer', 'limit', 'offline', 'noCamera'].includes(now) || !videoReady(video)) return;
-            if (window.DailyLimit.reached(appConfig.FREE_SCANS_PER_DAY)) {
+            if (limitReached()) {
                 setLimited(true);
                 return;
             }
@@ -406,7 +407,8 @@
                     region: current.region,
                     language: spoken,
                     endpoint: appConfig.SCAN_ENDPOINT,
-                    model: appConfig.SCAN_MODEL
+                    model: appConfig.SCAN_MODEL,
+                    licenseKey: window.Upgrade.activeKey() || undefined
                 });
                 window.DailyLimit.record();
                 if (id !== sequence.current) return;
@@ -483,7 +485,7 @@
 
         useEffect(() => {
             const connection = () => setOnline(navigator.onLine !== false);
-            const limit = () => setLimited(window.DailyLimit.reached(appConfig.FREE_SCANS_PER_DAY)
+            const limit = () => setLimited(limitReached()
                 || Date.now() < serverLimitUntil.current);
             const key = event => {
                 if (event.key === 'Escape' && live.current.screen === 'setup') {

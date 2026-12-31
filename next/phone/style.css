@@ -165,6 +165,11 @@
 .phone .kept { display: grid; gap: 10px; }
 .phone .kept .bars > li > i { background: var(--soft); }
 
+.phone a.primary { text-decoration: none; }
+.phone .keyform { display: grid; gap: 8px; }
+.phone .keyform label { font-weight: 700; }
+.phone .keyform input { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; }
+
 /* install: the hint under an answer and the instructions */
 .phone .install-hint { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 12px; border-radius: 14px; background: var(--soft); }
 .phone .install-hint p { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }

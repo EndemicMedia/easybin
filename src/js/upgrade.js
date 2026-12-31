@@ -16,6 +16,21 @@
         return (await response.json()).status;
     }
 
+    /** 'active' (and stored) | 'invalid' | 'unknown' when the check itself did not work. */
+    async function activate(key) {
+        const status = await check(key).catch(() => 'unknown');
+        if (status === 'active') {
+            localStorage.setItem(STORAGE_KEY, key);
+            window.dispatchEvent(new Event('easybin:license'));
+        }
+        return status;
+    }
+
+    function remove() {
+        localStorage.removeItem(STORAGE_KEY);
+        window.dispatchEvent(new Event('easybin:license'));
+    }
+
     function close() {
         const modal = document.getElementById('upgrade-modal');
         if (modal) window.Dialogs.close(modal);
@@ -65,27 +80,27 @@
         const say = message => { el('upgrade-status').textContent = message; };
         window.Dialogs.open(modal, { onClose: () => modal.remove() });
         el('upgrade-remove').addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEY);
+            remove();
             el('upgrade-key').value = '';
             say('');
-            window.dispatchEvent(new Event('easybin:license'));
         });
         el('upgrade-activate').addEventListener('click', async () => {
             const key = el('upgrade-key').value.trim();
             if (!key) return;
             say('…');
-            const status = await check(key).catch(() => 'unknown');
+            const status = await activate(key);
             if (status === 'active') {
-                localStorage.setItem(STORAGE_KEY, key);
                 say(t.upgradeActive);
-                window.dispatchEvent(new Event('easybin:license'));
             } else {
                 say(status === 'invalid' ? t.upgradeInvalid : t.errorScanBusy);
             }
         });
     }
 
-    window.Upgrade = { licenseKey, open };
+    // The key counts only while there is something to buy, and goes only to our proxy.
+    const activeKey = () => (configured() ? licenseKey() : null);
+
+    window.Upgrade = { licenseKey, activeKey, configured, activate, remove, open };
 
     document.addEventListener('DOMContentLoaded', () => {
         const button = document.getElementById('upgrade-button');

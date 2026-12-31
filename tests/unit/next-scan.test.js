@@ -120,3 +120,11 @@ test('rejects a missing image before calling the server', async () => {
     expect(await codeOf(scan('', { fetchImpl }))).toBe('failed');
     expect(fetchImpl).not.toHaveBeenCalled();
 });
+
+test('a subscription key is sent only when one is given', async () => {
+    const fetchImpl = jest.fn(async () => good());
+    await run(fetchImpl, { licenseKey: 'K1' });
+    await run(fetchImpl, { licenseKey: undefined });
+    expect(fetchImpl.mock.calls[0][1].headers['X-License-Key']).toBe('K1');
+    expect(fetchImpl.mock.calls[1][1].headers).not.toHaveProperty('X-License-Key');
+});

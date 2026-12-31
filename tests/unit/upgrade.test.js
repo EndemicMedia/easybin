@@ -63,3 +63,12 @@ test('shows the checkout link and stores only a confirmed key', async () => {
     el('upgrade-close').click();
     expect(el('upgrade-modal')).toBeNull();
 });
+
+test('a stored key counts only while a checkout link is configured', () => {
+    store['easybin-license'] = 'K';
+    expect(window.Upgrade.activeKey()).toBe('K');
+    window.AppConfig.UPGRADE_URL = '';
+    expect(window.Upgrade.activeKey()).toBeNull();
+    window.Upgrade.remove();
+    expect(window.Upgrade.licenseKey()).toBeNull();
+});
