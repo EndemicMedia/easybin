@@ -79,3 +79,44 @@ test('without a voice for the language nothing is offered', async ({ page }) => 
     await page.getByRole('radio', { name: 'Deutsch' }).check();
     await expect(page.getByRole('switch')).toBeEnabled();
 });
+
+/** The file the button gives, as its unfolded lines. */
+async function calendarFile(page) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Add to calendar' }).click()]);
+    expect(download.suggestedFilename()).toBe('easybin.ics');
+    return fs.readFileSync(await download.path(), 'utf8').replace(/\r\n /g, '').split('\r\n');
+}
+
+for (const view of ['phone', 'desktop']) {
+    test(`collection reminders, ${view}`, async ({ page }) => {
+        await page.clock.setFixedTime(new Date('2027-01-06T10:00:00'));
+        await open(page, view);
+        await openSettings(page);
+        await page.getByRole('button', { name: /Collection reminders/ }).click();
+        await page.getByRole('button', { name: 'Add to calendar' }).click();
+        await expect(page.locator('.reminders .status')).toHaveText('Choose at least one day.');
+
+        // Weekly, two days, the evening before.
+        await page.getByLabel('Which bin?').selectOption({ label: 'Organic bin' });
+        await page.getByRole('checkbox', { name: 'Monday' }).check();
+        await page.getByRole('checkbox', { name: 'Thursday' }).check();
+        await shot(page, `${view}-reminders`);
+        let lines = await calendarFile(page);
+        expect(lines).toEqual(expect.arrayContaining(['SUMMARY:Put out: Organic bin', 'RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=WE,SU', 'DTSTART:20270106T190000', 'TRIGGER:PT0S']));
+        await expect(page.locator('.reminders .status')).toHaveText(/Saved/);
+
+        // Every second Tuesday, on the morning; the date says which week.
+        await page.getByLabel('How often?').selectOption({ label: 'Every 2 weeks' });
+        await page.getByRole('button', { name: 'Add to calendar' }).click();
+        await expect(page.locator('.reminders .status')).toHaveText('Enter the date of the next collection.');
+        await page.getByLabel('Next collection').fill('2027-01-12');
+        lines = await calendarFile(page);
+        expect(lines).toEqual(expect.arrayContaining(['RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO', 'DTSTART:20270111T190000']));
+        await page.getByRole('radio', { name: 'Same morning' }).check();
+        lines = await calendarFile(page);
+        expect(lines).toEqual(expect.arrayContaining(['RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', 'DTSTART:20270112T070000']));
+
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    });
+}

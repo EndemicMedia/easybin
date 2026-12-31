@@ -211,7 +211,12 @@
 .phone a.primary { text-decoration: none; }
 .phone .keyform { display: grid; gap: 8px; }
 .phone .keyform label { font-weight: 700; }
-.phone .keyform input { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; }
+.phone .keyform input:not([type="checkbox"], [type="radio"]), .phone .keyform select { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; }
+
+/* collection reminders */
+.phone .reminders fieldset { margin-top: 4px; }
+.phone .reminders .days { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
+.phone .reminders .primary { margin-top: 8px; }
 
 /* install: the hint under an answer and the instructions */
 .phone .install-hint { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 12px; border-radius: 14px; background: var(--soft); }

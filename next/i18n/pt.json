@@ -228,5 +228,27 @@
   "phone.voice": "Voz",
   "phone.voiceOn": "Ler as respostas em voz alta",
   "phone.voiceNote": "Usa as vozes do aparelho. Algumas enviam o texto ao fabricante.",
-  "phone.voiceNone": "Este aparelho não tem voz para este idioma."
+  "phone.voiceNone": "Este aparelho não tem voz para este idioma.",
+  "phone.reminders": "Lembretes de coleta",
+  "phone.remindersShort": "Um alarme no calendário antes da coleta",
+  "phone.reminderText": "Informe os dias do calendário do seu município. Você recebe um arquivo para o calendário deste aparelho.",
+  "phone.reminderBin": "Qual lixeira?",
+  "phone.reminderRepeat": "Com que frequência?",
+  "phone.reminderWeeks": {
+    "one": "A cada {n} semana",
+    "other": "A cada {n} semanas"
+  },
+  "phone.reminderDays": "Em quais dias?",
+  "phone.reminderNext": "Próxima coleta",
+  "phone.reminderWhen": "Quando lembrar?",
+  "phone.reminderBefore": "Na noite anterior",
+  "phone.reminderSame": "Na mesma manhã",
+  "phone.reminderTime": "Horário",
+  "phone.reminderSave": "Adicionar ao calendário",
+  "phone.reminderSaved": "Salvo. Abra o arquivo para adicioná-lo ao calendário.",
+  "phone.reminderFailed": "Não funcionou neste aparelho.",
+  "phone.reminderNoDay": "Escolha pelo menos um dia.",
+  "phone.reminderNoDate": "Informe a data da próxima coleta.",
+  "phone.reminderNote": "Dias alterados por feriados não estão incluídos.",
+  "phone.reminderTitle": "Colocar para fora: {bin}"
 }

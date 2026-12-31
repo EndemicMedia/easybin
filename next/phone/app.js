@@ -90,18 +90,20 @@
     // ---- modal sheet: the native dialog traps focus and handles Escape -----
     function Dialog({ title, closeLabel, onClose, look = '', children }) {
         const ref = useRef();
+        const gone = useRef(false);
         // Before the next paint, so a quick Escape already finds it open.
         useLayoutEffect(() => {
             const dialog = ref.current;
             const opener = document.activeElement;
             dialog.showModal();
             return () => {
+                gone.current = true; // its close event comes later and is not the user's
                 if (dialog.open) dialog.close();
                 if (opener && opener.isConnected) opener.focus();
             };
         }, []);
         // Close through our state at once: the dialog's own close event can arrive a frame late.
-        return html`<dialog class=${`modal ${look}`} ref=${ref} aria-label=${title} onClose=${onClose}
+        return html`<dialog class=${`modal ${look}`} ref=${ref} aria-label=${title} onClose=${() => gone.current || onClose()}
             onCancel=${e => { e.preventDefault(); onClose(); }}
             onClick=${e => e.target === ref.current && onClose()}>
             <div class="modal-body">
@@ -125,7 +127,7 @@
         const [picking, setPicking] = useState(false); // the user says what the item is
         const [sent, setSent] = useState(null); // what became of sharing
         const [problem, setProblem] = useState(null); // {code, resetAt, picture}
-        const [sheet, setSheet] = useState(null); // settings | history | search
+        const [sheet, setSheet] = useState(null); // settings | history | search | reminders
         const [privacy, setPrivacy] = useState(false);
         const [history, setHistory] = useState(log.read);
         const [online, setOnline] = useState(navigator.onLine !== false);
@@ -730,6 +732,7 @@
                 <nav>
                     ${installState && html`<button type="button" class="row-link install-row" onClick=${install}><b>${t('installApp')}</b><small>${t('installText')}</small></button>`}
                     ${window.Upgrade.configured() && html`<button type="button" class="row-link" onClick=${openUpgrade}><b>${t('upgradeTitle')}</b><small>${t(unlimited ? 'upgradeActive' : 'upgradeShort', { n: config.FREE_SCANS_PER_DAY })}</small></button>`}
+                    <button type="button" class="row-link" onClick=${() => openSheet('reminders')}><b>${t('reminders')}</b><small>${t('remindersShort')}</small></button>
                     <button type="button" class="row-link" onClick=${() => mode.select('station')}><b>${t('station')}</b><small>${t('stationText')}</small></button>
                     <a class="row-link" href="../"><b>${t('classic')}</b></a>
                     <button type="button" class="row-link" onClick=${() => setPrivacy(true)}><b>${t('privacy')}</b><small>${t('aiNote')}</small></button>
@@ -910,6 +913,9 @@
 
             ${sheet === 'settings' && settingsSheet()}
             ${sheet === 'history' && historySheet()}
+            ${sheet === 'reminders' && html`<${Dialog} key="reminders" title=${t('reminders')} closeLabel=${t('close')} onClose=${() => setSheet('settings')}>
+                <${window.EasyBin.CollectionReminders} language=${language} t=${t} bins=${binsFor(region).filter(bin => bin.kind === 'bin').map(bin => bin.name[language])} />
+            </${Dialog}>`}
             ${sheet === 'search' && html`<${Dialog} title=${t('search')} look="at-top" closeLabel=${t('close')} onClose=${() => setSheet(null)}>
                 <${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />
             </${Dialog}>`}

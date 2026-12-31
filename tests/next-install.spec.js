@@ -7,7 +7,7 @@ const AI = 'https://llm.endemicmedia.com/**';
 const PAGE = '/next/index.html?mode=phone';
 const NEXT = path.join(__dirname, '../next');
 // Run by people in Node, never by the page.
-const NOT_CONNECTED = /^modules\/(collection|country)/; // added to the app next
+const NOT_CONNECTED = /^modules\/country/; // added to the app next
 const BUILD_ONLY = ['i18n/check.js'];
 const SHOTS = process.env.SHOTS_DIR;
 const SHELL = `eb-next-${fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8').match(/shell-v\d+/)[0]}`;

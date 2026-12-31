@@ -228,5 +228,27 @@
   "phone.voice": "Voice",
   "phone.voiceOn": "Read answers aloud",
   "phone.voiceNote": "Uses the voices of your device. Some of them send the text to their maker.",
-  "phone.voiceNone": "This device has no voice for this language."
+  "phone.voiceNone": "This device has no voice for this language.",
+  "phone.reminders": "Collection reminders",
+  "phone.remindersShort": "An alarm in your calendar before the bin is emptied",
+  "phone.reminderText": "Enter the days from your town’s collection calendar. You get a file for the calendar on this device.",
+  "phone.reminderBin": "Which bin?",
+  "phone.reminderRepeat": "How often?",
+  "phone.reminderWeeks": {
+    "one": "Every week",
+    "other": "Every {n} weeks"
+  },
+  "phone.reminderDays": "On which days?",
+  "phone.reminderNext": "Next collection",
+  "phone.reminderWhen": "When to remind you?",
+  "phone.reminderBefore": "Evening before",
+  "phone.reminderSame": "Same morning",
+  "phone.reminderTime": "Time",
+  "phone.reminderSave": "Add to calendar",
+  "phone.reminderSaved": "Saved. Open the file to add it to your calendar.",
+  "phone.reminderFailed": "That did not work on this device.",
+  "phone.reminderNoDay": "Choose at least one day.",
+  "phone.reminderNoDate": "Enter the date of the next collection.",
+  "phone.reminderNote": "Days moved by public holidays are not included.",
+  "phone.reminderTitle": "Put out: {bin}"
 }

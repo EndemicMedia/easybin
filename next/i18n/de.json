@@ -228,5 +228,27 @@
   "phone.voice": "Stimme",
   "phone.voiceOn": "Antworten vorlesen",
   "phone.voiceNote": "Nutzt die Stimmen deines Geräts. Manche senden den Text an ihren Hersteller.",
-  "phone.voiceNone": "Dieses Gerät hat keine Stimme für diese Sprache."
+  "phone.voiceNone": "Dieses Gerät hat keine Stimme für diese Sprache.",
+  "phone.reminders": "Abfuhr-Erinnerungen",
+  "phone.remindersShort": "Ein Alarm im Kalender, bevor die Tonne geleert wird",
+  "phone.reminderText": "Trage die Tage aus dem Abfallkalender deiner Gemeinde ein. Du bekommst eine Datei für den Kalender dieses Geräts.",
+  "phone.reminderBin": "Welche Tonne?",
+  "phone.reminderRepeat": "Wie oft?",
+  "phone.reminderWeeks": {
+    "one": "Jede Woche",
+    "other": "Alle {n} Wochen"
+  },
+  "phone.reminderDays": "An welchen Tagen?",
+  "phone.reminderNext": "Nächste Abholung",
+  "phone.reminderWhen": "Wann erinnern?",
+  "phone.reminderBefore": "Am Vorabend",
+  "phone.reminderSame": "Am selben Morgen",
+  "phone.reminderTime": "Uhrzeit",
+  "phone.reminderSave": "Zum Kalender hinzufügen",
+  "phone.reminderSaved": "Gespeichert. Öffne die Datei, um sie in den Kalender zu übernehmen.",
+  "phone.reminderFailed": "Das hat auf diesem Gerät nicht geklappt.",
+  "phone.reminderNoDay": "Wähle mindestens einen Tag.",
+  "phone.reminderNoDate": "Gib das Datum der nächsten Abholung ein.",
+  "phone.reminderNote": "Wegen Feiertagen verschobene Tage sind nicht enthalten.",
+  "phone.reminderTitle": "Rausstellen: {bin}"
 }

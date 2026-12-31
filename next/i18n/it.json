@@ -228,5 +228,27 @@
   "phone.voice": "Voce",
   "phone.voiceOn": "Leggi le risposte ad alta voce",
   "phone.voiceNote": "Usa le voci del dispositivo. Alcune inviano il testo al produttore.",
-  "phone.voiceNone": "Questo dispositivo non ha una voce per questa lingua."
+  "phone.voiceNone": "Questo dispositivo non ha una voce per questa lingua.",
+  "phone.reminders": "Promemoria raccolta",
+  "phone.remindersShort": "Un avviso nel calendario prima dello svuotamento",
+  "phone.reminderText": "Inserisci i giorni dal calendario del tuo comune. Ricevi un file per il calendario di questo dispositivo.",
+  "phone.reminderBin": "Quale bidone?",
+  "phone.reminderRepeat": "Ogni quanto?",
+  "phone.reminderWeeks": {
+    "one": "Ogni settimana",
+    "other": "Ogni {n} settimane"
+  },
+  "phone.reminderDays": "In quali giorni?",
+  "phone.reminderNext": "Prossima raccolta",
+  "phone.reminderWhen": "Quando avvisarti?",
+  "phone.reminderBefore": "La sera prima",
+  "phone.reminderSame": "La mattina stessa",
+  "phone.reminderTime": "Ora",
+  "phone.reminderSave": "Aggiungi al calendario",
+  "phone.reminderSaved": "Salvato. Apri il file per aggiungerlo al calendario.",
+  "phone.reminderFailed": "Non ha funzionato su questo dispositivo.",
+  "phone.reminderNoDay": "Scegli almeno un giorno.",
+  "phone.reminderNoDate": "Inserisci la data della prossima raccolta.",
+  "phone.reminderNote": "I giorni spostati per le festività non sono inclusi.",
+  "phone.reminderTitle": "Metti fuori: {bin}"
 }
