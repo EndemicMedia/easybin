@@ -1,0 +1,200 @@
+{
+  "id": "br",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": ["pt"],
+  "timeZones": [
+    "America/Noronha",
+    "America/Belem",
+    "America/Fortaleza",
+    "America/Recife",
+    "America/Araguaina",
+    "America/Maceio",
+    "America/Bahia",
+    "America/Sao_Paulo",
+    "America/Campo_Grande",
+    "America/Cuiaba",
+    "America/Santarem",
+    "America/Porto_Velho",
+    "America/Boa_Vista",
+    "America/Manaus",
+    "America/Eirunepe",
+    "America/Rio_Branco"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://conama.mma.gov.br/?option=com_sisconama&task=arquivo.download&id=273",
+      "publisher": "CONAMA",
+      "supports": ["paper", "cardboard", "plastic", "glass", "metal", "organic", "hazardous", "residual", "color"]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.gov.br/ibama/pt-br/assuntos/emissoes-e-residuos/residuos/pilhas-e-baterias",
+      "publisher": "Ibama",
+      "supports": ["battery"]
+    }
+  ],
+  "bins": [
+    {
+      "id": "paper",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s1",
+      "concept": "bin.br.paper",
+      "steps": ["step.flatten"],
+      "note": "note.town"
+    },
+    {
+      "id": "plastic",
+      "kind": "bin",
+      "color": "red",
+      "colorSource": "s1",
+      "concept": "bin.br.plastic",
+      "steps": ["step.rinse"],
+      "note": "note.town"
+    },
+    {
+      "id": "glass",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s1",
+      "concept": "bin.br.glass",
+      "steps": ["step.rinse", "step.wrapSharp"],
+      "note": "note.town"
+    },
+    {
+      "id": "metal",
+      "kind": "bin",
+      "color": "yellow",
+      "colorSource": "s1",
+      "concept": "bin.br.metal",
+      "steps": ["step.rinse"],
+      "note": "note.town"
+    },
+    {
+      "id": "organic",
+      "kind": "bin",
+      "color": "brown",
+      "colorSource": "s1",
+      "concept": "bin.br.organic",
+      "steps": ["step.noPlasticBags"],
+      "note": "note.town"
+    },
+    {
+      "id": "residual",
+      "kind": "bin",
+      "color": "grey",
+      "colorSource": "s1",
+      "concept": "bin.br.residual",
+      "steps": ["step.wrapSharp"],
+      "note": "note.town"
+    },
+    {
+      "id": "battery",
+      "kind": "drop",
+      "color": "orange",
+      "concept": "bin.battery",
+      "steps": ["step.neverHousehold", "step.batteryPoint", "step.tapeTerminals"],
+      "note": null
+    },
+    {
+      "id": "electronics",
+      "kind": "drop",
+      "color": "purple",
+      "concept": "bin.electronics",
+      "steps": ["step.neverHousehold", "step.electronicsPoint", "step.wipeData"],
+      "note": null
+    },
+    {
+      "id": "hazardous",
+      "kind": "drop",
+      "color": "orange",
+      "colorSource": "s1",
+      "concept": "bin.br.hazardous",
+      "steps": ["step.neverHousehold", "step.keepClosed"],
+      "note": "note.town"
+    },
+    {
+      "id": "textile",
+      "kind": "drop",
+      "color": "white",
+      "concept": "bin.textileDonation",
+      "steps": ["step.donateClean"],
+      "note": "note.town"
+    }
+  ],
+  "routes": {
+    "paper": "paper",
+    "cardboard": "paper",
+    "glass": "glass",
+    "plastic": "plastic",
+    "wrapper": "residual",
+    "metal": "metal",
+    "carton": "paper",
+    "organic": "organic",
+    "battery": "battery",
+    "electronics": "electronics",
+    "hazardous": "hazardous",
+    "textile": "textile",
+    "residual": "residual"
+  },
+  "soiled": {
+    "paper": "residual",
+    "cardboard": "residual",
+    "glass": "residual",
+    "plastic": "residual",
+    "metal": "residual",
+    "carton": "residual",
+    "textile": "residual"
+  },
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "AZUL: papel/papelão"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "AZUL: papel/papelão"
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "VERDE: vidro"
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "VERMELHO: plástico"
+    },
+    "metal": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "AMARELO: metal"
+    },
+    "organic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "MARROM: resíduos orgânicos"
+    },
+    "battery": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "mediante retorno dos produtos após o uso pelo consumidor"
+    },
+    "hazardous": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "LARANJA: resíduos perigosos"
+    },
+    "residual": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "CINZA: resíduo geral não reciclável ou misturado"
+    }
+  },
+  "unverified": ["carton", "electronics", "textile", "wrapper"]
+}

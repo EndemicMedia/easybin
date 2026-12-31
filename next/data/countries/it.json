@@ -1,0 +1,149 @@
+{
+  "id": "it",
+  "version": 1,
+  "level": "B",
+  "checked": "2026-12-31",
+  "localLanguages": ["it"],
+  "timeZones": ["Europe/Rome"],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.comieco.org/carta-e-cartone/la-raccolta-differenziata/dove-lo-butto/quando-cartone-non-si-puo-riciclare/",
+      "publisher": "Comieco",
+      "supports": ["paper", "cardboard", "organic"]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.cdcnpa.it/",
+      "publisher": "Centro di Coordinamento Batterie",
+      "supports": ["battery"]
+    }
+  ],
+  "bins": [
+    {
+      "id": "paper",
+      "kind": "bin",
+      "color": "blue",
+      "concept": "bin.paperCardboard",
+      "steps": ["step.flatten", "step.removeTape"],
+      "note": "note.town"
+    },
+    {
+      "id": "packaging",
+      "kind": "bin",
+      "color": "yellow",
+      "concept": "bin.plasticMetal",
+      "steps": ["step.emptyNoWash", "step.it.packagingOnly"],
+      "note": "note.metalWithGlass"
+    },
+    {
+      "id": "glass",
+      "kind": "bin",
+      "color": "green",
+      "concept": "bin.glass",
+      "steps": ["step.emptyNoWash", "step.bottlesOnly"],
+      "note": "note.town"
+    },
+    {
+      "id": "organic",
+      "kind": "bin",
+      "color": "brown",
+      "concept": "bin.organic",
+      "steps": ["step.noPlasticBags"],
+      "note": "note.town"
+    },
+    {
+      "id": "residual",
+      "kind": "bin",
+      "color": "grey",
+      "concept": "bin.it.residual",
+      "steps": ["step.wrapSharp"],
+      "note": "note.town"
+    },
+    {
+      "id": "battery",
+      "kind": "drop",
+      "color": "orange",
+      "concept": "bin.it.battery",
+      "steps": ["step.neverHousehold", "step.it.battery", "step.tapeTerminals"],
+      "note": null
+    },
+    {
+      "id": "electronics",
+      "kind": "drop",
+      "color": "purple",
+      "concept": "bin.it.electronics",
+      "steps": ["step.neverHousehold", "step.it.electronics", "step.wipeData"],
+      "note": null
+    },
+    {
+      "id": "hazardous",
+      "kind": "drop",
+      "color": "red",
+      "concept": "bin.it.hazardous",
+      "steps": ["step.neverHousehold", "step.it.hazardous", "step.keepClosed"],
+      "note": "note.town"
+    },
+    {
+      "id": "textile",
+      "kind": "drop",
+      "color": "white",
+      "concept": "bin.textile",
+      "steps": ["step.bagClean"],
+      "note": "note.town"
+    }
+  ],
+  "routes": {
+    "paper": "paper",
+    "cardboard": "paper",
+    "glass": "glass",
+    "plastic": "packaging",
+    "wrapper": "packaging",
+    "metal": "packaging",
+    "carton": "paper",
+    "organic": "organic",
+    "battery": "battery",
+    "electronics": "electronics",
+    "hazardous": "hazardous",
+    "textile": "textile",
+    "residual": "residual"
+  },
+  "soiled": {
+    "paper": "residual",
+    "cardboard": "residual",
+    "glass": "residual",
+    "plastic": "residual",
+    "metal": "residual",
+    "carton": "residual",
+    "textile": "residual"
+  },
+  "notes": [
+    {
+      "when": "carton",
+      "text": "step.it.carton"
+    }
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "la parte non contaminata da pezzi di cibo va nel contenitore della carta"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "privo di pezzi di cibo va gettato insieme alla carta, come qualsiasi cartone da imballaggio"
+    },
+    "organic": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "i resti di cibo vanno nella raccolta dell’umido"
+    },
+    "battery": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "individua in pochi secondi il punto di raccolta delle batterie più vicino a te."
+    }
+  },
+  "unverified": ["carton", "electronics", "glass", "hazardous", "metal", "plastic", "residual", "textile", "wrapper"]
+}
