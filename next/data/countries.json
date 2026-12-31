@@ -1,0 +1,6 @@
+[
+  {"id":"br","level":"B","checked":"2026-12-31","localLanguages":["pt"],"timeZones":["America/Noronha","America/Belem","America/Fortaleza","America/Recife","America/Araguaina","America/Maceio","America/Bahia","America/Sao_Paulo","America/Campo_Grande","America/Cuiaba","America/Santarem","America/Porto_Velho","America/Boa_Vista","America/Manaus","America/Eirunepe","America/Rio_Branco"]},
+  {"id":"de","level":"B","checked":"2026-12-31","localLanguages":["de"],"timeZones":["Europe/Berlin","Europe/Busingen"]},
+  {"id":"it","level":"B","checked":"2026-12-31","localLanguages":["it"],"timeZones":["Europe/Rome"]},
+  {"id":"us","level":"B","checked":"2026-12-31","localLanguages":["en"],"timeZones":["America/New_York","America/Detroit","America/Kentucky/Louisville","America/Kentucky/Monticello","America/Indiana/Indianapolis","America/Indiana/Vincennes","America/Indiana/Winamac","America/Indiana/Marengo","America/Indiana/Petersburg","America/Indiana/Vevay","America/Chicago","America/Indiana/Tell_City","America/Indiana/Knox","America/Menominee","America/North_Dakota/Center","America/North_Dakota/New_Salem","America/North_Dakota/Beulah","America/Denver","America/Boise","America/Phoenix","America/Los_Angeles","America/Anchorage","America/Juneau","America/Sitka","America/Metlakatla","America/Yakutat","America/Nome","America/Adak","Pacific/Honolulu"]}
+]
