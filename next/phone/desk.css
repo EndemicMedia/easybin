@@ -1,0 +1,109 @@
+/*
+ * The phone app on a wide window: camera on the left, the panel with the steps or the answer
+ * on the right, the bins along the bottom. Only what differs from phone/style.css.
+ */
+.desk { --bg: #e9edf0; --soft: #eef1f3; --ink: #15202b; --muted: #4b5864; --line: #ccd4da; --edge: 28px;
+    display: grid; grid-template: 76px minmax(0, 1fr) auto / minmax(0, 1.2fr) minmax(400px, 1fr); column-gap: 20px;
+    padding: 0 var(--edge); background: var(--bg); color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+    .desk { --bg: #0f1418; --card: #1a2127; --soft: #262f37; --ink: #f1f4f6; --muted: #b3bec7; --line: #46525c; }
+}
+
+/* header */
+.desk .top { position: static; grid-column: 1 / -1; grid-row: 1; padding: 0; background: none; }
+.desk .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -.015em; }
+.desk .logo-mark { width: 38px; height: 38px; }
+.desk .logo-mark path { stroke: var(--card); }
+.desk .chip { background: var(--card); border-color: var(--line); color: var(--ink); }
+.desk button.chip:hover { border-color: var(--ink); }
+.desk .torch { position: static; }
+.desk .banner { top: 88px; }
+.desk .top :focus-visible { outline-color: var(--focus); }
+
+/* camera */
+.desk .view { position: relative; inset: auto; grid-column: 1; grid-row: 2; height: auto; overflow: hidden; border-radius: 16px; background: #2a343d; }
+.desk .view > .icon { position: absolute; inset: 0; width: 96px; height: 96px; margin: auto; color: #93a1ad; stroke-width: 1.2; }
+.phone[data-mirrored="yes"] .view video, .phone .freeze.mirror { transform: scaleX(-1); }
+.desk .freeze.small { object-fit: contain; padding: 12%; }
+.desk .reticle { top: 9%; bottom: 9%; left: 20%; right: 20%; max-width: none; }
+
+/* panel */
+.desk .card, .desk .nocam { position: relative; inset: auto; grid-column: 2; grid-row: 2; width: 100%; max-width: none; max-height: none; margin: 0; border-radius: 16px; box-shadow: none; animation: none; }
+.desk .card .scroll { flex: 1; }
+.desk .card footer { padding: 14px 24px 18px; }
+.desk .nocam { padding: 24px; background: var(--card); }
+.desk .primary { background: var(--ink); color: var(--card); font-weight: 700; }
+.desk .primary, .desk .secondary { min-height: 56px; border-radius: 12px; }
+.desk .secondary:hover, .desk .row-link:hover, .desk .entry:hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.desk .howto-card .info, .desk .waiting-card .info { gap: 20px; padding: 32px 28px; }
+.desk .howto-card h2, .desk .waiting-card h2 { font-size: clamp(32px, 3vw, 46px); font-weight: 700; line-height: 1.05; letter-spacing: -.025em; }
+.desk .howto-card .howto { gap: 0; }
+.desk .howto-card .howto li { min-height: 76px; border-top: 1px solid var(--line); }
+.desk .howto-card .howto span { width: 44px; background: none; }
+.desk .howto-card .howto .icon { width: 38px; height: 38px; stroke-width: 1.6; }
+.desk .howto-card .howto p { font-size: 19px; line-height: 1.25; }
+.desk .howto-card footer { border-top: 0; text-align: center; }
+.desk .waiting-card p { color: var(--muted); font-size: 19px; }
+.desk .wait-bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--soft); }
+/* The real duration is unknown: quick at first, then slower, never full. */
+.desk .wait-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; animation: desk-wait 30s cubic-bezier(.12, .6, .4, 1) both; }
+@keyframes desk-wait { from { transform: scaleX(.02); } to { transform: scaleX(.94); } }
+.desk .binhead { padding: 20px 28px 22px; }
+.desk .binname { max-width: 14em; font-weight: 700; font-size: clamp(28px, calc((100cqw - 56px) / (var(--chars) * .6)), 54px); }
+.desk .binhead .close { top: 18px; right: 18px; }
+.desk .answer .info { padding: 18px 28px 20px; gap: 12px; }
+
+/* bins */
+.desk .bins { grid-column: 1 / -1; grid-row: 3; }
+.desk .privacy-link { display: block; min-height: 52px; margin: 0; padding: 0; color: var(--muted); text-align: left; }
+.desk .binrow { list-style: none; gap: 10px; }
+.desk .bin { height: clamp(76px, 12vh, 112px); padding: 12px 14px 14px; border-radius: 12px 12px 0 0; }
+.desk .bin .icon { width: 30px; height: 30px; stroke-width: 1.6; }
+.desk .bin-name { font-size: clamp(12px, 9cqw, 19px); }
+.desk .bin .arrow { width: 44px; height: 44px; margin-left: -22px; bottom: calc(100% + 4px); stroke-width: 3.6; }
+
+/* dialogs in the middle */
+.desk dialog.modal { inset: 0; max-width: 560px; height: fit-content; max-height: calc(100% - 64px); margin: auto; border-radius: 20px; }
+
+/* a narrow window that was set to this view */
+@media (max-width: 899px) {
+    .desk { --edge: 12px; grid-template: auto minmax(180px, 32vh) minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: 12px; }
+    .desk .top { flex-wrap: wrap; padding-top: calc(8px + var(--safe-top)); }
+    .desk .brand { display: none; }
+    .desk .card, .desk .nocam { grid-column: 1; grid-row: 3; }
+    .desk .howto-card .info, .desk .waiting-card .info { padding: 16px; gap: 8px; }
+    .desk .howto-card .howto li { min-height: 52px; }
+    .desk .howto-card h2 { font-size: 24px; }
+    .desk .howto-card .fine { display: none; }
+    .desk .bins { grid-row: 4; }
+    .desk .bin { height: 64px; padding: 8px; }
+    .desk .bin .icon { width: 20px; height: 20px; }
+    .desk .bin .arrow { width: 36px; height: 36px; margin-left: -18px; }
+}
+
+/* a low window */
+@media (max-height: 760px) and (min-width: 900px) {
+    .desk { grid-template-rows: 62px minmax(0, 1fr) auto; }
+    .desk .howto-card .info, .desk .waiting-card .info { gap: 10px; padding: 18px 24px 8px; }
+    .desk .howto-card h2, .desk .waiting-card h2 { font-size: 28px; }
+    .desk .howto-card .howto li { min-height: 52px; gap: 8px; }
+    .desk .howto-card .howto span { height: 40px; }
+    .desk .howto-card .howto .icon { width: 28px; height: 28px; }
+    .desk .howto-card .howto p { font-size: 16px; }
+    .desk .howto-card footer { padding-top: 0; }
+    .desk .primary, .desk .secondary { min-height: 46px; font-size: 16px; }
+    .desk .card footer { padding: 8px 20px 12px; }
+    .desk .howto-card .fine { font-size: 13px; }
+    .desk .binhead { padding: 10px 24px 12px; }
+    .desk .lead { min-height: 32px; }
+    .desk .glyph { width: 32px; height: 32px; }
+    .desk .binhead .close { top: 6px; }
+    .desk .binname { margin-top: 2px; font-size: clamp(24px, calc((100cqw - 48px) / (var(--chars) * .6)), 32px); }
+    .desk .answer .info { padding: 10px 24px 12px; gap: 8px; }
+    .desk .bin { height: 76px; padding: 8px 12px 10px; }
+    .desk .bin .icon { width: 24px; height: 24px; }
+    .desk .bin-name { font-size: clamp(12px, 8cqw, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .desk .wait-bar i { width: 40%; }
+}

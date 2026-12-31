@@ -50,6 +50,7 @@
             medium: 'Medium',
             high: 'High',
             fullscreen: 'Fullscreen on / off',
+            leave: 'Leave station mode',
             save: 'Save',
             cancel: 'Cancel',
             needBin: 'Choose at least one bin.'
@@ -103,6 +104,7 @@
             medium: 'Mittel',
             high: 'Hoch',
             fullscreen: 'Vollbild ein / aus',
+            leave: 'Stationsmodus beenden',
             save: 'Speichern',
             cancel: 'Abbrechen',
             needBin: 'Bitte mindestens eine Tonne wählen.'
@@ -156,6 +158,7 @@
             medium: 'Media',
             high: 'Alta',
             fullscreen: 'Schermo intero sì / no',
+            leave: 'Esci dalla modalità postazione',
             save: 'Salva',
             cancel: 'Annulla',
             needBin: 'Scegli almeno un bidone.'
@@ -209,6 +212,7 @@
             medium: 'Média',
             high: 'Alta',
             fullscreen: 'Tela cheia liga / desliga',
+            leave: 'Sair do modo estação',
             save: 'Salvar',
             cancel: 'Cancelar',
             needBin: 'Escolha pelo menos uma lixeira.'

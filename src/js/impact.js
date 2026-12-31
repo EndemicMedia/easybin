@@ -54,6 +54,18 @@
         return { ...stats, [key]: stats[key] + 1 };
     }
 
+    /** The user corrected an item: only the CO2 estimate changes. */
+    function correct(stats, before, after) {
+        const co2Kg = Math.round((stats.co2Kg - co2For(before) + co2For(after)) * 100) / 100;
+        return { ...stats, co2Kg: Math.max(0, co2Kg) };
+    }
+
+    /** Scans from an earlier time: they do not touch the streak. */
+    function addPast(stats, items) {
+        const co2Kg = items.reduce((sum, item) => sum + co2For(item), stats.co2Kg);
+        return { ...stats, items: stats.items + items.length, co2Kg: Math.round(co2Kg * 100) / 100 };
+    }
+
     /** Share of rated answers the user marked correct; null until something is rated. */
     function accuracy(stats) {
         const rated = stats.confirmed + stats.rejected;
@@ -97,7 +109,9 @@
     const api = {
         effectiveBin, materialGroup, co2For, emptyStats, addScan, addFeedback, accuracy, load, render,
         recordScan: item => update(stats => addScan(stats, item)),
-        recordFeedback: isCorrect => update(stats => addFeedback(stats, isCorrect))
+        recordFeedback: isCorrect => update(stats => addFeedback(stats, isCorrect)),
+        correct: (before, after) => update(stats => correct(stats, before, after)),
+        addPast: items => update(stats => addPast(stats, items))
     };
     if (typeof window !== 'undefined') window.Impact = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

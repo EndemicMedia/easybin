@@ -371,8 +371,9 @@ test.describe('history and impact', () => {
         const dialog = page.getByRole('dialog', { name: 'History' });
         await expect(dialog.locator('.entries li')).toHaveCount(2);
         await expect(dialog.locator('[data-stat="sorted"]')).toHaveText('3');
-        await expect(dialog.locator('[data-stat="diverted"]')).toHaveText('2');
-        await expect(dialog.locator('[data-stat="special"]')).toHaveText('1');
+        await expect(dialog.locator('[data-stat="co2"]')).toHaveText('0.06');
+        await expect(dialog.locator('[data-stat="streak"]')).toHaveText('1');
+        await expect(dialog.locator('.milestones .reached')).toHaveText(['First item: reached']);
         await expect(dialog.locator('.bars li')).toHaveCount(3);
 
         await dialog.getByRole('button', { name: /^Wine bottle/ }).click();
@@ -390,9 +391,39 @@ test.describe('history and impact', () => {
         await expect(dialog.locator('.entries li')).toHaveCount(1);
         await dialog.getByRole('button', { name: 'Tap again to delete everything' }).click();
         await expect(dialog).toContainText('Nothing yet');
+        await expect(dialog.locator('[data-stat="sorted"]')).toHaveText('3'); // the totals stay
         await page.reload();
         await page.getByRole('button', { name: 'History' }).click();
         await expect(dialog).toContainText('Nothing yet');
+    });
+
+    test('history and totals of the old app come along, and stay in the old app', async ({ page }) => {
+        await mockAI(page);
+        const picture = `data:image/png;base64,${PNG.toString('base64')}`;
+        await page.addInitScript(picture => {
+            if (localStorage.getItem('trashSeparatorHistory_v2')) return;
+            const entry = (id, itemName, primaryBin, material) => ({ id, timestamp: `2026-06-0${id}T10:00:00.000Z`, image: picture, region: 'de', language: 'en',
+                item: { itemName, primaryBin, material, primaryConfidence: 0.9, isContaminated: false } });
+            localStorage.setItem('trashSeparatorHistory_v2', JSON.stringify([entry('2', 'Old jar', 'recyclable', 'Glass'), entry('1', 'Old peel', 'organic', 'Food')]));
+            localStorage.setItem('easybin-impact-v1', JSON.stringify({ items: 57, co2Kg: 3.2, confirmed: 4, rejected: 1, streak: 2, lastDay: '2026-6-2' }));
+        }, picture);
+        await open(page);
+        await scanOnce(page);
+        await page.getByRole('button', { name: 'Scan again' }).click();
+        await page.getByRole('button', { name: 'History' }).click();
+        const dialog = page.getByRole('dialog', { name: 'History' });
+        await expect(dialog.locator('.entry b')).toHaveText(['Wine bottle', 'Old jar', 'Old peel']);
+        await expect(dialog.locator('[data-stat="sorted"]')).toHaveText('58');
+        await dialog.getByRole('button', { name: /^Old jar/ }).click();
+        await expect(binName(page)).toHaveText('Glass container');
+        await expect.poll(() => page.locator('.freeze').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+
+        await page.goto('/');
+        await expect(page.locator('#items-sorted')).toHaveText('58');
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('trashSeparatorHistory_v2')).length)).toBe(2);
+        await page.goto(URL);
+        await page.getByRole('button', { name: 'History' }).click();
+        await expect(dialog.locator('.entry')).toHaveCount(3);
     });
 
     test('broken stored history does not break the page', async ({ page }) => {
@@ -412,7 +443,7 @@ test.describe('settings, location, privacy', () => {
         await open(page);
         await openSettings(page);
         const dialog = page.getByRole('dialog', { name: 'Settings' });
-        await expect(dialog.getByRole('link', { name: /Station mode/ })).toHaveAttribute('href', '?mode=station');
+        await expect(dialog.getByRole('button', { name: /Station mode/ })).toBeVisible();
         await expect(dialog.getByRole('link', { name: /Back to the current app/ })).toHaveAttribute('href', '../');
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toHaveCount(0);
@@ -422,18 +453,6 @@ test.describe('settings, location, privacy', () => {
         await openSettings(page);
         await page.mouse.click(5, 5);
         await expect(dialog).toHaveCount(0);
-    });
-
-    test('station mode is offered on a wide screen only', async ({ page }) => {
-        await mockAI(page);
-        await page.setViewportSize({ width: 1280, height: 720 });
-        await open(page);
-        await openSettings(page);
-        await expect(page.locator('dialog')).toContainText('Big screen?');
-        await page.keyboard.press('Escape');
-        await page.setViewportSize({ width: 390, height: 844 });
-        await openSettings(page);
-        await expect(page.locator('dialog')).not.toContainText('Big screen?');
     });
 
     test('privacy says the picture goes to an AI service, from both places', async ({ page }) => {

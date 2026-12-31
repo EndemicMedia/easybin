@@ -31,8 +31,8 @@
 
 .station .top { flex: none; display: flex; align-items: center; justify-content: space-between; height: max(64px, 10vmin); padding: 0 var(--edge); }
 .station .brand { display: flex; align-items: center; gap: 1.2vmin; min-height: 48px; font-size: max(18px, 3.2vmin); font-weight: 700; letter-spacing: -.015em; touch-action: none; }
-.station .logo-mark { width: 5vmin; height: 5vmin; min-width: 32px; min-height: 32px; fill: var(--ink); }
-.station .logo-mark path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+:is(.station, .desk) .logo-mark { width: 5vmin; height: 5vmin; min-width: 32px; min-height: 32px; fill: var(--ink); }
+:is(.station, .desk) .logo-mark path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .station .languages { display: flex; gap: .6vmin; }
 .station .languages button { min-height: max(48px, 6vmin); padding: 0 2vmin; border: 0; border-radius: 1vmin; background: none; color: var(--muted); font-size: max(15px, 2.5vmin); font-weight: 600; }
 .station .languages button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -100,12 +100,12 @@
 
 .station .bottom { flex: none; padding: 0 var(--edge); }
 .station .notice { display: flex; align-items: center; height: 8.6vmin; color: var(--muted); font-size: max(13px, 2.4vmin); line-height: 1.25; }
-.station .binrow { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)); gap: 1vmin; }
-.station .bin { container-type: inline-size; position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 17vmin; padding: 1.8vmin 1.8vmin 2.2vmin; border-radius: 1.2vmin 1.2vmin 0 0; background: var(--bin); color: var(--bin-text); box-shadow: inset 0 0 0 .2vmin rgba(0, 0, 0, .12); transition: opacity .25s; }
-.station .bin .icon { width: 5.4vmin; height: 5.4vmin; }
-.station .bin-name { max-width: 100%; font-size: clamp(11px, 11cqw, 3.1vmin); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 5 4; }
-.station .bin.is-other { opacity: .28; }
-.station .arrow { position: absolute; left: 50%; bottom: calc(100% + .7vmin); width: 7vmin; height: 7vmin; margin-left: -3.5vmin; fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: square; stroke-linejoin: miter; animation: station-point .8s ease-in-out 5 alternate; }
+:is(.station, .desk) .binrow { display: grid; grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr)); gap: 1vmin; }
+:is(.station, .desk) .bin { container-type: inline-size; position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 17vmin; padding: 1.8vmin 1.8vmin 2.2vmin; border-radius: 1.2vmin 1.2vmin 0 0; background: var(--bin); color: var(--bin-text); box-shadow: inset 0 0 0 .2vmin rgba(0, 0, 0, .12); transition: opacity .25s; }
+:is(.station, .desk) .bin .icon { width: 5.4vmin; height: 5.4vmin; }
+:is(.station, .desk) .bin-name { max-width: 100%; font-size: clamp(11px, 11cqw, 3.1vmin); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 5 4; }
+:is(.station, .desk) .bin.is-other { opacity: .28; }
+:is(.station, .desk) .arrow { position: absolute; left: 50%; bottom: calc(100% + .7vmin); width: 7vmin; height: 7vmin; margin-left: -3.5vmin; fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: square; stroke-linejoin: miter; animation: station-point .8s ease-in-out 5 alternate; }
 @keyframes station-point { from { transform: translateY(-.7vmin); } to { transform: none; } }
 
 /* ---------- operator setup ---------- */
@@ -149,5 +149,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .station .arrow, .station .countdown { animation: none; }
+    :is(.station, .desk) .arrow, .station .countdown { animation: none; }
 }

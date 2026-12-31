@@ -1,32 +1,10 @@
 /* Phone layout ("Viewfinder"): full-screen camera, one shutter, the answer on a sheet. */
 (function () {
     const { html, render, useState, useEffect, useLayoutEffect, useRef } = window.htmPreact;
-    const HISTORY_KEY = 'easybin-next-history';
+    const BAR_COLORS = { phone: '#0b0d0f', light: '#f6f7f5', dark: '#101315' };
     const MAX_SIDE = 768;
     const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', it: 'Italiano', pt: 'Português' };
     const SURE_FROM = 0.6;
-
-    // ---- history, kept on this device --------------------------------------
-    function readHistory() {
-        try {
-            const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-            return Array.isArray(list) ? list.filter(e => e && Array.isArray(e.items) && e.items.length) : [];
-        } catch (_) {
-            return [];
-        }
-    }
-
-    function writeHistory(list) {
-        const kept = list.slice(0, window.AppConfig.MAX_HISTORY_ITEMS || 30);
-        // A full storage drops the oldest entries instead of losing the new one.
-        for (let n = kept.length; n >= 0; n--) {
-            try {
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(kept.slice(0, n)));
-                return kept.slice(0, n);
-            } catch (_) { /* try with one fewer */ }
-        }
-        return [];
-    }
 
     // ---- pictures ----------------------------------------------------------
     function shrink(source, width, height, max, quality) {
@@ -58,7 +36,7 @@
     async function thumbnail(dataUrl) {
         try {
             const image = await loadImage(dataUrl);
-            return shrink(image, image.naturalWidth, image.naturalHeight, 144, 0.6);
+            return shrink(image, image.naturalWidth, image.naturalHeight, 240, 0.6);
         } catch (_) {
             return '';
         }
@@ -93,6 +71,16 @@
             ? html`<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M20 2h8v11h6L24 24 14 13h6zM6 22h7l3 6h16l3-6h7v24H6z"/></svg>`
             : html`<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M6 9l5-4h26l5 4v4H6zM9 16h30l-4 26H13z"/><circle cx="15" cy="43" r="4"/><circle cx="33" cy="43" r="4"/></svg>`;
 
+    // An answer can take half a minute, so the text changes to show that it is still working.
+    function Patience({ t }) {
+        const [stage, setStage] = useState(0);
+        useEffect(() => {
+            const timers = [8000, 18000].map((ms, i) => setTimeout(() => setStage(i + 1), ms));
+            return () => timers.forEach(clearTimeout);
+        }, []);
+        return html`<p>${t(['wait1', 'wait2', 'wait3'][stage])}</p>`;
+    }
+
     // ---- modal sheet: the native dialog traps focus and handles Escape -----
     function Dialog({ title, closeLabel, onClose, children }) {
         const ref = useRef();
@@ -118,11 +106,12 @@
     }
 
     function App() {
-        const { store, binFor, scan, countryAt, phoneStrings } = window.EasyBin;
+        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
         const [settings, setSettings] = useState(() => store.settings());
+        const [view, setView] = useState(mode.current); // phone | desktop
         const [camera, setCamera] = useState('starting'); // starting | live | denied | none | error
         const [phase, setPhase] = useState('live'); // live | scanning | answer | problem
         const [result, setResult] = useState(null); // {items, picture, key}
@@ -130,8 +119,9 @@
         const [problem, setProblem] = useState(null); // {code, resetAt, picture}
         const [sheet, setSheet] = useState(null); // settings | history
         const [privacy, setPrivacy] = useState(false);
-        const [history, setHistory] = useState(readHistory);
+        const [history, setHistory] = useState(log.read);
         const [online, setOnline] = useState(navigator.onLine !== false);
+        const [mirrored, setMirrored] = useState(false);
         const [torch, setTorch] = useState({ supported: false, on: false });
         const [geo, setGeo] = useState(null);
         const [confirmClear, setConfirmClear] = useState(false);
@@ -150,6 +140,7 @@
         const busy = useRef(false);
         const wasAway = useRef(false);
 
+        const desktop = view === 'desktop';
         const { language, region } = settings;
         const t = (key, values) => phoneStrings.translate(language, key, values);
         const used = limit.used();
@@ -167,13 +158,15 @@
 
         async function startCamera() {
             stopCamera();
+            // People hold the item up to a desktop's webcam, and point a phone at it.
+            const facing = desktop ? 'user' : 'environment';
             const request = cameraRequest.current;
             if (!navigator.mediaDevices?.getUserMedia) return setCamera('none');
             setCamera('starting');
             try {
                 const media = await navigator.mediaDevices.getUserMedia({
                     audio: false,
-                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }
+                    video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } }
                 });
                 if (request !== cameraRequest.current) return media.getTracks().forEach(track => track.stop());
                 stream.current = media;
@@ -181,6 +174,8 @@
                 await video.current.play().catch(() => {});
                 const track = media.getVideoTracks()[0];
                 track.addEventListener('ended', () => stream.current === media && setCamera('error'));
+                // Like a mirror, where the camera looks at the person.
+                setMirrored((track.getSettings?.().facingMode || facing) === 'user');
                 setTorch({ supported: Boolean(track.getCapabilities?.().torch), on: false });
                 setCamera('live');
             } catch (error) {
@@ -222,6 +217,26 @@
 
         useEffect(() => { document.documentElement.lang = language; }, [language]);
 
+        // The window may change size; the answer and the camera stay.
+        useEffect(() => mode.watch(() => setView(mode.current())), []);
+
+        useEffect(() => {
+            document.documentElement.dataset.mode = view;
+            const dark = window.matchMedia('(prefers-color-scheme: dark)');
+            const paint = () => {
+                document.querySelector('meta[name="theme-color"]').content = BAR_COLORS[!desktop ? 'phone' : dark.matches ? 'dark' : 'light'];
+            };
+            paint();
+            dark.addEventListener('change', paint);
+            return () => dark.removeEventListener('change', paint);
+        }, [view]);
+
+        // What the old app has kept comes along.
+        useEffect(() => {
+            figures.backfill(log.read(), region);
+            log.importOld(thumbnail).then(list => list && setHistory(list));
+        }, []);
+
         useEffect(() => {
             const read = () => setInstallState(window.EasyBin.install.state());
             const unsubscribe = window.EasyBin.install.subscribe(read);
@@ -230,16 +245,16 @@
         }, []);
 
         // ---- scanning --------------------------------------------------
-        function fail(code, picture, resetAt = null) {
-            setProblem({ code, picture, resetAt });
+        function fail(code, picture, resetAt = null, mirror = false) {
+            setProblem({ code, picture, resetAt, mirror });
             setPhase('problem');
         }
 
-        async function send(picture) {
-            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', picture);
-            if (navigator.onLine === false) return fail('offline', picture);
+        async function send(picture, mirror = false) {
+            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', picture, null, mirror);
+            if (navigator.onLine === false) return fail('offline', picture, null, mirror);
             setProblem(null);
-            setResult({ picture, items: [] });
+            setResult({ picture, mirror, items: [] });
             setPhase('scanning');
             try {
                 const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL });
@@ -248,14 +263,15 @@
                 const known = items.filter(item => item.category !== 'unknown');
                 if (known.length) {
                     const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), thumb: await thumbnail(picture), items: known };
-                    setHistory(writeHistory([entry, ...readHistory()]));
+                    setHistory(log.add(entry));
+                    figures.record(known, region);
                     setScanned(true);
                 }
-                setResult({ picture, items });
+                setResult({ picture, mirror, items });
                 setIndex(0);
                 setPhase('answer');
             } catch (error) {
-                fail(error?.code || 'failed', picture, error?.resetAt);
+                fail(error?.code || 'failed', picture, error?.resetAt, mirror);
             }
         }
 
@@ -272,9 +288,9 @@
 
         const shoot = () => once(async () => {
             if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', null);
-            const view = video.current;
-            if (!view.videoWidth) return;
-            await send(shrink(view, view.videoWidth, view.videoHeight, MAX_SIDE, 0.8));
+            const live = video.current;
+            if (!live.videoWidth) return;
+            await send(shrink(live, live.videoWidth, live.videoHeight, MAX_SIDE, 0.8), mirrored);
         });
 
         const choose = () => {
@@ -285,7 +301,11 @@
         const picked = event => {
             const file = event.target.files[0];
             event.target.value = '';
-            if (!file) return;
+            if (file) sendFile(file);
+        };
+
+        function sendFile(file) {
+            if (limit.reached(config.FREE_SCANS_PER_DAY)) return fail('limit', null);
             once(async () => {
                 let picture;
                 try {
@@ -295,7 +315,7 @@
                 }
                 await send(picture);
             });
-        };
+        }
 
         const back = () => {
             setResult(null);
@@ -316,32 +336,51 @@
         }, [phase, result]);
 
         useLayoutEffect(() => {
+            const dialog = sheet || privacy || guide;
             const key = event => {
-                if (event.key === 'Escape' && !sheet && !privacy && !guide && (phase === 'answer' || phase === 'problem')) back();
+                if (dialog) return;
+                if (event.key === 'Escape' && (phase === 'answer' || phase === 'problem')) back();
+                if (!desktop || (event.key !== ' ' && event.key !== 'Enter') || event.repeat) return;
+                if (phase !== 'live' || camera !== 'live' || event.target.closest?.('button, a, input')) return;
+                event.preventDefault();
+                shoot();
             };
-            document.addEventListener('keydown', key);
-            return () => document.removeEventListener('keydown', key);
-        }, [phase, sheet, privacy, guide]);
+            // A picture can also be pasted or dropped on the page.
+            const take = (event, data) => {
+                const file = data?.files[0];
+                if (!file) return;
+                event.preventDefault();
+                if (!dialog && phase !== 'scanning') sendFile(file);
+            };
+            const paste = event => take(event, event.clipboardData);
+            const drop = event => take(event, event.dataTransfer);
+            const over = event => event.dataTransfer?.types.includes('Files') && event.preventDefault();
+            const events = { keydown: key, paste, drop, dragover: over };
+            for (const [name, listener] of Object.entries(events)) document.addEventListener(name, listener);
+            return () => {
+                for (const [name, listener] of Object.entries(events)) document.removeEventListener(name, listener);
+            };
+        });
 
         // ---- history ---------------------------------------------------
         const open = entry => {
             setSheet(null);
             setScanned(false);
             setProblem(null);
-            setResult({ picture: entry.thumb, items: entry.items });
+            setResult({ picture: entry.thumb, small: true, items: entry.items });
             setIndex(0);
             setPhase('answer');
         };
 
         const remove = id => {
-            setHistory(writeHistory(readHistory().filter(entry => entry.id !== id)));
+            setHistory(log.remove(id));
             // The button that had focus is gone; stay inside the dialog.
             document.querySelector('.phone dialog .close')?.focus();
         };
 
         const clear = () => {
             if (!confirmClear) return setConfirmClear(true);
-            setHistory(writeHistory([]));
+            setHistory(log.clear());
             setConfirmClear(false);
             document.querySelector('.phone dialog .close')?.focus();
         };
@@ -357,6 +396,12 @@
                 setGeo({ key: 'located', region: country });
             }, error => setGeo({ key: error.code === 1 ? 'geoDenied' : 'geoFailed' }),
             { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+        };
+
+        const pickView = code => {
+            mode.select(code);
+            setSettings(store.settings());
+            setView(mode.current());
         };
 
         // ---- install ---------------------------------------------------
@@ -447,14 +492,13 @@
                     </div>
                 </div>
                 <footer>
-                    ${code !== 'limit' && problem.picture && html`<button type="button" class="primary" onClick=${() => once(() => send(problem.picture))}>${t('tryAgain')}</button>`}
+                    ${code !== 'limit' && problem.picture && html`<button type="button" class="primary" onClick=${() => once(() => send(problem.picture, problem.mirror))}>${t('tryAgain')}</button>`}
                     <button type="button" class=${code === 'limit' ? 'primary' : 'secondary'} onClick=${back}>${t(code === 'limit' ? 'close' : 'newPicture')}</button>
                 </footer>
             </section>`;
         }
 
         function settingsSheet() {
-            const wide = window.matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
             return html`<${Dialog} title=${t('settings')} closeLabel=${t('close')} onClose=${() => setSheet(null)}>
                 <fieldset>
                     <legend>${t('language')}</legend>
@@ -472,10 +516,15 @@
                     <p class="status" role="status">${geo ? t(geo.key, { region: geo.region && t(geo.region) }) : ''}</p>
                     <p class="fine">${t('geoNote')}</p>
                 </fieldset>
+                <fieldset>
+                    <legend>${t('view')}</legend>
+                    <div class="choices three">${['auto', 'phone', 'desktop'].map(code => html`<label class="choice">
+                        <input type="radio" name="view" value=${code} checked=${code === mode.saved()} onChange=${() => pickView(code)} />
+                        <span>${t('view_' + code)}</span></label>`)}</div>
+                </fieldset>
                 <nav>
                     ${installState && html`<button type="button" class="row-link install-row" onClick=${install}><b>${t('installApp')}</b><small>${t('installText')}</small></button>`}
-                    ${wide && html`<p class="note">${t('stationWide')}</p>`}
-                    <a class="row-link" href="?mode=station"><b>${t('station')}</b><small>${t('stationText')}</small></a>
+                    <button type="button" class="row-link" onClick=${() => mode.select('station')}><b>${t('station')}</b><small>${t('stationText')}</small></button>
                     <a class="row-link" href="../"><b>${t('classic')}</b></a>
                     <button type="button" class="row-link" onClick=${() => setPrivacy(true)}><b>${t('privacy')}</b><small>${t('aiNote')}</small></button>
                 </nav>
@@ -483,25 +532,30 @@
         }
 
         function historySheet() {
+            const stats = window.Impact.load();
             const all = history.flatMap(entry => entry.items).map(item => ({ item, bin: binFor(item, region) }));
             const perBin = new Map();
             for (const { bin } of all) perBin.set(bin.id, { bin, count: (perBin.get(bin.id)?.count || 0) + 1 });
-            const diverted = all.filter(({ bin }) => !/-(residual|trash|unknown)$/.test(bin.id)).length;
-            const special = all.filter(({ bin }) => /-(battery|electronics|hazardous)$/.test(bin.id)).length;
+            const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
             const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
             return html`<${Dialog} title=${t('history')} closeLabel=${t('close')} onClose=${() => setSheet(null)}>
+                ${stats.items > 0 && html`<section class="impact" aria-labelledby="impact-title">
+                    <h3 id="impact-title">${t('impact')}</h3>
+                    <dl>
+                        <div><dt>${t('sorted')}</dt><dd data-stat="sorted">${number.format(stats.items)}</dd></div>
+                        <div><dt>${t('co2')}</dt><dd data-stat="co2">${number.format(stats.co2Kg)}</dd></div>
+                        <div><dt>${t('streak')}</dt><dd data-stat="streak">${number.format(stats.streak)}</dd></div>
+                    </dl>
+                    <ul class="milestones" aria-label=${t('milestones')}>${figures.milestones(stats).map(({ key, reached }) => html`<li class=${reached ? 'reached' : ''}>
+                        ${reached && html`<${Icon} name="check" />`}<span>${t(key)}</span><span class="sr">: ${t(reached ? 'reached' : 'notReached')}</span></li>`)}</ul>
+                    <p class="fine">${t('impactNote')}</p>
+                </section>`}
                 ${!history.length ? html`<p class="empty">${t('emptyHistory')}</p>` : html`
-                    <section class="impact" aria-labelledby="impact-title">
-                        <h3 id="impact-title">${t('impact')}</h3>
-                        <dl>
-                            <div><dt>${t('sorted')}</dt><dd data-stat="sorted">${all.length}</dd></div>
-                            <div><dt>${t('diverted')}</dt><dd data-stat="diverted">${diverted}</dd></div>
-                            <div><dt>${t('special')}</dt><dd data-stat="special">${special}</dd></div>
-                        </dl>
+                    <section class="kept" aria-labelledby="kept-title">
+                        <h3 id="kept-title">${t('kept')}</h3>
                         <ul class="bars">${[...perBin.values()].sort((a, b) => b.count - a.count).map(({ bin, count }) => html`<li>
                             <span>${bin.name[language]}</span><b>${count}</b>
                             <i aria-hidden="true"><i style=${{ width: `${100 * count / all.length}%`, background: bin.color }}></i></i></li>`)}</ul>
-                        <p class="fine">${t('impactNote')}</p>
                     </section>
                     <ul class="entries">${history.map(entry => {
                         const bin = binFor(entry.items[0], region);
@@ -532,23 +586,63 @@
             </${Dialog}>`;
         }
 
+        // ---- desktop: the camera on the left, this panel on the right ---
+        function howTo() {
+            return html`<section class="card howto-card" aria-labelledby="howto-title">
+                <div class="scroll"><div class="info">
+                    <h2 id="howto-title">${t('where')}</h2>
+                    <ol class="howto">${[['show', 'deskStep1'], ['still', 'deskStep2'], ['drop', 'deskStep3']].map(([icon, key]) => html`<li>
+                        <span aria-hidden="true"><${pieces.Icon} name=${icon} /></span><p>${t(key)}</p></li>`)}</ol>
+                </div></div>
+                <footer>
+                    <button type="button" class="primary check" ref=${primary} disabled=${camera !== 'live'} onClick=${shoot}>${t('check')}</button>
+                    <button type="button" class="secondary" onClick=${choose}>${t('choosePhoto')}</button>
+                    <p class="fine">${t('dropHint')}</p>
+                </footer>
+            </section>`;
+        }
+
+        const waiting = () => html`<section class="card waiting-card">
+            <div class="scroll"><div class="info">
+                <h2>${t('scanning')}</h2>
+                <span class="wait-bar" aria-hidden="true"><i></i></span>
+                <${Patience} t=${t} />
+            </div></div>
+        </section>`;
+
+        function bins() {
+            const shown = phase === 'answer' && result.items[Math.min(index, result.items.length - 1)];
+            const target = shown && shown.category !== 'unknown' ? binFor(shown, region) : null;
+            const row = binsFor(region).filter(bin => bin.kind === 'bin' || bin.id === target?.id);
+            return html`<${pieces.BinRow} bins=${row.map(bin => ({ ...bin, name: bin.name[language] }))} target=${target?.id} />`;
+        }
+
+        const settingsChip = html`<button type="button" class="chip settings" aria-haspopup="dialog" onClick=${() => openSheet('settings')}
+            aria-label=${t('openSettings', { region: t(region), language: LANGUAGE_NAMES[language] })}>
+            <${Icon} name="gear" /><span>${t(region)} · ${language.toUpperCase()}</span></button>`;
+        const quotaChip = html`<span class=${'chip quota' + (left ? '' : ' warn')} title=${t('leftLong', { n: left })}><span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span></span>`;
+        const privacyLink = html`<button type="button" class="privacy-link" aria-haspopup="dialog" onClick=${() => setPrivacy(true)}>${t('aiNote')} · <u>${t('privacy')}</u></button>`;
+
+        // A failed picture stays in view too.
+        const shownPicture = phase !== 'live' && (result?.picture ? result : phase === 'problem' && problem.picture ? problem : null);
         const resting = phase === 'live' || phase === 'scanning';
-        return html`<main class="phone" data-phase=${phase} data-camera=${camera}>
+        return html`<main class=${desktop ? 'phone desk' : 'phone'} data-phase=${phase} data-camera=${camera} data-mirrored=${mirrored ? 'yes' : 'no'}>
             <h1 class="sr">EasyBin</h1>
             <div class="view">
                 <video ref=${video} playsinline muted autoplay aria-hidden="true"></video>
-                ${result?.picture && phase !== 'live' && html`<img class="freeze" src=${result.picture} alt="" />`}
+                ${shownPicture && html`<img class=${'freeze' + (shownPicture.mirror ? ' mirror' : '') + (shownPicture.small ? ' small' : '')} src=${shownPicture.picture} alt="" />`}
+                ${desktop && cameraProblem && !shownPicture && html`<${Icon} name="camOff" />`}
                 ${resting && (camera === 'live' || phase === 'scanning') && html`<div class="reticle" aria-hidden="true"></div>`}
                 ${phase === 'scanning' && html`<div class="sweep" aria-hidden="true"></div>`}
             </div>
 
             <header class="top">
-                <button type="button" class="chip settings" aria-haspopup="dialog" onClick=${() => openSheet('settings')}
-                    aria-label=${t('openSettings', { region: t(region), language: LANGUAGE_NAMES[language] })}>
-                    <${Icon} name="gear" /><span>${t(region)} · ${language.toUpperCase()}</span></button>
+                ${desktop ? html`<span class="brand"><${pieces.Logo} />EasyBin</span>` : settingsChip}
                 <span class="spacer"></span>
                 ${torch.supported && resting && html`<button type="button" class="chip round torch" aria-pressed=${torch.on ? 'true' : 'false'} aria-label=${t(torch.on ? 'torchOff' : 'torchOn')} onClick=${toggleTorch}><${Icon} name="torch" /></button>`}
-                <span class=${'chip quota' + (left ? '' : ' warn')} title=${t('leftLong', { n: left })}><span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span></span>
+                ${quotaChip}
+                ${desktop && html`<button type="button" class="chip" aria-haspopup="dialog" onClick=${() => openSheet('history')}><${Icon} name="history" /><span>${t('history')}</span></button>`}
+                ${desktop && settingsChip}
             </header>
             ${!online && html`<p class="banner" role="status">${t('offlineBanner')}</p>`}
 
@@ -560,7 +654,11 @@
                 ${camera !== 'none' && html`<button type="button" class="secondary" onClick=${startCamera}>${t('retryCamera')}</button>`}
             </section>`}
 
-            ${resting && html`<div class=${'bottom' + (cameraProblem ? ' plain' : '')}>
+            ${desktop && phase === 'live' && !cameraProblem && howTo()}
+            ${desktop && phase === 'scanning' && waiting()}
+            ${desktop && html`<div class="bins">${privacyLink}${bins()}</div>`}
+
+            ${!desktop && resting && html`<div class=${'bottom' + (cameraProblem ? ' plain' : '')}>
                 <p class="hint">${hint}</p>
                 <div class="controls">
                     <button type="button" class="side" aria-haspopup="dialog" onClick=${() => openSheet('history')}><${Icon} name="history" /><span>${t('history')}</span></button>
@@ -570,7 +668,7 @@
                         <button type="button" class="side" disabled=${phase === 'scanning'} onClick=${choose}><${Icon} name="photo" /><span>${t('photo')}</span></button>`
                     : html`<span></span><span></span>`}
                 </div>
-                <button type="button" class="privacy-link" aria-haspopup="dialog" onClick=${() => setPrivacy(true)}>${t('aiNote')} · <u>${t('privacy')}</u></button>
+                ${privacyLink}
             </div>`}
 
             ${phase === 'answer' && answer()}

@@ -7,6 +7,7 @@ const AI = 'https://llm.endemicmedia.com/**';
 const PAGE = '/next/index.html?mode=phone';
 const NEXT = path.join(__dirname, '../next');
 const SHOTS = process.env.SHOTS_DIR;
+const SHELL = `eb-next-${fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8').match(/shell-v\d+/)[0]}`;
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
 const UA = {
@@ -137,7 +138,7 @@ test.describe('service worker', () => {
         });
         await expect.poll(async () => (await cached()).names).not.toContain('eb-next-shell-v0');
         const { names, urls } = await cached();
-        expect(names.sort()).toEqual(['easybin-static-v2.0', 'eb-next-shell-v1']);
+        expect(names.sort()).toEqual(['easybin-static-v2.0', SHELL]);
         expect(urls.length).toBeGreaterThan(20);
         expect(urls.filter(u => /llm\.endemicmedia|messages|README/.test(u))).toEqual([]);
     });
@@ -157,7 +158,7 @@ test.describe('service worker', () => {
         }));
         const { scopes, caches: names } = await state();
         expect(scopes).toEqual(['/', '/next/']);
-        expect(names).toContain('eb-next-shell-v1');
+        expect(names).toContain(SHELL);
         expect(names).toContain('easybin-static-v2.0');
     });
 });
