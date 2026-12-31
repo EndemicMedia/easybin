@@ -97,6 +97,11 @@ async function open(page, { settings, answer = [BOTTLE], respond, query = '', mi
     return { calls, errors };
 }
 
+// A station is a monitor: the phone project runs these tests at a monitor size too.
+test.beforeEach(async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 1280, height: 800 });
+});
+
 const station = page => page.locator('.station');
 const onScreen = (page, name, timeout = 10000) =>
     expect(station(page)).toHaveAttribute('data-screen', name, { timeout });
