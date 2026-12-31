@@ -3,7 +3,6 @@
     const { html, render, useState, useEffect, useLayoutEffect, useRef } = window.htmPreact;
     const BAR_COLORS = { phone: '#0b0d0f', light: '#f6f7f5', dark: '#101315' };
     const MAX_SIDE = 768;
-    const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', it: 'Italiano', pt: 'Português' };
     const SURE_FROM = 0.8;
     const isKnown = item => item.category !== 'unknown';
     // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
@@ -111,7 +110,7 @@
     }
 
     function App() {
-        const { store, binFor, packs, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
+        const { store, binFor, packs, scan, countryAt, i18n, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
@@ -151,7 +150,8 @@
 
         const desktop = view === 'desktop';
         const { language, region } = settings;
-        const t = (key, values) => phoneStrings.translate(language, key, values);
+        const t = (key, values) => i18n.t(`phone.${key}`, values, language);
+        const country = code => i18n.countryName(code, language);
         const unlimited = Boolean(window.Upgrade.activeKey());
         const limitReached = () => !unlimited && limit.reached(config.FREE_SCANS_PER_DAY);
         const left = unlimited ? Infinity : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
@@ -163,6 +163,7 @@
             const next = { ...settings, ...changes };
             try {
                 await packs.load(next.region, [next.language]);
+                if (!await i18n.load(next.language)) throw new Error(`No words for ${next.language}`);
             } catch (error) {
                 console.warn(error.message);
                 setLoadFailed(true);
@@ -240,7 +241,7 @@
             };
         }, []);
 
-        useEffect(() => { document.documentElement.lang = language; }, [language]);
+        useEffect(() => { i18n.apply(document.documentElement, language); }, [language]);
 
         // The window may change size; the answer and the camera stay.
         useEffect(() => mode.watch(() => setView(mode.current())), []);
@@ -455,7 +456,7 @@
         };
 
         const shareItem = async (item, bin) => {
-            const text = `${name(item)} → ${bin.name[language]} (${t(region)}).`;
+            const text = `${name(item)} → ${bin.name[language]} (${country(region)}).`;
             setSent({ state: await share.send(text), text });
         };
 
@@ -565,7 +566,7 @@
                         ${!unknown && !dirt && verdict(item)}
                         ${!unknown && html`<div class="actions">
                             <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
-                            <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: t(region) }))} target="_blank" rel="noopener noreferrer">
+                            <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: country(region) }))} target="_blank" rel="noopener noreferrer">
                                 <${Icon} name="search" />${t('localRules')}</a>
                         </div>
                         <p class="status" role="status">${{ copied: t('shareCopied'), failed: t('shareFailed') }[sent?.state] || ''}</p>
@@ -625,16 +626,16 @@
                     <legend>${t('language')}</legend>
                     <div class="choices">${store.LANGUAGES.map(code => html`<label class="choice" lang=${code}>
                         <input type="radio" name="language" value=${code} checked=${code === language} onChange=${() => choose({ language: code })} />
-                        <span>${LANGUAGE_NAMES[code]}</span></label>`)}</div>
+                        <span>${i18n.LANGUAGES[code]}</span></label>`)}</div>
                 </fieldset>
                 <fieldset>
                     <legend>${t('region')}</legend>
                     <div class="choices">${packs.ids().map(code => html`<label class="choice">
                         <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); choose({ region: code }); }} />
-                        <span>${t(code)}</span></label>`)}</div>
+                        <span>${country(code)}</span></label>`)}</div>
                     <p class="fine">${t('regionNote')}</p>
                     <button type="button" class="secondary locate" disabled=${geo?.pending} onClick=${locate}><${Icon} name="pin" />${t('locate')}</button>
-                    <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && t(geo.region) }) : ''}</p>
+                    <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && country(geo.region) }) : ''}</p>
                     <p class="fine">${t('geoNote')}</p>
                 </fieldset>
                 <fieldset>
@@ -757,8 +758,8 @@
         }
 
         const settingsChip = html`<button type="button" class="chip settings" aria-haspopup="dialog" onClick=${() => openSheet('settings')}
-            aria-label=${t('openSettings', { region: t(region), language: LANGUAGE_NAMES[language] })}>
-            <${Icon} name="gear" /><span>${t(region)} · ${language.toUpperCase()}</span></button>`;
+            aria-label=${t('openSettings', { region: country(region), language: i18n.LANGUAGES[language] })}>
+            <${Icon} name="gear" /><span>${country(region)} · ${language.toUpperCase()}</span></button>`;
         const quotaChip = html`<span class=${'chip quota' + (left ? '' : ' warn')} title=${unlimited ? '' : t('leftLong', { n: left })}>${unlimited ? t('unlimited')
             : html`<span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span>`}</span>`;
         const privacyLink = html`<button type="button" class="privacy-link" aria-haspopup="dialog" onClick=${() => setPrivacy(true)}>${t('aiNote')} · <u>${t('privacy')}</u></button>`;

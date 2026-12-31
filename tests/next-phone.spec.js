@@ -528,8 +528,15 @@ test.describe('settings, location, privacy', () => {
     test('every string exists in all four languages', async ({ page }) => {
         await mockAI(page);
         await open(page);
-        const bad = await page.evaluate(() => Object.entries(window.EasyBin.phoneStrings.TEXT)
-            .filter(([, v]) => v.length !== 4 || v.some(s => !s)).map(([k]) => k));
+        const bad = await page.evaluate(async () => {
+            const { i18n } = window.EasyBin;
+            const words = await Promise.all(['en', 'de', 'it', 'pt'].map(async code => (await fetch(`i18n/${code}.json`)).json()));
+            const missing = Object.keys(words[0]).filter(key => words.some(catalogue => !catalogue[key]));
+            // And the app shows each language in its own words.
+            const shown = [];
+            for (const code of ['en', 'de', 'it', 'pt']) shown.push(await i18n.load(code) && i18n.t('phone.close', {}, code));
+            return [...missing, ...(new Set(shown).size === 4 ? [] : ['same words for two languages', ...shown])];
+        });
         expect(bad).toEqual([]);
     });
 

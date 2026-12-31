@@ -3,7 +3,6 @@ const os = require('os');
 const path = require('path');
 const i18n = require('../../next/i18n/i18n.js');
 const { check } = require('../../next/i18n/check.js');
-const { extract, merge, write } = require('../../next/i18n/extract.js');
 
 const FOLDER = path.join(__dirname, '../../next/i18n');
 const NEXT = path.join(__dirname, '../../next');
@@ -213,40 +212,25 @@ describe('the catalogues', () => {
     });
 });
 
-describe('extraction', () => {
-    const sources = () => {
-        const window = {};
-        for (const file of ['phone/strings.js', 'station/strings.js']) {
-            new Function('window', fs.readFileSync(path.join(NEXT, file), 'utf8'))(window);
-        }
-        return window.EasyBin;
-    };
+describe('the screens and the catalogues', () => {
+    const source = file => fs.readFileSync(path.join(NEXT, file), 'utf8');
+    const english = Object.keys(JSON.parse(source('i18n/en.json'))).filter(key => key !== '@meta');
+    const screens = { phone: source('phone/app.js'), station: source('station/app.js') };
+    const named = screen => [...screens[screen].matchAll(/\bt\('([\w]+)'/g)].map(found => `${screen}.${found[1]}`)
+        .filter(key => !/^phone\.(cat|rated|view)_$/.test(key)); // completed by a code
 
-    test('loses no text of the phone and station screens', () => {
-        const { phoneStrings, stationStrings } = sources();
-        const words = extract(NEXT);
-        ['en', 'de', 'it', 'pt'].forEach((language, index) => {
-            const phone = Object.entries(phoneStrings.TEXT).map(([key, entry]) => [`phone.${key}`, entry[index]]);
-            const station = Object.entries(stationStrings[language]).map(([key, text]) => [`station.${key}`, text]);
-            expect(words[language]).toEqual(Object.fromEntries([...phone, ...station]));
+    test.each(Object.keys(screens))('every word the %s asks for exists', screen => {
+        expect(named(screen).length).toBeGreaterThan(30);
+        expect(named(screen).filter(key => !english.includes(key))).toEqual([]);
+    });
+
+    test('no word is left that nothing uses', () => {
+        const everything = Object.values(screens).join('\n') + source('core/figures.js');
+        const unused = english.filter(key => {
+            const word = key.replace(/^\w+\./, '');
+            const stem = word.replace(/_.*$/, '_').replace(/(Title|Text)$/, '');
+            return ![word, stem].some(name => everything.includes(`'${name}`) || everything.includes(`${name}:`) || everything.includes(`${name},`));
         });
-    });
-
-    test('can be repeated with the same result', () => {
-        const folder = folderWith({});
-        const read = () => fs.readdirSync(folder).sort().map(f => fs.readFileSync(path.join(folder, f), 'utf8'));
-        write(NEXT, folder);
-        const first = read();
-        write(NEXT, folder);
-        expect(read()).toEqual(first);
-        expect(check(folder).errors).toEqual([]);
-    });
-
-    test('keeps plural forms and own keys, and drops the person mark from changed words', () => {
-        const old = { ...meta('person'), items: { one: '1', other: '{n}' }, a: 'A', own: 'mine' };
-        expect(merge('de', { items: '{n}', a: 'A' }, old)).toEqual(old);
-        expect(merge('de', { items: '{n}', a: 'B' }, old)).toEqual({ ...old, ...meta('machine'), a: 'B' });
-        expect(merge('de', { a: 'A', b: 'new' }, old)['@meta'].status).toBe('machine');
-        expect(merge('de', { a: 'A' })['@meta'].status).toBe('machine');
+        expect(unused).toEqual([]);
     });
 });

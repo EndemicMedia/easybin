@@ -10,8 +10,7 @@
     const CAMERA_RETRY_MS = 5000;
     const HOLD_SETUP_MS = 2000;
     const PATIENCE_MS = [8000, 18000]; // answers take 4 to 26 seconds
-    const LANGUAGE_LABELS = { en: 'English', de: 'Deutsch', it: 'Italiano', pt: 'Português' };
-    const REGION_LABELS = { us: 'USA', de: 'Deutschland', it: 'Italia', br: 'Brasil' };
+    const say = language => (key, values) => EasyBin.i18n.t(`station.${key}`, values, language);
 
     const { Icon, Logo, BinRow, binIcon } = EasyBin.pieces;
 
@@ -192,11 +191,11 @@
 
     function HowTo({ t, holding, button }) {
         const { html } = window.htmPreact;
-        return html`<${Panel} kind="howto" fitKey=${t}>
-            <h1>${t.title}</h1>
-            <p class="sub">${t.sub}</p>
+        return html`<${Panel} kind="howto" fitKey=${t('title')}>
+            <h1>${t('title')}</h1>
+            <p class="sub">${t('sub')}</p>
             <ol class=${holding ? 'at-step-2' : ''}>
-                ${[['show', t.step1], ['still', t.step2], ['drop', t.step3]].map(([icon, text]) => html`<li>
+                ${[['show', t('step1')], ['still', t('step2')], ['drop', t('step3')]].map(([icon, text]) => html`<li>
                     <${Icon} name=${icon}/><span>${text}</span>
                 </li>`)}
             </ol>
@@ -222,7 +221,7 @@
             const timers = PATIENCE_MS.map((ms, i) => setTimeout(() => setStage(i + 1), ms));
             return () => timers.forEach(clearTimeout);
         }, []);
-        return html`<${Message} icon="looking" title=${t.taken} text=${[t.takenText, t.stillLooking, t.longLooking][stage]}/>`;
+        return html`<${Message} icon="looking" title=${t('taken')} text=${[t('takenText'), t('stillLooking'), t('longLooking')][stage]}/>`;
     }
 
     function Answer({ result, language, region, t }) {
@@ -234,17 +233,17 @@
         const look = here || { color: item.bin.color, textColor: item.bin.textColor };
         return html`<${Panel} kind=${here ? 'answer' : 'answer elsewhere'} role="status" fitKey=${`${language} ${name}`}
                 look=${`--answer:${look.color};--answer-text:${look.textColor};--longest:${longest}`}>
-            ${!here && html`<p class="not-here">${t.notHere}</p>`}
+            ${!here && html`<p class="not-here">${t('notHere')}</p>`}
             <div class="where">
                 <${Icon} name=${binIcon(item.bin.id)}/>
-                <p class="lead">${here ? t.putIn : t.takeTo}</p>
+                <p class="lead">${here ? t('putIn') : t('takeTo')}</p>
             </div>
             <h1 class="bin-title">${name}</h1>
             <ul class="steps">
                 ${item.bin.steps.slice(0, 3).map(step => html`<li>${step[language]}</li>`)}
             </ul>
             ${dirt && html`<p class="tip">${dirt.advice[language]}</p>`}
-            ${others.length > 0 && html`<p class="also">${t.also}: ${others.map(o => `${o.name} → ${o.bin}`).join(', ')}</p>`}
+            ${others.length > 0 && html`<p class="also">${t('also')}: ${others.map(o => `${o.name} → ${o.bin}`).join(', ')}</p>`}
             <span class="countdown" style=${`animation-duration:${ANSWER_MS}ms`}></span>
         <//>`;
     }
@@ -263,7 +262,7 @@
         const { html, useState, useEffect } = window.htmPreact;
         const [draft, setDraft] = useState(config);
         const [cameras, setCameras] = useState([]);
-        const t = EasyBin.stationStrings[config.language];
+        const t = say(config.language);
         const entries = binEntries(draft, draft.region);
         const change = changes => setDraft(current => ({ ...current, ...changes }));
 
@@ -300,49 +299,49 @@
 
         return html`<form class="setup" role="dialog" aria-labelledby="setup-title"
                 onSubmit=${event => { event.preventDefault(); if (enabled.length) onSave(draft); }}>
-            <header><h1 id="setup-title">${t.setup}</h1></header>
+            <header><h1 id="setup-title">${t('setup')}</h1></header>
             <div class="setup-body">
                 <div class="fields">
-                    <${Preview} stream=${stream} label=${t.preview}/>
-                    <label>${t.camera}
+                    <${Preview} stream=${stream} label=${t('preview')}/>
+                    <label>${t('camera')}
                         <select name="camera" value=${draft.cameraId} onChange=${e => { change({ cameraId: e.target.value }); onCamera(e.target.value); }}>
-                            <option value="">${t.anyCamera}</option>
-                            ${cameras.map((c, i) => html`<option value=${c.deviceId}>${c.label || `${t.camera} ${i + 1}`}</option>`)}
+                            <option value="">${t('anyCamera')}</option>
+                            ${cameras.map((c, i) => html`<option value=${c.deviceId}>${c.label || `${t('camera')} ${i + 1}`}</option>`)}
                         </select></label>
-                    <label>${t.region}
+                    <label>${t('region')}
                         <select name="region" value=${draft.region} onChange=${e => pickRegion(e.target.value)}>
-                            ${EasyBin.packs.ids().map(r => html`<option value=${r}>${REGION_LABELS[r]}</option>`)}
+                            ${EasyBin.packs.ids().map(r => html`<option value=${r}>${EasyBin.i18n.countryName(r, config.language)}</option>`)}
                         </select></label>
-                    <label>${t.language}
+                    <label>${t('language')}
                         <select name="language" value=${draft.language} onChange=${e => change({ language: e.target.value })}>
-                            ${EasyBin.store.LANGUAGES.map(l => html`<option value=${l}>${LANGUAGE_LABELS[l]}</option>`)}
+                            ${EasyBin.store.LANGUAGES.map(l => html`<option value=${l}>${EasyBin.i18n.LANGUAGES[l]}</option>`)}
                         </select></label>
                     <label class="check"><input type="checkbox" name="auto" checked=${draft.autoCapture}
-                        onChange=${e => change({ autoCapture: e.target.checked })}/> ${t.auto}</label>
-                    <label>${t.sensitivity}
+                        onChange=${e => change({ autoCapture: e.target.checked })}/> ${t('auto')}</label>
+                    <label>${t('sensitivity')}
                         <select name="sensitivity" value=${draft.sensitivity} disabled=${!draft.autoCapture}
                                 onChange=${e => change({ sensitivity: e.target.value })}>
-                            ${['low', 'medium', 'high'].map(s => html`<option value=${s}>${t[s]}</option>`)}
+                            ${['low', 'medium', 'high'].map(s => html`<option value=${s}>${t(s)}</option>`)}
                         </select></label>
-                    <button type="button" class="secondary" onClick=${fullscreen}>${t.fullscreen}</button>
-                    <button type="button" class="secondary" onClick=${() => EasyBin.mode.select('auto')}>${t.leave}</button>
+                    <button type="button" class="secondary" onClick=${fullscreen}>${t('fullscreen')}</button>
+                    <button type="button" class="secondary" onClick=${() => EasyBin.mode.select('auto')}>${t('leave')}</button>
                 </div>
                 <fieldset aria-labelledby="setup-bins">
-                    <h2 id="setup-bins">${t.bins}</h2>
-                    <p>${t.binsHelp}</p>
+                    <h2 id="setup-bins">${t('bins')}</h2>
+                    <p>${t('binsHelp')}</p>
                     <ul class="bin-editor">
                         ${entries.map((entry, i) => {
                             const look = styled(entry, draft.language);
                             return html`<li key=${entry.id} data-bin=${entry.id}>
                                 <label class="check"><input type="checkbox" checked=${entry.enabled}
-                                    onChange=${e => edit(i, { enabled: e.target.checked })}/> ${t.use}</label>
-                                <input type="color" aria-label=${`${t.colour}: ${look.name}`} value=${look.color.toLowerCase()}
+                                    onChange=${e => edit(i, { enabled: e.target.checked })}/> ${t('use')}</label>
+                                <input type="color" aria-label=${`${t('colour')}: ${look.name}`} value=${look.color.toLowerCase()}
                                     onInput=${e => edit(i, { color: e.target.value })}/>
-                                <input type="text" maxlength="40" aria-label=${`${t.name}: ${entry.base.name[draft.language]}`}
+                                <input type="text" maxlength="40" aria-label=${`${t('name')}: ${entry.base.name[draft.language]}`}
                                     placeholder=${entry.base.name[draft.language]} value=${entry.name || ''}
                                     onInput=${e => edit(i, { name: e.target.value })}/>
-                                <button type="button" class="move" data-move="left" aria-label=${`${t.left}: ${look.name}`} disabled=${i === 0} onClick=${() => move(i, -1)}>↑</button>
-                                <button type="button" class="move" data-move="right" aria-label=${`${t.right}: ${look.name}`} disabled=${i === entries.length - 1} onClick=${() => move(i, 1)}>↓</button>
+                                <button type="button" class="move" data-move="left" aria-label=${`${t('left')}: ${look.name}`} disabled=${i === 0} onClick=${() => move(i, -1)}>↑</button>
+                                <button type="button" class="move" data-move="right" aria-label=${`${t('right')}: ${look.name}`} disabled=${i === entries.length - 1} onClick=${() => move(i, 1)}>↓</button>
                             </li>`;
                         })}
                     </ul>
@@ -350,10 +349,10 @@
             </div>
             <footer>
                 <${BinRow} bins=${enabled}/>
-                ${!enabled.length && html`<p class="need" role="alert">${t.needBin}</p>`}
+                ${!enabled.length && html`<p class="need" role="alert">${t('needBin')}</p>`}
                 <div class="actions">
-                    <button type="button" class="secondary" onClick=${onCancel}>${t.cancel}</button>
-                    <button type="submit" class="primary" disabled=${!enabled.length}>${t.save}</button>
+                    <button type="button" class="secondary" onClick=${onCancel}>${t('cancel')}</button>
+                    <button type="submit" class="primary" disabled=${!enabled.length}>${t('save')}</button>
                 </div>
             </footer>
         </form>`;
@@ -380,7 +379,7 @@
         const { status: camera, stream } = useCamera(videoRef, previewId === null ? config.cameraId : previewId);
         const presenceRef = useRef(null);
         if (!presenceRef.current) presenceRef.current = EasyBin.presence.createPresence({ sensitivity: config.sensitivity });
-        const t = EasyBin.stationStrings[language];
+        const t = say(language);
 
         const screen = setupOpen ? 'setup'
             : phase.name === 'answer' || phase.name === 'unsure' ? phase.name
@@ -485,7 +484,7 @@
         }, [language, config.language, phase.name]);
 
         useEffect(() => {
-            document.documentElement.lang = language;
+            EasyBin.i18n.apply(document.documentElement, language);
         }, [language]);
 
         useEffect(() => {
@@ -557,22 +556,22 @@
             result = {
                 item,
                 here: at(item),
-                others: rest.map(other => ({ name: other.name, bin: at(other) ? at(other).name : `${other.bin.name[language]} (${t.notHere})` }))
+                others: rest.map(other => ({ name: other.name, bin: at(other) ? at(other).name : `${other.bin.name[language]} (${t('notHere')})` }))
             };
         }
         const canCheck = ['idle', 'hold', 'unsure', 'busy', 'failed'].includes(screen);
         // The picture that is judged replaces the live camera until the answer goes away.
         const picture = screen === 'looking' || screen === 'answer' ? phase.picture : null;
         const messages = {
-            unsure: [t.unsure, t.unsureText],
-            offline: [t.offline, t.offlineText],
-            busy: [t.busy, t.busyText],
-            failed: [t.failed, t.failedText],
-            limit: [t.limit, t.limitText],
-            noCamera: [t.noCamera, t.noCameraText]
+            unsure: [t('unsure'), t('unsureText')],
+            offline: [t('offline'), t('offlineText')],
+            busy: [t('busy'), t('busyText')],
+            failed: [t('failed'), t('failedText')],
+            limit: [t('limit'), t('limitText')],
+            noCamera: [t('noCamera'), t('noCameraText')]
         };
         const button = canCheck && html`<button type="button" class="check-button" disabled=${camera !== 'ready'}
-            onClick=${event => { event.currentTarget.blur(); capture(); }}>${t.check}</button>`;
+            onClick=${event => { event.currentTarget.blur(); capture(); }}>${t('check')}</button>`;
 
         return html`<div class="station" data-screen=${screen}>
             <header class="top" inert=${setupOpen}>
@@ -583,22 +582,22 @@
                 <nav class="languages" aria-label="Language">
                     ${EasyBin.store.LANGUAGES.map(code => html`<button type="button" lang=${code} data-lang=${code}
                         aria-pressed=${code === language ? 'true' : 'false'}
-                        onClick=${event => { setLanguage(code); event.currentTarget.blur(); }}>${LANGUAGE_LABELS[code]}</button>`)}
+                        onClick=${event => { setLanguage(code); event.currentTarget.blur(); }}>${EasyBin.i18n.LANGUAGES[code]}</button>`)}
                 </nav>
             </header>
             <main inert=${setupOpen}>
                 <div class="camera">
-                    <video ref=${videoRef} autoplay muted playsinline aria-label=${t.preview}></video>
+                    <video ref=${videoRef} autoplay muted playsinline aria-label=${t('preview')}></video>
                     ${screen === 'noCamera' && html`<div class="no-picture"><${Icon} name="noCamera"/></div>`}
-                    ${picture && html`<img class="frozen" src=${picture} alt=${t.taken}/>`}
+                    ${picture && html`<img class="frozen" src=${picture} alt=${t('taken')}/>`}
                     ${canCheck && html`<svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                         <path d="M1 13V1h9M90 1h9v12M99 87v12h-9M10 99H1V87"/></svg>`}
                     ${screen === 'hold' && html`<div class="plate" role="status">
-                        <h2>${t.hold}</h2>
+                        <h2>${t('hold')}</h2>
                         <span class="bar"><span style=${`transform:scaleX(${hold.toFixed(2)})`}></span></span>
                     </div>`}
                     ${screen === 'looking' && html`<div class="plate" role="status">
-                        <h2>${t.looking}</h2>
+                        <h2>${t('looking')}</h2>
                         <span class="bar"><span class="waiting"></span></span>
                     </div>`}
                     ${result && html`<p class="plate item-name">${result.item.name}</p>`}
@@ -609,7 +608,7 @@
                 ${messages[screen] && html`<${Message} key=${screen} icon=${screen} title=${messages[screen][0]} text=${messages[screen][1]} button=${button}/>`}
             </main>
             ${screen !== 'setup' && html`<footer class="bottom">
-                <p class="notice">${canCheck || screen === 'looking' ? t.notice : ''}</p>
+                <p class="notice">${canCheck || screen === 'looking' ? t('notice') : ''}</p>
                 <${BinRow} bins=${bins} target=${result && result.here ? result.here.id : null}/>
             </footer>`}
             ${setupOpen && html`<${Setup} config=${config} stream=${stream} onCamera=${setPreviewId} onSave=${save} onCancel=${closeSetup}/>`}

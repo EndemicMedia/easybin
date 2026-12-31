@@ -1,7 +1,7 @@
 /* Settings shared by both layouts. Stored in this browser only. */
 (function () {
     const KEY = 'easybin-next-settings';
-    const LANGUAGES = ['en', 'de', 'it', 'pt'];
+    const { SHIPPED: LANGUAGES } = typeof module !== 'undefined' && module.exports ? require('../i18n/i18n.js') : window.EasyBin.i18n;
     const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br' };
 
     // First guess from the browser locale, for example "pt-BR" or "de".

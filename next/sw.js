@@ -4,7 +4,7 @@
  * so these caches must use another prefix.
  */
 const PREFIX = 'eb-next-';
-const CACHE = PREFIX + 'shell-v5';
+const CACHE = PREFIX + 'shell-v6';
 
 // Every file the page needs, relative to this one. tests/next-install.spec.js checks index.html against it.
 const SHELL = [
@@ -18,6 +18,11 @@ const SHELL = [
     '../src/js/daily-limit.js',
     '../src/js/impact.js',
     '../src/js/upgrade.js',
+    'i18n/i18n.js',
+    'i18n/de.json',
+    'i18n/en.json',
+    'i18n/it.json',
+    'i18n/pt.json',
     'core/packs.js',
     'data/countries.json',
     'data/countries/br.json',
@@ -38,11 +43,9 @@ const SHELL = [
     'core/figures.js',
     'shared/share.js',
     'shared/pieces.js',
-    'phone/strings.js',
     'phone/app.js',
     'phone/style.css',
     'phone/desk.css',
-    'station/strings.js',
     'station/presence.js',
     'station/app.js',
     'station/style.css',
