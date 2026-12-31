@@ -12,8 +12,8 @@
     const DEFAULTS = {
         endpoint: 'https://llm.endemicmedia.com/v1/messages',
         model: 'deepseek-v4.1-flash',
-        maxTokens: 5000,
-        timeoutMs: 45000,
+        maxTokens: 1500,
+        timeoutMs: 30000,
         retryDelayMs: 1500
     };
 
@@ -35,11 +35,13 @@
             max_tokens: maxTokens,
             thinking: { type: 'disabled' },
             metadata: { language },
+            // Apart from the photo: Relay caches it, and text in the photo cannot pass for it.
+            system: core().buildPrompt(language),
             messages: [{
                 role: 'user',
                 content: [
                     { type: 'image', source: { type: 'base64', media_type: match[1], data: match[2] } },
-                    { type: 'text', text: core().buildPrompt(language) }
+                    { type: 'text', text: 'What is being thrown away?' }
                 ]
             }]
         };
@@ -114,7 +116,7 @@
             throw new ScanError('failed', error.message);
         }
         // The layouts can always rely on at least one item.
-        if (!items.length) items = [{ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, tip: '' }];
+        if (!items.length) items = [{ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, why: '' }];
         return { items: items.map(item => ({ ...item, bin: binFor(item, settings.region) })) };
     }
 

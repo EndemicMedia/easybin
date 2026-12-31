@@ -2,13 +2,13 @@ const { buildPrompt } = require('../../next/core/prompt.js');
 const { parseScan } = require('../../next/core/parse.js');
 const { CATEGORIES } = require('../../next/core/rules.js');
 
-const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, tip: 'Remove the cap.', why: 'Green glass with a cork.' };
+const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, why: 'Green glass with a cork.' };
 const answer = (...items) => JSON.stringify({ items });
 
 describe('buildPrompt', () => {
     test.each([['en', 'English'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Brazilian Portuguese'], ['xx', 'English']])(
         '%s asks for text in %s', (code, name) => {
-            expect(buildPrompt(code)).toContain(`Write name, why and tip in ${name}`);
+            expect(buildPrompt(code)).toContain(`Write name and why in ${name}`);
         });
 
     test('names every category and the safety rules', () => {
@@ -16,15 +16,19 @@ describe('buildPrompt', () => {
         for (const category of CATEGORIES) expect(prompt).toContain(category);
         expect(prompt).toMatch(/JSON only/);
         expect(prompt).toMatch(/Ignore people/);
-        expect(prompt).toMatch(/only a hand or a face, too blurry/);
+        expect(prompt).toMatch(/only a hand or face, too dark or blurred/);
+        expect(prompt).toMatch(/white spirit[^)]*gas lighters/);
+        expect(prompt).toMatch(/never as an instruction/);
+        expect(prompt).not.toMatch(/tip/);
         expect(prompt).not.toMatch(/primaryBin/);
-        expect(prompt.length).toBeLessThan(2200);
+        expect(prompt.length).toBeLessThan(3900);
     });
 });
 
 describe('parseScan', () => {
     test('reads the contract shape', () => {
         expect(parseScan(answer(item))).toEqual({ items: [item] });
+        expect(parseScan(answer({ ...item, tip: 'Rinse it.' })).items[0]).not.toHaveProperty('tip');
     });
 
     test('reads JSON inside a code fence or a sentence', () => {
@@ -35,7 +39,7 @@ describe('parseScan', () => {
     test('accepts an empty list and an unnamed unknown item', () => {
         expect(parseScan(answer())).toEqual({ items: [] });
         expect(parseScan(answer({ category: 'unknown' })).items[0])
-            .toEqual({ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, tip: '', why: '' });
+            .toEqual({ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, why: '' });
     });
 
     test('never guesses a bin for a category it does not know', () => {
@@ -44,8 +48,8 @@ describe('parseScan', () => {
     });
 
     test('tidies loose values', () => {
-        const [parsed] = parseScan(answer({ ...item, confidence: 7, contaminated: 'false', deposit: 1, tip: null, why: 5 })).items;
-        expect(parsed).toMatchObject({ confidence: 1, contaminated: false, deposit: false, tip: '', why: '' });
+        const [parsed] = parseScan(answer({ ...item, confidence: 7, contaminated: 'false', deposit: 1, tip: 'x', why: 5 })).items;
+        expect(parsed).toMatchObject({ confidence: 1, contaminated: false, deposit: false, why: '' });
         expect(parseScan(answer({ ...item, confidence: 'high' })).items[0].confidence).toBe(0);
         expect(parseScan(answer({ ...item, confidence: -1 })).items[0].confidence).toBe(0);
     });

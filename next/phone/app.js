@@ -4,7 +4,7 @@
     const BAR_COLORS = { phone: '#0b0d0f', light: '#f6f7f5', dark: '#101315' };
     const MAX_SIDE = 768;
     const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', it: 'Italiano', pt: 'Português' };
-    const SURE_FROM = 0.6;
+    const SURE_FROM = 0.8;
     const isKnown = item => item.category !== 'unknown';
     // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
     const CORRECTIONS = ['plastic', 'wrapper', 'deposit', 'glass', 'metal', 'carton', 'paper', 'cardboard', 'organic', 'battery',
@@ -111,7 +111,7 @@
     }
 
     function App() {
-        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share } = window.EasyBin;
+        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
@@ -426,10 +426,16 @@
             const deposit = choice === 'deposit';
             const right = {
                 ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit,
-                contaminated: false, confidence: 1, tip: '', why: '', rated: 'corrected'
+                contaminated: false, dirty: false, confidence: 1, why: '', rated: 'corrected'
             };
             figures.correct(item, right, region);
             change(right);
+        };
+
+        const answerDirt = (item, dirty) => {
+            const after = { ...item, dirty };
+            figures.correct(item, after, region);
+            change(after);
         };
 
         const shareItem = async (item, bin) => {
@@ -504,6 +510,7 @@
             const item = result.items[Math.min(index, result.items.length - 1)];
             const bin = binFor(item, region);
             const unknown = item.category === 'unknown';
+            const dirt = dirtCheck(item, region); // asked first, because the bin depends on it
             const binName = bin.name[language];
             const longest = Math.max(...binName.split(/\s+|(?<=-)/).map(word => word.length));
             const steps = bin.steps.map(step => step[language]);
@@ -530,11 +537,15 @@
                             ${!unknown && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
                         ${item.why && html`<p class="why">${item.why}</p>`}
+                        ${dirt && html`<div class="verdict dirt" role="group" aria-labelledby="dirt-title">
+                            <span id="dirt-title">${dirt.question[language]}</span>
+                            <button type="button" class="secondary" onClick=${() => answerDirt(item, false)}>${t('yes')}</button>
+                            <button type="button" class="secondary" onClick=${() => answerDirt(item, true)}>${t('no')}</button>
+                        </div>`}
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
-                        ${item.tip && html`<p class="note"><b>${t('tip')}:</b> ${item.tip}</p>`}
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
                         ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
-                        ${!unknown && verdict(item)}
+                        ${!unknown && !dirt && verdict(item)}
                         ${!unknown && html`<div class="actions">
                             <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
                             <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: t(region) }))} target="_blank" rel="noopener noreferrer">

@@ -58,5 +58,8 @@ Downloads were made one batch at a time, slowly, with a generic user agent. Tras
   is only stated by the uploader. Their source pages are in `manifest.json`.
 - There are no drink-carton or hazardous-waste photos yet.
 - `results.json` is the last run of `npm run eval` (2026-12-31): right bin
-  us 53/55, de 52/55, it 53/55, br 53/55. The prompt was tuned against this set
-  and seven labels were corrected, so expect less on new photos.
+  us 54/55, de 54/55, it 55/55, br 54/55. Nine photos failed with a service
+  error (500/503) and were asked a second time. The prompt was tuned against
+  this set and some labels were corrected, so expect less on new photos: 44
+  photos it was not tuned on gave 42/44 in every region.
+- `cardboard-02` shows clear film on cardboard, so its label accepts both.

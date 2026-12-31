@@ -1,4 +1,4 @@
-const { CATEGORIES, REGIONS, binFor, binsFor } = require('../../next/core/rules.js');
+const { CATEGORIES, REGIONS, binFor, binsFor, dirtCheck } = require('../../next/core/rules.js');
 
 const LANGUAGES = ['en', 'de', 'it', 'pt'];
 const own = ['battery', 'electronics', 'hazardous', 'textile'];
@@ -53,19 +53,20 @@ test.each(REGIONS)('%s never puts batteries, electronics or hazardous waste in a
     }
 });
 
-test.each(REGIONS)('%s sends soiled material to residual waste', region => {
+test.each(REGIONS)('%s sends material to residual waste once a person says it is dirty', region => {
     for (const category of ['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'textile']) {
-        const bin = binFor({ category, contaminated: true }, region);
+        expect(binFor({ category, contaminated: true }, region).id).toBe(binFor({ category }, region).id);
+        const bin = binFor({ category, contaminated: true, dirty: true }, region);
         expect(bin.id).toBe(residualOf(region));
         expectWellFormed(bin);
     }
-    expect(binFor({ category: 'organic', contaminated: true }, region).id).toBe(`${region}-${EXPECTED[region].organic}`);
+    expect(binFor({ category: 'organic', dirty: true }, region).id).toBe(`${region}-${EXPECTED[region].organic}`);
 });
 
 test('German deposit containers go back to the shop, even when not empty', () => {
     for (const category of ['glass', 'plastic', 'metal']) {
         expect(binFor({ category, deposit: true }, 'de').id).toBe('de-deposit');
-        expect(binFor({ category, deposit: true, contaminated: true }, 'de').id).toBe('de-deposit');
+        expect(binFor({ category, deposit: true, dirty: true }, 'de').id).toBe('de-deposit');
     }
     expect(binFor({ category: 'paper', deposit: true }, 'de').id).toBe('de-paper');
     expectWellFormed(binFor({ category: 'glass', deposit: true }, 'de'));
@@ -106,7 +107,28 @@ test.each(REGIONS)('binsFor(%s) holds every destination once, household bins fir
 test('returned bins are copies: adding advice does not change the rules', () => {
     const before = binFor({ category: 'paper' }, 'de').steps.length;
     binFor({ category: 'paper' }, 'de').steps.push({});
-    binFor({ category: 'paper', contaminated: true }, 'de');
+    binFor({ category: 'paper', dirty: true }, 'de');
     expect(binFor({ category: 'paper' }, 'de').steps).toHaveLength(before);
     expect(binsFor('de').find(b => b.id === 'de-residual').steps).toHaveLength(1);
+});
+
+test.each(REGIONS)('%s asks about dirt only where the answer changes the bin', region => {
+    for (const category of ['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'textile']) {
+        const { question, advice } = dirtCheck({ category, contaminated: true }, region);
+        const residual = binFor({ category: 'residual' }, region).name;
+        for (const lang of LANGUAGES) {
+            expect(question[lang]).toMatch(/\?$/);
+            expect(advice[lang]).toContain(residual[lang]);
+        }
+        expect(dirtCheck({ category, contaminated: false }, region)).toBeNull();
+        for (const dirty of [true, false]) expect(dirtCheck({ category, contaminated: true, dirty }, region)).toBeNull();
+    }
+    for (const category of ['wrapper', 'organic', 'battery', 'electronics', 'hazardous', 'residual', 'unknown']) {
+        expect(dirtCheck({ category, contaminated: true }, region)).toBeNull();
+    }
+});
+
+test('a German deposit bottle needs no question', () => {
+    expect(dirtCheck({ category: 'plastic', contaminated: true, deposit: true }, 'de')).toBeNull();
+    expect(dirtCheck({ category: 'plastic', contaminated: true, deposit: true }, 'it')).not.toBeNull();
 });

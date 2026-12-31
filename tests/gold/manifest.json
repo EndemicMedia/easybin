@@ -62,9 +62,10 @@
  {
   "file": "images/cardboard-02.jpg",
   "category": "cardboard",
+  "accept": ["wrapper", "plastic"],
   "contaminated": false,
   "deposit": false,
-  "what": "cardboard with plastic-wrapped bundle",
+  "what": "sheet of cardboard with clear plastic film on it; either is a fair answer",
   "source": "https://huggingface.co/datasets/garythung/trashnet",
   "licence": "MIT",
   "author": "Gary Thung, Mindy Yang (TrashNet, HF copy garythung/trashnet)"

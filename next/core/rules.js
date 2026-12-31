@@ -171,10 +171,10 @@
             'Verschmutztes oder durchnässtes Papier kann nicht recycelt werden. Saubere, trockene Teile ins Altpapier.',
             'Carta e cartone sporchi o bagnati non si riciclano. Le parti pulite e asciutte vanno nella carta.',
             'Papel e papelão sujos ou encharcados não são reciclados. Partes limpas e secas vão no papel.'),
-        soiledContainer: t('Too dirty to recycle as it is. If you can empty and clean it, sort it by material instead.',
-            'So zu stark verschmutzt. Wenn du es entleeren und säubern kannst, sortiere es nach Material.',
-            'Così è troppo sporco. Se puoi svuotarlo e pulirlo, separalo in base al materiale.',
-            'Assim está sujo demais. Se puder esvaziar e limpar, separe pelo material.'),
+        soiledContainer: t('With leftovers in it, it cannot be recycled. If you can empty it, sort it by material instead.',
+            'Mit Resten darin ist es nicht recycelbar. Wenn du es entleeren kannst, sortiere es nach Material.',
+            'Con resti all’interno non si ricicla. Se puoi svuotarlo, separalo in base al materiale.',
+            'Com restos dentro, não é reciclável. Se puder esvaziar, separe pelo material.'),
         soiledTextile: t('Heavily soiled textiles go with the leftover waste.', 'Stark verschmutzte Textilien in den Restmüll.',
             'I tessuti molto sporchi vanno nell’indifferenziato.', 'Tecidos muito sujos vão no rejeito.')
     };
@@ -197,7 +197,8 @@
         // Deposit containers go back to the shop, whatever is left in them.
         if (r === 'de' && item.deposit === true && has(DEPOSIT_CATEGORIES, category)) return copy(BINS.de.deposit);
 
-        if (item.contaminated === true && has(SOILABLE, category)) {
+        // Only a person's word moves an item here: the model's `contaminated` is a question to ask (see dirtCheck).
+        if (item.dirty === true && has(SOILABLE, category)) {
             const result = copy(BINS[r][ROUTES[r].residual]);
             const extra = category === 'textile' ? EXTRA.soiledTextile
                 : category === 'paper' || category === 'cardboard' ? EXTRA.soiledPaper : EXTRA.soiledContainer;
@@ -215,12 +216,36 @@
         return result;
     }
 
+    const CLEAN = {
+        container: t('Is it empty, with no leftovers in it?', 'Ist es leer, ohne Reste darin?', 'È vuoto, senza resti?', 'Está vazio, sem restos?'),
+        fibre: t('Is it clean and dry?', 'Ist es sauber und trocken?', 'È pulito e asciutto?', 'Está limpo e seco?')
+    };
+    const ONLY_CLEAN = {
+        container: t('Only if it is empty. Otherwise:', 'Nur wenn es leer ist. Sonst:', 'Solo se è vuoto. Altrimenti:', 'Só se estiver vazio. Senão:'),
+        fibre: t('Only if it is clean and dry. Otherwise:', 'Nur sauber und trocken. Sonst:', 'Solo se pulito e asciutto. Altrimenti:', 'Só limpo e seco. Senão:')
+    };
+
+    /**
+     * When the model saw dirt that would change the bin: the question for the user, and the same
+     * as advice for a screen that does not ask. Null when there is nothing to ask.
+     */
+    function dirtCheck(item, region) {
+        const r = regionOf(region);
+        if (item?.contaminated !== true || typeof item.dirty === 'boolean' || !has(SOILABLE, item.category)) return null;
+        if (binFor(item, r).id === 'de-deposit') return null;
+        const kind = ['paper', 'cardboard', 'textile'].includes(item.category) ? 'fibre' : 'container';
+        const { name } = BINS[r][ROUTES[r].residual];
+        const advice = {};
+        for (const language of Object.keys(name)) advice[language] = `${ONLY_CLEAN[kind][language]} ${name[language]}.`;
+        return { question: CLEAN[kind], advice };
+    }
+
     /** Every physical bin and drop-off point of a region, household bins first. */
     function binsFor(region) {
         return Object.values(BINS[regionOf(region)]).map(copy).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'bin' ? -1 : 1));
     }
 
-    const api = { CATEGORIES, REGIONS, binFor, binsFor };
+    const api = { CATEGORIES, REGIONS, binFor, binsFor, dirtCheck };
     if (typeof window !== 'undefined') Object.assign(window.EasyBin = window.EasyBin || {}, api);
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

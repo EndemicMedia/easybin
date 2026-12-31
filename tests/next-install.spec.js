@@ -18,7 +18,7 @@ const UA = {
     oldChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/110.0 Mobile/15E148 Safari/604.1'
 };
 
-const ANSWER = { content: [{ type: 'text', text: JSON.stringify({ items: [{ name: 'Wine bottle', category: 'glass', confidence: 0.95, contaminated: false, deposit: false, tip: '' }] }) }], stop_reason: 'end_turn' };
+const ANSWER = { content: [{ type: 'text', text: JSON.stringify({ items: [{ name: 'Wine bottle', category: 'glass', confidence: 0.95, contaminated: false, deposit: false }] }) }], stop_reason: 'end_turn' };
 
 // Every test talks to the mock, through the context so worker requests are caught too.
 test.beforeEach(async ({ context }) => {

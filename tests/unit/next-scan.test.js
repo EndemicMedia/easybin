@@ -3,7 +3,7 @@ const { scan, ScanError, buildRequest } = require('../../next/core/scan.js');
 const { buildPrompt } = require('../../next/core/prompt.js');
 
 const IMAGE = 'data:image/jpeg;base64,AAAA';
-const item = { name: 'Flasche', category: 'glass', confidence: 0.9, contaminated: false, deposit: true, tip: '' };
+const item = { name: 'Flasche', category: 'glass', confidence: 0.9, contaminated: false, deposit: true, why: '' };
 const reply = (text, extra = {}) => new Response(JSON.stringify({ content: [{ type: 'text', text }], stop_reason: 'end_turn', ...extra }), { status: 200 });
 const good = () => reply(JSON.stringify({ items: [item] }));
 const failure = (status, code, headers) => new Response(JSON.stringify({ error: { code, message: 'no' } }), { status, headers });
@@ -24,14 +24,15 @@ test('sends the Relay request shape without any auth header', async () => {
     expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' });
     expect(JSON.parse(init.body)).toEqual({
         model: 'deepseek-v4.1-flash',
-        max_tokens: 5000,
+        max_tokens: 1500,
         thinking: { type: 'disabled' },
         metadata: { language: 'de' },
+        system: buildPrompt('de'),
         messages: [{
             role: 'user',
             content: [
                 { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } },
-                { type: 'text', text: buildPrompt('de') }
+                { type: 'text', text: 'What is being thrown away?' }
             ]
         }]
     });

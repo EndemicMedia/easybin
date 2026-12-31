@@ -32,7 +32,6 @@
         unnamed: ['Unknown item', 'Unbekannter Gegenstand', 'Oggetto sconosciuto', 'Item desconhecido'],
         uncertain: ['Not certain', 'Unsicher', 'Non certo', 'Incerto'],
         sure: ['Fairly sure', 'Ziemlich sicher', 'Abbastanza sicuro', 'Quase certo'],
-        tip: ['Tip', 'Tipp', 'Consiglio', 'Dica'],
         scanAgain: ['Scan again', 'Erneut scannen', 'Scansiona ancora', 'Analisar outro'],
         close: ['Close', 'Schließen', 'Chiudi', 'Fechar'],
         limitTitle: ['That’s all for today', 'Für heute ist Schluss', 'Per oggi è tutto', 'Por hoje é só'],

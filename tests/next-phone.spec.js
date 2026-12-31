@@ -8,8 +8,8 @@ const HISTORY_KEY = 'easybin-next-history';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxAADDAwMABMHAQJm0tIrAAAAAElFTkSuQmCC', 'base64');
 const SHOTS = process.env.SHOTS_DIR;
 
-const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, tip: '', ...more });
-const BOTTLE = item('Wine bottle', 'glass', { tip: 'Remove the cap.' });
+const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, ...more });
+const BOTTLE = item('Wine bottle', 'glass');
 const PLASTIC = item('Plastic bottle', 'plastic');
 const BATTERY = item('AA battery', 'battery');
 const answerBody = items => ({ content: [{ type: 'text', text: JSON.stringify({ items }) }], stop_reason: 'end_turn' });
@@ -91,7 +91,7 @@ test.describe('camera and capture', () => {
         expect(Math.max(...size)).toBeLessThanOrEqual(768);
     });
 
-    test('scanning state, then the answer with bin, item, steps and tip', async ({ page }) => {
+    test('scanning state, then the answer with bin, item and steps', async ({ page }) => {
         let release;
         const requests = await mockAI(page, { wait: new Promise(r => { release = r; }) });
         await open(page);
@@ -106,7 +106,6 @@ test.describe('camera and capture', () => {
         await expect(page.locator('.what')).toContainText('Wine bottle');
         await expect(page.locator('.what')).toContainText('Fairly sure');
         await expect(page.locator('.steps li')).toHaveCount(2);
-        await expect(page.locator('.answer')).toContainText('Remove the cap.');
         await expect(page.locator('.answer')).toBeFocused();
         expect(requests).toHaveLength(1);
         expect(await used(page)).toBe(1);
@@ -225,6 +224,15 @@ test.describe('answers', () => {
         await scanOnce(page);
         await expect(page.locator('.sure')).toHaveText('Not certain');
     });
+
+    for (const [confidence, text] of [[0.79, 'Not certain'], [0.8, 'Fairly sure']]) {
+        test(`confidence ${confidence} reads "${text}"`, async ({ page }) => {
+            await mockAI(page, { items: [item('Cup', 'paper', { confidence })] });
+            await open(page);
+            await scanOnce(page);
+            await expect(page.locator('.sure')).toHaveText(text);
+        });
+    }
 
     test('several items can be switched between', async ({ page }) => {
         await mockAI(page, { items: [BOTTLE, PLASTIC, BATTERY] });

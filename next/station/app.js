@@ -225,10 +225,11 @@
         return html`<${Message} icon="looking" title=${t.taken} text=${[t.takenText, t.stillLooking, t.longLooking][stage]}/>`;
     }
 
-    function Answer({ result, language, t }) {
+    function Answer({ result, language, region, t }) {
         const { html } = window.htmPreact;
         const { item, here, others } = result;
         const name = here ? here.name : item.bin.name[language];
+        const dirt = EasyBin.dirtCheck(item, region);
         const longest = Math.max(...name.split(/[\s-]+/).map(word => word.length));
         const look = here || { color: item.bin.color, textColor: item.bin.textColor };
         return html`<${Panel} kind=${here ? 'answer' : 'answer elsewhere'} role="status" fitKey=${`${language} ${name}`}
@@ -242,7 +243,7 @@
             <ul class="steps">
                 ${item.bin.steps.slice(0, 3).map(step => html`<li>${step[language]}</li>`)}
             </ul>
-            ${item.tip && html`<p class="tip">${item.tip}</p>`}
+            ${dirt && html`<p class="tip">${dirt.advice[language]}</p>`}
             ${others.length > 0 && html`<p class="also">${t.also}: ${others.map(o => `${o.name} → ${o.bin}`).join(', ')}</p>`}
             <span class="countdown" style=${`animation-duration:${ANSWER_MS}ms`}></span>
         <//>`;
@@ -600,7 +601,7 @@
                 </div>
                 ${(screen === 'idle' || screen === 'hold') && html`<${HowTo} t=${t} holding=${screen === 'hold'} button=${button}/>`}
                 ${screen === 'looking' && html`<${Looking} key=${phase.id} t=${t}/>`}
-                ${result && html`<${Answer} key=${phase.id} result=${result} language=${language} t=${t}/>`}
+                ${result && html`<${Answer} key=${phase.id} result=${result} language=${language} region=${config.region} t=${t}/>`}
                 ${messages[screen] && html`<${Message} key=${screen} icon=${screen} title=${messages[screen][0]} text=${messages[screen][1]} button=${button}/>`}
             </main>
             ${screen !== 'setup' && html`<footer class="bottom">

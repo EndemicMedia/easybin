@@ -2,8 +2,8 @@
 const { test, expect } = require('@playwright/test');
 
 const SHOTS = process.env.SHOTS_DIR;
-const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, tip: '', ...more });
-const BOTTLE = item('Wine bottle', 'glass', { tip: 'Remove the cap.' });
+const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, ...more });
+const BOTTLE = item('Wine bottle', 'glass');
 
 async function open(page, view, { language = 'en', region = 'de', items = [BOTTLE], config = {} } = {}) {
     const calls = [];
@@ -36,6 +36,27 @@ const kept = page => page.evaluate(() => window.EasyBin.history.read());
 
 for (const view of ['phone', 'desktop']) {
     test.describe(view, () => {
+        for (const [reply, bin, kg] of [['Yes', 'Yellow bin / bag (packaging)', 0.04], ['No', 'Residual waste', 0]]) {
+            test(`dirt seen by the AI is asked about: ${reply}`, async ({ page }) => {
+                const calls = await open(page, view, { items: [item('Yoghurt tub', 'plastic', { contaminated: true })] });
+                await scan(page);
+                await expect(page.locator('.binname')).toHaveText('Yellow bin / bag (packaging)');
+                await expect(page.locator('.dirt')).toContainText('Is it empty, with no leftovers in it?');
+                await expect(page.locator('.dirt')).toBeInViewport({ ratio: 1 });
+                await expect(page.getByText('Is this right?')).toHaveCount(0); // one question at a time
+                if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-dirt.png` });
+                await button(page, reply).click();
+                await expect(page.locator('.binname')).toHaveText(bin);
+                await expect(page.locator('.dirt')).toHaveCount(0);
+                await expect(page.getByText('Is this right?')).toBeVisible();
+                if (view === 'desktop') await expect(page.locator('.bin.is-target .bin-name')).toHaveText(bin);
+                if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-dirt-${reply}.png` });
+                expect(await figures(page)).toMatchObject({ items: 1, co2Kg: kg, confirmed: 0, rejected: 0 });
+                expect((await kept(page))[0].items[0].dirty).toBe(reply === 'No');
+                expect(calls).toHaveLength(1);
+            });
+        }
+
         test('share sheet gets the answer and a clean link', async ({ page }) => {
             await page.addInitScript(() => { navigator.share = async data => { window.shared = data; }; });
             await open(page, view);
@@ -160,7 +181,7 @@ test('the milestones follow the totals', async ({ page }) => {
 for (const language of ['en', 'de', 'it', 'pt']) {
     for (const [view, width, height] of [['phone', 360, 640], ['phone', 390, 844], ['desktop', 1280, 800]]) {
         test(`answer in ${language} at ${width}x${height}`, async ({ page }) => {
-            await open(page, view, { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { tip: 'Den Aludeckel ganz abziehen.', why: 'Fester Kunststoffbecher mit Aludeckel und aufgedrucktem Etikett.' })] });
+            await open(page, view, { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { contaminated: true, why: 'Fester Kunststoffbecher mit Aludeckel und aufgedrucktem Etikett.' })] });
             await page.setViewportSize({ width, height });
             await scan(page);
             const check = async name => {
@@ -176,6 +197,7 @@ for (const language of ['en', 'de', 'it', 'pt']) {
             await expect(page.locator('.steps li').first()).toBeInViewport();
             expect(await page.locator('.phone').evaluate(e => e.scrollTop)).toBe(0); // also while the card slides in
             await check('top');
+            await page.locator('.dirt button').first().click();
             await page.locator('.card .scroll').evaluate(e => { e.scrollTop = e.scrollHeight; });
             await expect(page.locator('.actions')).toBeInViewport();
             await check('end');

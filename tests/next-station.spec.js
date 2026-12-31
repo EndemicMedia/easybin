@@ -13,8 +13,8 @@ const shot = async (page, name) => {
 };
 
 const item = (name, category, extra = {}) =>
-    ({ name, category, confidence: 0.95, contaminated: false, deposit: false, tip: '', ...extra });
-const BOTTLE = item('Plastic bottle', 'plastic', { tip: 'Leave the cap on.' });
+    ({ name, category, confidence: 0.95, contaminated: false, deposit: false, ...extra });
+const BOTTLE = item('Plastic bottle', 'plastic');
 
 const reply = items => ({
     status: 200,
@@ -250,7 +250,7 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     await expect(page.locator('.bin-title')).toHaveText('Yellow bin / bag (packaging)');
     await expect(page.locator('.item-name')).toHaveText('Plastic bottle');
     await expect(page.locator('.steps li').first()).toContainText('Empty it completely');
-    await expect(page.locator('.tip')).toHaveText('Leave the cap on.');
+    await expect(page.locator('.tip')).toHaveCount(0);
     await expect(page.locator('.panel.answer')).toHaveCSS('background-color', 'rgb(255, 209, 0)');
     const target = page.locator('.bin.is-target');
     await expect(target).toHaveAttribute('data-bin', 'de-packaging');
@@ -266,7 +266,8 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     const [image, prompt] = calls[0].messages[0].content;
     expect(calls[0].model).toBe('deepseek-v4.1-flash');
     expect(image.source.media_type).toBe('image/jpeg');
-    expect(prompt.text).toContain('English');
+    expect(prompt.text).toBe('What is being thrown away?');
+    expect(calls[0].system).toContain('English');
     const size = await page.evaluate(data => new Promise(resolve => {
         const img = new Image();
         img.onload = () => resolve([img.width, img.height]);
@@ -396,12 +397,24 @@ test('a paused video starts again', async ({ page }) => {
     await goodScreen(page, 'live');
 });
 
-test('long names, many bins and long tips still fit', async ({ page }) => {
+test('dirt is advice here, not another bin and not a question', async ({ page }) => {
+    await open(page, { answer: [item('Yoghurt tub', 'plastic', { contaminated: true })] });
+    await ready(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    await expect(page.locator('.bin-title')).toHaveText('Yellow bin / bag (packaging)');
+    await expect(page.locator('.tip')).toHaveText('Only if it is empty. Otherwise: Residual waste.');
+    await expect(page.locator('.panel button')).toHaveCount(0);
+    await goodScreen(page, 'frozen');
+    await shot(page, 'answer-dirty');
+});
+
+test('long names, many bins and long advice still fit', async ({ page }) => {
     const bins = ['de-paper', 'de-packaging', 'de-glass', 'de-deposit', 'de-organic', 'de-residual', 'de-battery', 'de-electronics', 'de-hazardous', 'de-textile'].map(id => ({ id, enabled: true }));
     await open(page, {
         settings: { language: 'de', station: { bins: { de: bins } } },
         answer: [
-            item('Elektrische Zahnbürste mit Ladestation und Netzteil', 'electronics', { tip: 'Wenn sich der Akku ohne Werkzeug herausnehmen lässt, geben Sie ihn bitte getrennt in der Batterie-Sammelbox ab und kleben Sie die Pole ab.' }),
+            item('Elektrische Zahnbürste mit Ladestation und Netzteil', 'textile', { contaminated: true }),
             item('Glasflasche', 'glass'), item('Zeitung', 'paper'), item('Joghurtbecher', 'plastic'), item('Bananenschale', 'organic')
         ]
     });
@@ -472,7 +485,7 @@ test('language buttons change the station and the request', async ({ page }) => 
     await page.getByRole('button', { name: 'Controlla oggetto' }).click();
     await onScreen(page, 'answer');
     await expect(page.locator('.bin-title')).toHaveText('Bidone o sacco giallo (imballaggi)');
-    expect(calls[0].messages[0].content[1].text).toContain('Italian');
+    expect(calls[0].system).toContain('Italian');
     await goodScreen(page, 'frozen');
     await shot(page, 'answer-it');
     await page.getByRole('button', { name: 'Deutsch' }).click();

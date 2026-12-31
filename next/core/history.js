@@ -79,8 +79,8 @@
                 category,
                 confidence: Number(item.primaryConfidence) || 0,
                 contaminated: item.isContaminated === true,
-                deposit: false,
-                tip: ''
+                dirty: item.isContaminated === true, // the old app has shown the bin for dirty things
+                deposit: false
             }]
         };
     }

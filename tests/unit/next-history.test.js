@@ -99,7 +99,7 @@ const item = (category, more) => ({ name: 'x', category, contaminated: false, de
 
 test('figures go into the totals of the old app', () => {
     data['easybin-impact-v1'] = JSON.stringify({ items: 40, co2Kg: 2, confirmed: 3, rejected: 1, streak: 0, lastDay: null });
-    figures.record([item('metal'), item('glass', { contaminated: true }), item('battery'), item('organic')], 'de');
+    figures.record([item('metal'), item('glass', { dirty: true }), item('battery'), item('organic')], 'de');
     expect(Impact.load()).toMatchObject({ items: 44, co2Kg: 2.15, confirmed: 3, streak: 1 });
     figures.correct(item('metal'), item('residual'), 'de');
     expect(Impact.load()).toMatchObject({ items: 44, co2Kg: 2.02 });

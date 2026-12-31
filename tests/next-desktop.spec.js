@@ -4,8 +4,8 @@ const { test, expect } = require('@playwright/test');
 const PAGE = '/next/index.html';
 const SHOTS = process.env.SHOTS_DIR;
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxAADDAwMABMHAQJm0tIrAAAAAElFTkSuQmCC';
-const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, tip: '', ...more });
-const TUB = item('Yoghurt tub', 'plastic', { tip: 'Tear the foil lid off first.' });
+const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, ...more });
+const TUB = item('Yoghurt tub', 'plastic');
 
 /** Mocks the AI; `replies` are used in turn, the last one repeats. */
 async function mockAI(page, ...replies) {
@@ -238,7 +238,7 @@ test.describe('desktop', () => {
                 await page.setViewportSize({ width, height });
                 await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
                 let release;
-                await mockAI(page, { wait: new Promise(r => { release = r; }) }, { items: [item('AA battery', 'battery', { tip: 'Tape the ends.' }), TUB] },
+                await mockAI(page, { wait: new Promise(r => { release = r; }) }, { items: [item('AA battery', 'battery'), TUB] },
                     { items: [item('', 'unknown', { confidence: 0 })] }, { status: 500, body: {} });
                 const look = async name => {
                     const outside = await page.evaluate(() => {

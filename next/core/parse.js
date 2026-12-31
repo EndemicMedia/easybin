@@ -26,8 +26,7 @@
             category,
             confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0,
             contaminated: raw.contaminated === true,
-            deposit: raw.deposit === true,
-            tip: typeof raw.tip === 'string' ? raw.tip.trim() : ''
+            deposit: raw.deposit === true
         };
     }
 

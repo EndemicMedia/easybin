@@ -1,6 +1,7 @@
 /**
  * Runs the gold photos through the real prompt and model and scores the bins.
- * Spends one Relay request per photo: npm run eval  [-- --only=glass,battery]
+ * Spends one Relay request per photo: npm run eval  [-- --only=glass,battery] [--set=folder with a manifest.json]
+ * A label may name other categories that are right too: "accept": ["metal"].
  */
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +9,7 @@ const { scan } = require('../next/core/scan');
 const { binFor, REGIONS } = require('../next/core/rules');
 const config = require('../src/js/config');
 
-const GOLD = path.join(__dirname, '..', 'tests', 'gold');
+const GOLD = path.resolve((process.argv.find(a => a.startsWith('--set=')) || '').slice(6) || path.join(__dirname, '..', 'tests', 'gold'));
 const regions = REGIONS;
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const out = (process.argv.find(a => a.startsWith('--out=')) || '').slice(6) || path.join(GOLD, 'results.json');
@@ -25,14 +26,24 @@ async function check(entry) {
     const image = fs.readFileSync(path.join(GOLD, entry.file)).toString('base64');
     const started = Date.now();
     try {
+        let usage;
         const { items } = await scan(`data:image/jpeg;base64,${image}`, {
-            region: 'de', language: 'en', endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL, fetchImpl
+            region: 'de', language: 'en', endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL,
+            fetchImpl: async (...request) => {
+                const response = await fetchImpl(...request);
+                if (response.ok) ({ usage } = await response.clone().json());
+                return response;
+            }
         });
         const seconds = (Date.now() - started) / 1000;
         const [item] = items;
         const ok = {};
-        for (const region of regions) ok[region] = binFor(item, region).id === binFor(entry, region).id;
-        return { ...entry, seconds, got: item.category, name: item.name, why: item.why, contaminatedGot: item.contaminated, depositGot: item.deposit, items: items.length, ok };
+        const right = [entry.category, ...(entry.accept || [])];
+        for (const region of regions) ok[region] = right.some(category => binFor(item, region).id === binFor({ ...entry, category }, region).id);
+        // The mistake that must not happen: something dangerous in a household bin.
+        const special = ['battery', 'electronics', 'hazardous'];
+        const danger = special.includes(entry.category) && !right.includes(item.category) && !special.includes(item.category) && item.category !== 'unknown';
+        return { ...entry, seconds, got: item.category, name: item.name, why: item.why, confidence: item.confidence, tokens: usage?.output_tokens, danger, contaminatedGot: item.contaminated, depositGot: item.deposit, items: items.length, ok };
     } catch (error) {
         return { ...entry, seconds: (Date.now() - started) / 1000, error: `${error.code || ''} ${error.message}` };
     }
@@ -61,6 +72,9 @@ async function check(entry) {
     const answered = results.filter(r => !r.error);
     const times = answered.map(r => r.seconds).sort((a, b) => a - b);
     console.log(`\nanswered ${answered.length}/${results.length}; median ${times[Math.floor(times.length / 2)]?.toFixed(1)}s`);
+    const tokens = answered.map(r => r.tokens).sort((a, b) => a - b);
+    console.log(`9 in 10 within ${times[Math.floor(times.length * 0.9)]?.toFixed(1)}s, slowest ${times.at(-1)?.toFixed(1)}s; median ${tokens[Math.floor(tokens.length / 2)]} output tokens`);
+    console.log(`dangerous items sent to a household bin: ${answered.filter(r => r.danger).map(r => r.file).join(', ') || 'none'}`);
     console.log(`exact category ${answered.filter(r => r.got === r.category).length}/${results.length}`);
     for (const region of regions) console.log(`right bin ${region}: ${answered.filter(r => r.ok[region]).length}/${results.length}`);
 })();
