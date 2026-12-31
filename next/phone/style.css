@@ -82,6 +82,8 @@
 .phone .lead { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-right: 48px; font-size: 17px; font-weight: 700; }
 .phone .glyph { width: 48px; height: 48px; flex: none; }
 .phone .binhead .close { position: absolute; top: 14px; right: 12px; }
+.phone .binhead .speak { position: absolute; top: 14px; right: 60px; }
+.phone .binhead:has(.speak) .lead { padding-right: 96px; }
 .phone .binhead :focus-visible { outline-color: currentColor; }
 .phone .binname { margin-top: 6px; font-size: 40px; font-size: clamp(28px, calc((100cqw - 40px) / (var(--chars) * .6)), 58px); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .phone .printed { margin-top: 6px; font-size: 16px; font-weight: 600; }
@@ -165,6 +167,16 @@
 .phone .choice span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 14px; font-weight: 600; text-align: center; pointer-events: none; }
 .phone .choice input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--card); }
 .phone .choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* The input fills the row, so all of it can be tapped. */
+.phone .switch { position: relative; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; border-radius: 14px; background: var(--soft); cursor: pointer; }
+.phone .switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.phone .switch::before { content: ""; flex: none; order: 2; width: 52px; height: 30px; border: 2px solid var(--muted); border-radius: 15px; background: radial-gradient(circle at 13px 50%, var(--muted) 9px, transparent 10px); }
+.phone .switch:has(:checked)::before { border-color: var(--ink); background: radial-gradient(circle at 35px 50%, var(--card) 9px, transparent 10px) var(--ink); }
+.phone .switch:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.phone .switch:has(:disabled)::before { opacity: .4; }
+.phone .switch span { flex: 1; }
+.phone .switch b, .phone .switch small { display: block; }
+.phone .switch small { color: var(--muted); font-size: 14px; }
 .phone nav { display: grid; gap: 8px; }
 .phone .row-link { display: block; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); text-align: left; text-decoration: none; }
 .phone .row-link b, .phone .row-link small { display: block; }
@@ -217,7 +229,7 @@
     .phone .binhead { padding: 12px 20px 14px; }
     .phone .lead { min-height: 38px; }
     .phone .glyph { width: 38px; height: 38px; }
-    .phone .binhead .close { top: 8px; }
+    .phone .binhead .close, .phone .binhead .speak { top: 8px; }
     .phone .binname { font-size: clamp(26px, calc((100cqw - 40px) / (var(--chars) * .6)), 38px); }
 }
 /* short screens, such as a phone on its side */
@@ -231,7 +243,7 @@
     .phone .binhead { padding: 8px 20px 10px; }
     .phone .lead { min-height: 32px; }
     .phone .glyph { width: 32px; height: 32px; }
-    .phone .binhead .close { top: 2px; }
+    .phone .binhead .close, .phone .binhead .speak { top: 2px; }
     .phone .binname { margin-top: 2px; font-size: 28px; }
     .phone .card footer { padding-top: 6px; padding-bottom: calc(6px + var(--safe-bottom)); }
     .phone .card footer .primary { min-height: 44px; }

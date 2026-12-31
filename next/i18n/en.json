@@ -223,5 +223,10 @@
   "phone.searchFree": "Works offline and uses up no scans.",
   "phone.searchAgain": "Search again",
   "phone.useCamera": "Use the camera",
-  "phone.apart": "Take it apart:"
+  "phone.apart": "Take it apart:",
+  "phone.readAloud": "Read aloud",
+  "phone.voice": "Voice",
+  "phone.voiceOn": "Read answers aloud",
+  "phone.voiceNote": "Uses the voices of your device. Some of them send the text to their maker.",
+  "phone.voiceNone": "This device has no voice for this language."
 }

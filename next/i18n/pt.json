@@ -223,5 +223,10 @@
   "phone.searchFree": "Funciona offline e não gasta análises.",
   "phone.searchAgain": "Buscar de novo",
   "phone.useCamera": "Usar a câmera",
-  "phone.apart": "Separe as partes:"
+  "phone.apart": "Separe as partes:",
+  "phone.readAloud": "Ler em voz alta",
+  "phone.voice": "Voz",
+  "phone.voiceOn": "Ler as respostas em voz alta",
+  "phone.voiceNote": "Usa as vozes do aparelho. Algumas enviam o texto ao fabricante.",
+  "phone.voiceNone": "Este aparelho não tem voz para este idioma."
 }

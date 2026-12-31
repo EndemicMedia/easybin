@@ -36,6 +36,7 @@
         const Utterance = 'Utterance' in options ? options.Utterance
             : (typeof SpeechSynthesisUtterance !== 'undefined' ? SpeechSynthesisUtterance : null);
         let enabled = false;
+        let unlocked = false;
 
         function supported() {
             return Boolean(engine && Utterance && typeof engine.speak === 'function');
@@ -121,6 +122,16 @@
             return { ok: true, reason: 'spoken', voice: voice.name, lang: voice.lang, truncated };
         }
 
+        /**
+         * iPhones speak only after a tap. Called from the tap that starts a scan, this lets
+         * the answer be spoken when it arrives seconds later.
+         */
+        function unlock() {
+            if (unlocked || !enabled || !supported()) return;
+            unlocked = true;
+            engine.speak(new Utterance(''));
+        }
+
         // Stops speech on demand; returns true when there was an engine to stop.
         function stop() {
             if (!engine || typeof engine.cancel !== 'function') return false;
@@ -132,7 +143,7 @@
             return Boolean(engine && engine.speaking);
         }
 
-        return { supported, voices, voiceFor, waitForVoices, available, isEnabled, setEnabled, speak, stop, isSpeaking, MAX_CHARS };
+        return { supported, voices, voiceFor, waitForVoices, available, isEnabled, setEnabled, unlock, speak, stop, isSpeaking, MAX_CHARS };
     }
 
     const api = { createVoice };

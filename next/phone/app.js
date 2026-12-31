@@ -4,6 +4,7 @@
     const BAR_COLORS = { phone: '#0b0d0f', light: '#f6f7f5', dark: '#101315' };
     const MAX_SIDE = 768;
     const SURE_FROM = 0.8;
+    const VOICE_LANGUAGE = { pt: 'pt-BR' }; // our Portuguese is Brazilian
     const isKnown = item => item.category !== 'unknown';
     // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
     const CORRECTIONS = ['plastic', 'wrapper', 'deposit', 'glass', 'metal', 'carton', 'paper', 'cardboard', 'organic', 'battery',
@@ -62,6 +63,7 @@
         search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L20.500 20.500',
         share: 'M8 9H6v12h12V9h-2M12 15V3M8 6.500L12 2.500l4 4',
         addHome: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8v8M8 12h8',
+        sound: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
         check: 'M5 12.500l4.500 4.500L19 7',
         compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.500 8.500l-2 5-5 2 2-5z',
         link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'
@@ -138,6 +140,12 @@
         const [copy, setCopy] = useState(null); // copied | copyFailed
         const [scanned, setScanned] = useState(false); // a scan has succeeded in this visit
         const [, setTick] = useState(0);
+        // Its own switch stays on: it is only asked to speak by a tap on the speaker or by the setting.
+        const [voice] = useState(() => {
+            const voice = window.EasyBin.createVoice();
+            voice.setEnabled(true);
+            return voice;
+        });
 
         const video = useRef();
         const stream = useRef(null);
@@ -161,6 +169,8 @@
         const trust = `${i18n.t(`rules.level_${packs.about(region).level}`, {}, language)} ${i18n.t('rules.checked', {
             date: new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(packs.about(region).checked))
         }, language)}`;
+
+        const name = item => item.name || t('unnamed');
 
         const update = changes => setSettings(store.save(changes));
 
@@ -231,7 +241,10 @@
         useEffect(() => {
             startCamera();
             const visibility = () => {
-                if (document.hidden) return stopCamera();
+                if (document.hidden) {
+                    voice.stop();
+                    return stopCamera();
+                }
                 setTick(n => n + 1); // the day may have changed
                 startCamera();
             };
@@ -246,6 +259,8 @@
                 window.removeEventListener('offline', network);
             };
         }, []);
+
+        useEffect(() => { voice.waitForVoices().then(() => setTick(n => n + 1)); }, []);
 
         useEffect(() => { i18n.apply(document.documentElement, language); }, [language]);
 
@@ -320,6 +335,7 @@
         }
 
         const shoot = () => once(async () => {
+            if (settings.voice) voice.unlock();
             if (limitReached()) return fail('limit', null);
             const live = video.current;
             if (!live.videoWidth) return;
@@ -327,6 +343,7 @@
         });
 
         const choosePhoto = () => {
+            if (settings.voice) voice.unlock();
             if (limitReached()) return fail('limit', null);
             picker.current.click();
         };
@@ -441,6 +458,30 @@
             document.querySelector('.phone dialog .close')?.focus();
         };
 
+        // ---- voice: a warning first, then the bin, then what to do ------
+        function spokenAnswer() {
+            const item = result.items[Math.min(index, result.items.length - 1)];
+            const bin = binFor(item, region);
+            const dirt = dirtCheck(item, region);
+            const steps = bin.steps.map(step => step[language]);
+            const danger = packs.DANGEROUS.includes(item.category);
+            const unknown = item.category === 'unknown';
+            return [
+                unknown ? '' : name(item),
+                danger && steps.shift(),
+                `${unknown || bin.ask ? '' : `${t(bin.kind === 'drop' ? 'takeTo' : 'goesIn')}: `}${bin.name[language]}`,
+                item.careful && item.note,
+                dirt ? dirt.question[language] : steps[0]
+            ].filter(Boolean).map(text => (/[.!?:]$/.test(text) ? text : `${text}.`)).join(' ');
+        }
+        const canSpeak = voice.available(VOICE_LANGUAGE[language] || language);
+        const say = text => voice.speak(text, VOICE_LANGUAGE[language] || language);
+        const spoken = phase === 'answer' ? spokenAnswer() : '';
+        useEffect(() => {
+            voice.stop();
+            if (spoken && settings.voice) say(spoken);
+        }, [spoken]);
+
         // ---- the user's own verdict: it stays on this device -----------
         function change(item) {
             const before = result.items[index];
@@ -540,7 +581,6 @@
         };
 
         // ---- pieces ----------------------------------------------------
-        const name = item => item.name || t('unnamed');
         const cameraProblem = { denied: ['deniedTitle', 'deniedText'], none: ['noCamTitle', 'noCamText'], error: ['camErrorTitle', 'camErrorText'] }[camera];
         const hint = phase === 'scanning' ? t('scanning') : !left ? t('limitHint') : camera === 'starting' ? t('starting') : cameraProblem ? '' : t('hint');
 
@@ -563,6 +603,7 @@
                         </div>
                         <h2 class="binname" style=${{ '--chars': Math.max(longest, 8) }}>${binName}</h2>
                         ${printed.length > 0 && html`<p class="printed">${t('printed', { name: '' })}${printed.map(([code, text], i) => html`${i ? ' / ' : ''}<bdi lang=${code}>${text}</bdi>`)}</p>`}
+                        ${canSpeak && html`<button type="button" class="iconbtn speak" aria-label=${t('readAloud')} onClick=${() => (voice.isSpeaking() ? voice.stop() : say(spoken))}><${Icon} name="sound" /></button>`}
                         <button type="button" class="iconbtn close" aria-label=${t('close')} onClick=${back}><${Icon} name="x" /></button>
                     </div>
                     <div class="info">
@@ -673,6 +714,12 @@
                     <button type="button" class="secondary locate" disabled=${geo?.pending} onClick=${locate}><${Icon} name="pin" />${t('locate')}</button>
                     <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && country(geo.region) }) : ''}</p>
                     <p class="fine">${t('geoNote')}</p>
+                </fieldset>
+                <fieldset>
+                    <legend>${t('voice')}</legend>
+                    <label class="switch"><input type="checkbox" role="switch" name="voice" checked=${Boolean(settings.voice) && canSpeak} disabled=${!canSpeak}
+                        onChange=${event => { update({ voice: event.target.checked }); if (!event.target.checked) voice.stop(); }} />
+                        <span><b>${t('voiceOn')}</b><small>${t(canSpeak ? 'voiceNote' : 'voiceNone')}</small></span></label>
                 </fieldset>
                 <fieldset>
                     <legend>${t('view')}</legend>

@@ -30,6 +30,17 @@ function enabledVoice(voices) {
 }
 
 describe('voice guidance', () => {
+    test('a tap unlocks the voice once, silently, and only when voice is wanted', () => {
+        const engine = fakeEngine([voice('Anna', 'de-DE')]);
+        const api = createVoice({ engine, Utterance: FakeUtterance });
+        api.unlock();
+        expect(engine.speak).not.toHaveBeenCalled();
+        api.setEnabled(true);
+        api.unlock();
+        api.unlock();
+        expect(engine.speak.mock.calls.map(([utterance]) => utterance.text)).toEqual(['']);
+    });
+
     afterEach(() => {
         jest.useRealTimers();
         delete global.speechSynthesis;

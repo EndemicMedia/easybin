@@ -50,7 +50,8 @@
 @keyframes desk-wait { from { transform: scaleX(.02); } to { transform: scaleX(.94); } }
 .desk .binhead { padding: 20px 28px 22px; }
 .desk .binname { max-width: 14em; font-weight: 700; font-size: clamp(28px, calc((100cqw - 56px) / (var(--chars) * .6)), 54px); }
-.desk .binhead .close { top: 18px; right: 18px; }
+.desk .binhead .close, .desk .binhead .speak { top: 18px; right: 18px; }
+.desk .binhead .speak { right: 66px; }
 .desk .answer .info { padding: 18px 28px 20px; gap: 12px; }
 
 /* bins */
@@ -88,7 +89,7 @@
     .desk .binhead { padding: 14px 28px 16px; }
     .desk .lead { min-height: 40px; }
     .desk .glyph { width: 40px; height: 40px; }
-    .desk .binhead .close { top: 12px; }
+    .desk .binhead .close, .desk .binhead .speak { top: 12px; }
     .desk .binname { font-size: clamp(28px, calc((100cqw - 56px) / (var(--chars) * .6)), 40px); }
     .desk .answer .info { padding-top: 14px; gap: 10px; }
 }
@@ -109,7 +110,7 @@
     .desk .binhead { padding: 10px 24px 12px; }
     .desk .lead { min-height: 32px; }
     .desk .glyph { width: 32px; height: 32px; }
-    .desk .binhead .close { top: 6px; }
+    .desk .binhead .close, .desk .binhead .speak { top: 6px; }
     .desk .binname { margin-top: 2px; font-size: clamp(24px, calc((100cqw - 48px) / (var(--chars) * .6)), 32px); }
     .desk .answer .info { padding: 10px 24px 12px; gap: 8px; }
     .desk .bin { height: 76px; padding: 8px 12px 10px; }

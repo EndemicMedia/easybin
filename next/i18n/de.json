@@ -223,5 +223,10 @@
   "phone.searchFree": "Geht auch offline und verbraucht keine Scans.",
   "phone.searchAgain": "Neue Suche",
   "phone.useCamera": "Kamera verwenden",
-  "phone.apart": "Auseinandernehmen:"
+  "phone.apart": "Auseinandernehmen:",
+  "phone.readAloud": "Vorlesen",
+  "phone.voice": "Stimme",
+  "phone.voiceOn": "Antworten vorlesen",
+  "phone.voiceNote": "Nutzt die Stimmen deines Geräts. Manche senden den Text an ihren Hersteller.",
+  "phone.voiceNone": "Dieses Gerät hat keine Stimme für diese Sprache."
 }
