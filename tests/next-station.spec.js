@@ -119,24 +119,95 @@ const binOrder = page => page.locator('.bottom .binrow li').evaluateAll(list => 
 async function noOverflow(page) {
     const problems = await page.evaluate(() => {
         const out = [];
-        for (const el of document.querySelectorAll('.station .top, .station .top button, .station .panel, .station .panel *, .station .bottom, .station .bin, .station .bin-name, .station .check-button, .station .notice')) {
-            if (el.closest('svg')) continue;
+        const label = el => `${el.tagName}.${el.getAttribute('class')} "${el.textContent.trim().slice(0, 40)}"`;
+        const inside = (el, box, name) => {
             const r = el.getBoundingClientRect();
-            if (r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) {
-                out.push(`${el.tagName}.${el.getAttribute('class')} outside the screen`);
+            if (r.width && (r.left < box.left - 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1)) {
+                out.push(`${label(el)} outside ${name}`);
             }
+        };
+        const all = selector => [...document.querySelectorAll(selector)].filter(el => !el.closest('svg'));
+        const screen = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+        for (const el of all('.station .top, .station .top button, .station .panel, .station .bottom, .station .bin, .station .notice')) inside(el, screen, 'the screen');
+        for (const el of all('.station .panel *')) inside(el, el.closest('.panel').getBoundingClientRect(), 'the panel');
+        for (const el of all('.station .plate, .station .plate *')) inside(el, el.closest('.camera').getBoundingClientRect(), 'the picture');
+        for (const el of all('.station .bin-name')) inside(el, el.parentElement.getBoundingClientRect(), 'its bin');
+        for (const el of all('.station .panel, .station .bin, .station .bin-name, .station .notice, .station .check-button')) {
+            if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) out.push(`${label(el)} is cut off`);
         }
-        const panel = document.querySelector('.station .panel');
-        const footer = document.querySelector('.station .bottom');
-        if (panel && footer) {
-            const limit = footer.getBoundingClientRect().top + 1;
-            for (const child of panel.querySelectorAll('h1, p, li, .countdown')) {
-                if (child.getBoundingClientRect().bottom > limit) out.push(`${child.tagName} overlaps the bins: ${child.textContent.trim().slice(0, 40)}`);
-            }
-        }
+        const apart = (list, name) => list.forEach((a, i) => list.slice(i + 1).forEach(b => {
+            const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+            if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`${label(a)} overlaps ${label(b)} (${name})`);
+        }));
+        apart(all('.station .top, .station .camera, .station .panel, .station .bottom'), 'areas');
+        apart(all('.station .panel > :not(.countdown)'), 'panel');
+        apart(all('.station .bottom .bin'), 'bins');
         return out;
     });
     expect(problems).toEqual([]);
+}
+
+const videoTime = page => page.locator('.camera video').evaluate(v => v.currentTime);
+const area = page => page.locator('.camera').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height].map(Math.round);
+});
+
+/**
+ * The picture area is really visible. kind: 'live' (the camera plays), 'frozen'
+ * (the judged picture) or 'none' (no camera: a placeholder of the same size).
+ */
+async function pictureVisible(page, kind) {
+    const seen = await page.locator('.camera').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        let opacity = 1;
+        for (let node = el; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+        const at = (x, y) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y);
+        const spots = [at(.5, .5), at(.1, .1), at(.9, .1), at(.9, .5)];
+        return {
+            width: r.width / innerWidth,
+            height: r.height / innerHeight,
+            opacity,
+            visibility: getComputedStyle(el).visibility,
+            // What a person sees in the middle and near the edges, not what is in the page somewhere.
+            top: [...new Set(spots.map(spot => (el.contains(spot) ? spot.closest('.guide') ? 'VIDEO' : spot.closest('.no-picture') ? 'PLACEHOLDER' : spot.tagName : 'covered')))]
+        };
+    });
+    expect(seen.width).toBeGreaterThan(0.25);
+    expect(seen.height).toBeGreaterThan(0.25);
+    expect(seen.opacity).toBe(1);
+    expect(seen.visibility).toBe('visible');
+    expect(seen.top).toEqual([{ live: 'VIDEO', frozen: 'IMG', none: 'PLACEHOLDER' }[kind]]);
+    const picture = page.locator('.camera img.frozen');
+    if (kind === 'frozen') {
+        await expect.poll(() => picture.evaluate(img => img.complete && img.naturalWidth)).toBe(768);
+        const size = await picture.boundingBox();
+        expect(size.width * size.height).toBeGreaterThan(0.06 * page.viewportSize().width * page.viewportSize().height);
+    } else {
+        await expect(picture).toHaveCount(0);
+    }
+    if (kind !== 'none') {
+        // The camera goes on behind the frozen picture too.
+        const before = await videoTime(page);
+        expect(await page.locator('.camera video').evaluate(v => !v.paused && v.videoWidth > 0)).toBe(true);
+        await expect.poll(() => videoTime(page), { timeout: 3000 }).toBeGreaterThan(before);
+    }
+}
+
+/** The operator sees the camera in the setup, which covers the rest of the screen. */
+async function previewPlays(page) {
+    const video = page.locator('.setup video');
+    const box = await video.boundingBox();
+    expect(box.width).toBeGreaterThan(0.15 * page.viewportSize().width);
+    await expect.poll(() => video.evaluate(v => v.videoWidth)).toBeGreaterThan(0);
+    const before = await video.evaluate(v => v.currentTime);
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(before);
+}
+
+/** Everything that must be true on every screen. */
+async function goodScreen(page, kind) {
+    await noOverflow(page);
+    await pictureVisible(page, kind);
 }
 
 test('idle screen explains the station', async ({ page }) => {
@@ -152,7 +223,7 @@ test('idle screen explains the station', async ({ page }) => {
     }
     expect(await binOrder(page)).toEqual(['de-paper', 'de-packaging', 'de-organic', 'de-residual']);
     expect(await page.locator('video').evaluate(v => v.videoWidth)).toBeGreaterThan(0);
-    await noOverflow(page);
+    await goodScreen(page, 'live');
     await shot(page, 'idle');
     expect(calls).toHaveLength(0);
     expect(errors).toEqual([]);
@@ -167,10 +238,11 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     await show(page, 'bottle');
     await onScreen(page, 'hold');
     await expect(page.getByRole('heading', { name: 'Hold still' })).toBeVisible();
-    await page.waitForTimeout(500);
+    await goodScreen(page, 'live');
     await shot(page, 'hold');
 
     await onScreen(page, 'looking');
+    await goodScreen(page, 'frozen');
     await shot(page, 'looking');
     release();
 
@@ -179,7 +251,7 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     await expect(page.locator('.item-name')).toHaveText('Plastic bottle');
     await expect(page.locator('.steps li').first()).toContainText('Empty it completely');
     await expect(page.locator('.tip')).toHaveText('Leave the cap on.');
-    await expect(station(page)).toHaveCSS('background-color', 'rgb(255, 209, 0)');
+    await expect(page.locator('.panel.answer')).toHaveCSS('background-color', 'rgb(255, 209, 0)');
     const target = page.locator('.bin.is-target');
     await expect(target).toHaveAttribute('data-bin', 'de-packaging');
     const arrow = await target.locator('.arrow').boundingBox();
@@ -187,7 +259,7 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     expect(Math.abs(arrow.x + arrow.width / 2 - (tile.x + tile.width / 2))).toBeLessThan(3);
     expect(arrow.y + arrow.height).toBeLessThanOrEqual(tile.y + 2);
     expect(parseFloat(await page.locator('.bin-title').evaluate(el => getComputedStyle(el).fontSize))).toBeGreaterThan(60);
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'answer');
 
     expect(calls).toHaveLength(1);
@@ -206,6 +278,7 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     const shownAt = Date.now();
     await onScreen(page, 'idle', 12000);
     expect(Date.now() - shownAt).toBeGreaterThan(5000);
+    await goodScreen(page, 'live');
     await page.waitForTimeout(3000);
     expect(calls).toHaveLength(1);
     expect(await used(page)).toBe(1);
@@ -217,6 +290,128 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
     expect(calls).toHaveLength(2);
     expect(await used(page)).toBe(2);
     expect(errors).toEqual([]);
+});
+
+test('Check item keeps the picture in place through two scans', async ({ page }) => {
+    test.setTimeout(90000); // it waits for the texts that appear after 8 and 18 s
+    const answers = [[BOTTLE], [item('Tin can', 'metal')]];
+    const release = [];
+    const { calls, errors } = await open(page, {
+        settings: { station: { autoCapture: false } },
+        respond: async n => { await new Promise(resolve => { release[n] = resolve; }); return reply(answers[n - 1]); }
+    });
+    await ready(page);
+    const place = await area(page);
+    // Which item is in the frozen picture: the colour in the middle of the bottle's label, or of the can.
+    const colourAt = (x, y) => page.locator('img.frozen').evaluate((img, [x, y]) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1280;
+        canvas.height = 720;
+        const g = canvas.getContext('2d');
+        g.drawImage(img, 0, 0, 1280, 720);
+        return [...g.getImageData(x, y, 1, 1).data].slice(0, 3);
+    }, [x, y]);
+
+    // First scan. The answer takes long: the person sees their picture and that it goes on.
+    await show(page, 'bottle');
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'looking', 1000);
+    await goodScreen(page, 'frozen');
+    expect(await area(page)).toEqual(place);
+    await expect(page.locator('.plate')).toContainText('Looking…');
+    await expect(page.locator('.panel')).toContainText('You can lower the item now');
+    await expect(page.locator('.plate .bar')).toBeVisible();
+    const progress = () => page.locator('.plate .bar span').evaluate(el => el.getBoundingClientRect().width);
+    const early = await progress();
+    await show(page, 'can'); // moving the item away does not change the picture
+    await expect(page.locator('.panel')).toContainText('Still checking', { timeout: 11000 });
+    await onScreen(page, 'looking');
+    await goodScreen(page, 'frozen');
+    expect(await progress()).toBeGreaterThan(early);
+    expect(await area(page)).toEqual(place);
+    expect(Math.min(...await colourAt(640, 400))).toBeGreaterThan(240);
+    await shot(page, 'looking-long');
+    await expect(page.locator('.panel')).toContainText('takes a little longer', { timeout: 13000 });
+    await goodScreen(page, 'frozen');
+    release[1]();
+
+    await onScreen(page, 'answer');
+    await goodScreen(page, 'frozen');
+    expect(await area(page)).toEqual(place);
+    await expect(page.locator('.item-name')).toHaveText('Plastic bottle');
+    expect(Math.min(...await colourAt(640, 400))).toBeGreaterThan(240);
+
+    await onScreen(page, 'idle', 12000);
+    await goodScreen(page, 'live');
+    expect(await area(page)).toEqual(place);
+
+    // Second scan with another item.
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'looking', 1000);
+    await goodScreen(page, 'frozen');
+    await page.waitForTimeout(1500);
+    release[2]();
+    await onScreen(page, 'answer');
+    await goodScreen(page, 'frozen');
+    await expect(page.locator('.item-name')).toHaveText('Tin can');
+    const [red, green] = await colourAt(830, 380);
+    expect(red).toBeGreaterThan(150);
+    expect(green).toBeLessThan(70);
+    await onScreen(page, 'idle', 12000);
+    await goodScreen(page, 'live');
+    expect(await area(page)).toEqual(place);
+    expect(calls).toHaveLength(2);
+    expect(errors).toEqual([]);
+});
+
+test('after an unclear picture or an error the camera is back and Check item works again', async ({ page }) => {
+    const responses = [
+        reply([item('', 'unknown')]),
+        { status: 200, contentType: 'application/json', body: '{"content":[{"type":"text","text":"no json"}]}' },
+        { status: 429, contentType: 'application/json', body: '{"error":{"code":"rate_limited"}}' },
+        reply([BOTTLE])
+    ];
+    const { calls } = await open(page, {
+        respond: async n => { await new Promise(resolve => setTimeout(resolve, 1200)); return responses[n - 1]; }
+    });
+    await ready(page);
+    const place = await area(page);
+    for (const name of ['unsure', 'failed', 'busy', 'answer']) {
+        await page.getByRole('button', { name: 'Check item' }).click();
+        await onScreen(page, 'looking', 1000);
+        await pictureVisible(page, 'frozen');
+        await onScreen(page, name);
+        await goodScreen(page, name === 'answer' ? 'frozen' : 'live');
+        expect(await area(page)).toEqual(place);
+    }
+    expect(calls).toHaveLength(4);
+});
+
+test('a paused video starts again', async ({ page }) => {
+    await open(page);
+    await ready(page);
+    await page.locator('.camera video').evaluate(v => v.pause());
+    await expect.poll(() => page.locator('.camera video').evaluate(v => v.paused), { timeout: 5000 }).toBe(false);
+    await goodScreen(page, 'live');
+});
+
+test('long names, many bins and long tips still fit', async ({ page }) => {
+    const bins = ['de-paper', 'de-packaging', 'de-glass', 'de-deposit', 'de-organic', 'de-residual', 'de-battery', 'de-electronics', 'de-hazardous', 'de-textile'].map(id => ({ id, enabled: true }));
+    await open(page, {
+        settings: { language: 'de', station: { bins: { de: bins } } },
+        answer: [
+            item('Elektrische Zahnbürste mit Ladestation und Netzteil', 'electronics', { tip: 'Wenn sich der Akku ohne Werkzeug herausnehmen lässt, geben Sie ihn bitte getrennt in der Batterie-Sammelbox ab und kleben Sie die Pole ab.' }),
+            item('Glasflasche', 'glass'), item('Zeitung', 'paper'), item('Joghurtbecher', 'plastic'), item('Bananenschale', 'organic')
+        ]
+    });
+    await ready(page);
+    await goodScreen(page, 'live');
+    await shot(page, 'idle-ten-bins');
+    await page.getByRole('button', { name: 'Gegenstand prüfen' }).click();
+    await onScreen(page, 'answer');
+    await goodScreen(page, 'frozen');
+    await shot(page, 'answer-long');
 });
 
 test('nothing is stored about people or pictures', async ({ page }) => {
@@ -270,7 +465,7 @@ test('language buttons change the station and the request', async ({ page }) => 
     for (const [name, heading] of [['Deutsch', 'Wo gehört das hin?'], ['Português', 'Onde jogar?'], ['Italiano', 'Dove si butta?']]) {
         await page.getByRole('button', { name }).click();
         await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-        await noOverflow(page);
+        await goodScreen(page, 'live');
         await shot(page, `idle-${await page.evaluate(() => document.documentElement.lang)}`);
     }
     await expect(page.getByRole('button', { name: 'Italiano' })).toHaveAttribute('aria-pressed', 'true');
@@ -278,11 +473,11 @@ test('language buttons change the station and the request', async ({ page }) => 
     await onScreen(page, 'answer');
     await expect(page.locator('.bin-title')).toHaveText('Bidone o sacco giallo (imballaggi)');
     expect(calls[0].messages[0].content[1].text).toContain('Italian');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'answer-it');
     await page.getByRole('button', { name: 'Deutsch' }).click();
     await expect(page.locator('.bin-title')).toHaveText('Gelbe Tonne / Gelber Sack');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
 });
 
 test('operator opens setup by holding the logo and changes the station', async ({ page }) => {
@@ -303,6 +498,7 @@ test('operator opens setup by holding the logo and changes the station', async (
     await page.mouse.up();
     const setup = page.getByRole('dialog', { name: 'Station setup' });
     await expect(setup.locator('select[name="camera"] option')).toHaveText(['Automatic', 'Front camera', 'Top camera']);
+    await previewPlays(page);
     await shot(page, 'setup');
 
     // Glass exists here, organic does not; rename, recolour and reorder.
@@ -313,6 +509,8 @@ test('operator opens setup by holding the logo and changes the station', async (
     await setup.locator('li[data-bin="de-packaging"] [data-move="left"]').click();
     await setup.locator('li[data-bin="de-glass"] [data-move="left"]').click();
     await setup.locator('select[name="camera"]').selectOption('top');
+    await expect.poll(() => page.evaluate(() => window.__constraints.video.deviceId)).toEqual({ exact: 'top' });
+    await previewPlays(page); // the chosen camera is shown before it is saved
     await setup.locator('select[name="sensitivity"]').selectOption('high');
     await setup.locator('select[name="language"]').selectOption('de');
     await setup.getByRole('button', { name: 'Save' }).click();
@@ -335,9 +533,9 @@ test('operator opens setup by holding the logo and changes the station', async (
     await page.getByRole('button', { name: 'Gegenstand prüfen' }).click();
     await onScreen(page, 'answer');
     await expect(page.locator('.bin-title')).toHaveText('Sacks');
-    await expect(station(page)).toHaveCSS('background-color', 'rgb(0, 51, 102)');
+    await expect(page.locator('.panel.answer')).toHaveCSS('background-color', 'rgb(0, 51, 102)');
     await expect(page.locator('.bin.is-target')).toHaveAttribute('data-bin', 'de-packaging');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'answer-custom');
     expect(calls).toHaveLength(1);
 });
@@ -361,6 +559,7 @@ test('setup opens from the address, can be cancelled and follows the region', as
 
     await page.keyboard.press('Escape');
     await onScreen(page, 'idle');
+    await goodScreen(page, 'live');
     expect(await binOrder(page)).toEqual(['de-paper', 'de-packaging', 'de-organic', 'de-residual']);
 });
 
@@ -373,7 +572,7 @@ test('six bins of a region stay in one row in their order', async ({ page }) => 
     expect(tops).toHaveLength(6);
     expect(new Set(tops).size).toBe(1);
     await expect(page.locator('.bin.is-target')).toHaveAttribute('data-bin', 'br-glass');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'answer-br');
 });
 
@@ -389,7 +588,7 @@ test('says clearly when the bin is not at this station', async ({ page }) => {
     await expect(page.locator('.also')).toContainText('Newspaper → Paper bin (blue)');
     await expect(page.locator('.bin.is-target')).toHaveCount(0);
     await expect(page.locator('.arrow')).toHaveCount(0);
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'not-here');
 });
 
@@ -399,7 +598,7 @@ test('says when it is not sure', async ({ page }) => {
     await page.getByRole('button', { name: 'Check item' }).click();
     await onScreen(page, 'unsure');
     await expect(page.getByRole('heading', { name: 'Not sure' })).toBeVisible();
-    await noOverflow(page);
+    await goodScreen(page, 'live');
     await shot(page, 'unsure');
     await onScreen(page, 'idle', 10000);
 });
@@ -414,7 +613,7 @@ for (const [name, response, screen, heading] of [
         await show(page, 'bottle');
         await onScreen(page, screen);
         await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-        await noOverflow(page);
+        await goodScreen(page, 'live');
         await shot(page, screen);
         await onScreen(page, 'idle', 12000);
         await page.waitForTimeout(3000);
@@ -429,7 +628,7 @@ test('shows when the connection is gone and comes back', async ({ page, context 
     await context.setOffline(true);
     await onScreen(page, 'offline');
     await expect(page.getByRole('heading', { name: 'No internet connection' })).toBeVisible();
-    await noOverflow(page);
+    await goodScreen(page, 'live');
     await shot(page, 'offline');
     await show(page, 'can');
     await page.keyboard.press(' ');
@@ -438,6 +637,7 @@ test('shows when the connection is gone and comes back', async ({ page, context 
     await show(page, 'empty');
     await context.setOffline(false);
     await onScreen(page, 'idle');
+    await goodScreen(page, 'live');
 });
 
 test('camera missing is explained and recovers', async ({ page }) => {
@@ -445,11 +645,12 @@ test('camera missing is explained and recovers', async ({ page }) => {
     await onScreen(page, 'noCamera');
     await expect(page.getByRole('heading', { name: 'The camera is not available' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check item' })).toHaveCount(0);
-    await noOverflow(page);
+    await goodScreen(page, 'none');
     await shot(page, 'no-camera');
     await page.evaluate(() => { window.__cameraMissing = false; });
     await onScreen(page, 'idle', 12000);
     await expect(page.getByRole('button', { name: 'Check item' })).toBeVisible();
+    await goodScreen(page, 'live');
     await page.waitForTimeout(2000);
 
     // Unplugged while running.
@@ -459,6 +660,7 @@ test('camera missing is explained and recovers', async ({ page }) => {
     await onScreen(page, 'idle', 12000);
     await page.waitForTimeout(3000);
     await onScreen(page, 'idle');
+    await goodScreen(page, 'live');
     expect(calls).toHaveLength(0);
 });
 
@@ -470,7 +672,7 @@ test('daily limit of this browser is explained and stops pictures', async ({ pag
     await onScreen(page, 'limit', 12000);
     await expect(page.getByRole('heading', { name: 'No more checks today' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check item' })).toHaveCount(0);
-    await noOverflow(page);
+    await goodScreen(page, 'live');
     await shot(page, 'limit');
     await show(page, 'can');
     await page.keyboard.press(' ');
@@ -512,20 +714,21 @@ test('fits a portrait screen', async ({ page }, testInfo) => {
     const answers = [[BOTTLE], [item('Car battery', 'battery')]];
     await open(page, { respond: () => reply(answers[n++]) });
     await ready(page);
-    await noOverflow(page);
+    await goodScreen(page, 'live');
     await shot(page, 'idle');
     await show(page, 'bottle');
     await onScreen(page, 'hold');
     await shot(page, 'hold');
     await onScreen(page, 'answer');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'answer');
     await onScreen(page, 'idle', 12000);
     await page.getByRole('button', { name: 'Check item' }).click();
     await onScreen(page, 'answer');
-    await noOverflow(page);
+    await goodScreen(page, 'frozen');
     await shot(page, 'not-here');
     await page.goto('/next/?mode=station&setup=1');
     await onScreen(page, 'setup');
+    await previewPlays(page);
     await shot(page, 'setup');
 });
