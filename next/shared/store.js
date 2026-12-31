@@ -1,0 +1,38 @@
+/* Settings shared by both layouts. Stored in this browser only. */
+(function () {
+    const KEY = 'easybin-next-settings';
+    const LANGUAGES = ['en', 'de', 'it', 'pt'];
+    const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br' };
+
+    // First guess from the browser locale, for example "pt-BR" or "de".
+    function guess(locale = (typeof navigator !== 'undefined' && navigator.language) || 'en') {
+        const [lang, country = ''] = locale.toLowerCase().split('-');
+        const language = LANGUAGES.includes(lang) ? lang : 'en';
+        const region = ['us', 'de', 'it', 'br'].includes(country) ? country : REGION_BY_LANGUAGE[language];
+        return { language, region };
+    }
+
+    function read() {
+        try {
+            return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    // {language, region, mode, ...anything a layout saves, such as station setup}
+    const settings = () => ({ ...guess(), ...read() });
+
+    function save(changes) {
+        try {
+            localStorage.setItem(KEY, JSON.stringify({ ...read(), ...changes }));
+        } catch (error) {
+            console.warn('Could not save settings:', error.message);
+        }
+        return settings();
+    }
+
+    const store = { LANGUAGES, guess, settings, save };
+    if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).store = store;
+    if (typeof module !== 'undefined' && module.exports) module.exports = store;
+})();
