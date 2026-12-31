@@ -211,5 +211,17 @@
   "rules.source": "Fonte: {publisher}",
   "rules.secondary": "Fonte: {publisher} (non ufficiale)",
   "rules.unverified": "Non abbiamo ancora trovato una fonte ufficiale.",
-  "phone.printed": "Sul bidone: {name}"
+  "phone.printed": "Sul bidone: {name}",
+  "phone.search": "Cerca per nome",
+  "phone.searchLabel": "Che cosa vuoi buttare?",
+  "phone.searchExample": "lampadina, cartone della pizza…",
+  "phone.searchFound": {
+    "one": "{n} risultato",
+    "other": "{n} risultati"
+  },
+  "phone.searchNone": "Non è nell’elenco. Prova un’altra parola o fai una foto.",
+  "phone.searchFree": "Funziona offline e non consuma scansioni.",
+  "phone.searchAgain": "Cerca ancora",
+  "phone.useCamera": "Usa la fotocamera",
+  "phone.apart": "Separa le parti:"
 }

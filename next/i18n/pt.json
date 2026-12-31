@@ -211,5 +211,17 @@
   "rules.source": "Fonte: {publisher}",
   "rules.secondary": "Fonte: {publisher} (não oficial)",
   "rules.unverified": "Ainda não encontramos uma fonte oficial para isto.",
-  "phone.printed": "Na lixeira: {name}"
+  "phone.printed": "Na lixeira: {name}",
+  "phone.search": "Buscar pelo nome",
+  "phone.searchLabel": "O que você quer jogar fora?",
+  "phone.searchExample": "lâmpada, caixa de pizza…",
+  "phone.searchFound": {
+    "one": "{n} resultado",
+    "other": "{n} resultados"
+  },
+  "phone.searchNone": "Não está na lista. Tente outra palavra ou tire uma foto.",
+  "phone.searchFree": "Funciona offline e não gasta análises.",
+  "phone.searchAgain": "Buscar de novo",
+  "phone.useCamera": "Usar a câmera",
+  "phone.apart": "Separe as partes:"
 }

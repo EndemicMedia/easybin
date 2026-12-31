@@ -211,5 +211,17 @@
   "rules.source": "Quelle: {publisher}",
   "rules.secondary": "Quelle: {publisher} (keine Behörde)",
   "rules.unverified": "Dafür haben wir noch keine offizielle Quelle gefunden.",
-  "phone.printed": "Auf der Tonne: {name}"
+  "phone.printed": "Auf der Tonne: {name}",
+  "phone.search": "Nach Namen suchen",
+  "phone.searchLabel": "Was möchtest du wegwerfen?",
+  "phone.searchExample": "Glühbirne, Pizzakarton…",
+  "phone.searchFound": {
+    "one": "{n} Treffer",
+    "other": "{n} Treffer"
+  },
+  "phone.searchNone": "Nicht in der Liste. Versuche ein anderes Wort oder mach ein Foto.",
+  "phone.searchFree": "Geht auch offline und verbraucht keine Scans.",
+  "phone.searchAgain": "Neue Suche",
+  "phone.useCamera": "Kamera verwenden",
+  "phone.apart": "Auseinandernehmen:"
 }

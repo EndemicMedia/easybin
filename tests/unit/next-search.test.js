@@ -3,7 +3,7 @@ const path = require('path');
 const vm = require('vm');
 const { ITEMS, ITEM_NOTES } = require('../../next/search/items.js');
 const { searchItems, normalizeSearchText } = require('../../next/search/search.js');
-const { CATEGORIES, binFor, load } = require('../../next/core/packs.js');
+const { CATEGORIES, binFor, dirtCheck, load } = require('../../next/core/packs.js');
 const REGIONS = require('../../next/data/countries.json').map(country => country.id);
 beforeAll(() => Promise.all(REGIONS.map(id => load(id))));
 
@@ -48,7 +48,7 @@ describe('item list', () => {
     });
 
     test.each(LANGUAGES)('every %s name finds its item, or one with the same answer', lang => {
-        const answer = i => `${i.category} ${i.contaminated} ${i.deposit}`;
+        const answer = i => `${i.category} ${i.contaminated} ${Boolean(i.dirty)} ${i.deposit}`;
         const wrong = [];
         for (const item of ITEMS) {
             for (const name of item.names[lang]) {
@@ -107,6 +107,13 @@ describe('dangerous items', () => {
         expect(wrong).toEqual([]);
     }, 120000);
 
+    test('a danger word is never read as a slip for a harmless one', () => {
+        for (const [query, lang] of [['Gift Flasche', 'de'], ['Säure Flasche', 'de'], ['acid bottle', 'en'], ['bottiglia veleno', 'it'], ['garrafa veneno', 'pt']]) {
+            for (const hit of searchItems(query, { lang })) expect([query, DANGEROUS.includes(hit.category)]).toEqual([query, true]);
+        }
+        expect(first('swollen battery', 'en').category).toBe('battery');
+    });
+
     test('every dangerous item goes to a drop-off point in every region, never a household bin', () => {
         for (const item of ITEMS.filter(i => DANGEROUS.includes(i.category))) {
             for (const region of REGIONS) expect(binFor(item, region).kind).toBe('drop');
@@ -122,6 +129,24 @@ describe('dangerous items', () => {
         };
         for (const [category, list] of Object.entries(ids)) {
             for (const id of list) expect([id, byId(id).category]).toEqual([id, category]);
+        }
+    });
+
+    test.each([
+        ['bigBattery', ['car-battery', 'ebike-battery', 'power-bank']],
+        ['appliance', ['fridge', 'washing-machine', 'television']],
+        ['mercury', ['fluorescent-tube', 'energy-bulb', 'mercury-thermometer']],
+        ['askFirst', ['asbestos', 'fireworks', 'gas-cylinder', 'fire-extinguisher']],
+        ['pharmacy', ['medicine', 'pills', 'cough-syrup', 'ointment']],
+        ['empty', ['perfume-bottle', 'empty-cleaner-bottle']]
+    ])('%s is said where it matters', (note, ids) => {
+        for (const id of ids) expect([id, byId(id).note]).toEqual([id, note]);
+    });
+
+    test('no dangerous thing is called bulky waste or falls apart into household waste', () => {
+        for (const item of ITEMS.filter(i => DANGEROUS.includes(i.category))) {
+            expect([item.id, item.note]).not.toEqual([item.id, 'bulky']);
+            for (const part of item.parts) expect(DANGEROUS).toContain(byId(part).category);
         }
     });
 
@@ -174,7 +199,13 @@ describe('search', () => {
     test('returns something binFor understands', () => {
         expect(binFor(first('beer bottle', 'en'), 'de').id).toBe('de-deposit');
         expect(binFor(first('wine bottle', 'en'), 'de').id).toBe('de-glass');
-        expect(binFor(first('pizza box', 'en'), 'de').id).toBe('de-residual');
+        expect(binFor(first('greasy pizza box', 'en'), 'de').id).toBe('de-residual');
+        expect(binFor(first('greasy pizza box', 'en'), 'us').id).toBe('us-recycling');
+        // Nobody said it is dirty: the app asks, and the answer decides.
+        const box = first('pizza box', 'en');
+        expect(dirtCheck(box, 'de')).not.toBeNull();
+        expect(binFor({ ...box, dirty: true }, 'de').id).toBe('de-residual');
+        expect(dirtCheck(box, 'us')).toBeNull();
         expect(binFor(first('clean pizza box', 'en'), 'de').id).toBe('de-paper');
         expect(binFor(first('styropor', 'de'), 'us').id).toBe('us-trash');
     });

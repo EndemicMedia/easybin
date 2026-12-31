@@ -211,5 +211,17 @@
   "rules.source": "Source: {publisher}",
   "rules.secondary": "Source: {publisher} (not an official body)",
   "rules.unverified": "We have not found an official source for this yet.",
-  "phone.printed": "On the bin: {name}"
+  "phone.printed": "On the bin: {name}",
+  "phone.search": "Search by name",
+  "phone.searchLabel": "What do you want to throw away?",
+  "phone.searchExample": "light bulb, pizza box…",
+  "phone.searchFound": {
+    "one": "{n} match",
+    "other": "{n} matches"
+  },
+  "phone.searchNone": "Not in the list. Try another word or take a photo.",
+  "phone.searchFree": "Works offline and uses up no scans.",
+  "phone.searchAgain": "Search again",
+  "phone.useCamera": "Use the camera",
+  "phone.apart": "Take it apart:"
 }

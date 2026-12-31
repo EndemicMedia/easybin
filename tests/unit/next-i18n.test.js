@@ -215,7 +215,7 @@ describe('the catalogues', () => {
 describe('the screens and the catalogues', () => {
     const source = file => fs.readFileSync(path.join(NEXT, file), 'utf8');
     const english = Object.keys(JSON.parse(source('i18n/en.json'))).filter(key => key !== '@meta' && !key.startsWith('country.'));
-    const screens = { phone: source('phone/app.js'), station: source('station/app.js') };
+    const screens = { phone: source('phone/app.js') + source('phone/search.js'), station: source('station/app.js') };
     const named = screen => [...screens[screen].matchAll(/\bt\('([\w]+)'/g)].map(found => `${screen}.${found[1]}`)
         .filter(key => !/^phone\.(cat|rated|view)_$/.test(key)); // completed by a code
 

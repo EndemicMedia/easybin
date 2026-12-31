@@ -26,7 +26,7 @@
 .phone .view video, .phone .view .freeze { object-fit: cover; }
 .phone:not([data-camera="live"]) .view video { visibility: hidden; }
 .phone .view .freeze { background: #0b0d0f; }
-.phone .reticle { position: absolute; left: 10%; right: 10%; top: 18%; bottom: 32%; max-width: 440px; margin: auto; border: 3px solid #ffffffcc; border-radius: 28px; box-shadow: 0 0 0 1px #0006; }
+.phone .reticle { position: absolute; left: 10%; right: 10%; top: 18%; bottom: max(32%, 290px); max-width: 440px; margin: auto; border: 3px solid #ffffffcc; border-radius: 28px; box-shadow: 0 0 0 1px #0006; }
 .phone .sweep { position: absolute; left: 12%; right: 12%; top: 22%; height: 4px; max-width: 420px; margin: 0 auto; border-radius: 4px; background: var(--accent); box-shadow: 0 0 18px 4px #ffd84a99; animation: phone-sweep 1.1s ease-in-out infinite alternate; }
 @keyframes phone-sweep { to { top: 64%; } }
 
@@ -121,8 +121,33 @@
 .phone .picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .phone .picks .pill { background: var(--card); font-size: 15px; }
 
+/* typed search */
+.phone .what b, .phone .hit b { display: inline-block; }
+.phone .what b::first-letter, .phone .hit b::first-letter { text-transform: uppercase; }
+.phone .find-open { min-height: 48px; margin: 0 auto 12px; padding: 0 20px; }
+.phone .find { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.phone .find-box { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 2px solid var(--muted); border-radius: 14px; }
+.phone .find-box:focus-within { border-color: var(--focus); outline: 2px solid var(--focus); }
+.phone .find-box input { flex: 1; min-width: 0; min-height: 52px; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 18px; }
+.phone .find-box input::placeholder { color: var(--muted); opacity: 1; }
+.phone .hits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; list-style: none; }
+.phone .hits:empty { display: none; }
+.phone .hit { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 12px 6px 6px; border-radius: 14px; background: var(--soft); text-align: left; }
+.phone .hit i { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 10px; }
+.phone .hit span { min-width: 0; overflow-wrap: anywhere; }
+.phone .hit small { color: var(--muted); font-size: 14px; }
+.phone .hit .to { display: block; }
+.phone .careful { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; font-weight: 700; }
+.phone .apart h3 { font-size: 15px; }
+.phone .apart ul { display: grid; gap: 4px; margin-top: 4px; list-style: none; }
+.phone .apart li { display: flex; align-items: center; gap: 8px; }
+.phone .apart i { flex: none; width: 14px; height: 14px; border: 1px solid var(--muted); border-radius: 4px; }
+.phone .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
 /* modal sheets */
 .phone dialog.modal { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 520px; max-height: calc(100% - 24px - var(--safe-top)); margin: 0 auto; border: 0; border-radius: 24px 24px 0 0; background: var(--card); color: var(--ink); overflow: auto; overscroll-behavior: contain; animation: phone-up .28s cubic-bezier(.2, .8, .2, 1); }
+/* At the top, so the keyboard does not cover the results. */
+.phone dialog.at-top { inset: 0 0 auto; max-height: calc(100dvh - 24px); padding-top: var(--safe-top); border-radius: 0 0 24px 24px; animation: none; }
 .phone dialog.modal::backdrop { background: #000a; }
 .phone .modal-body { display: flex; flex-direction: column; gap: 14px; padding: 0 20px calc(20px + var(--safe-bottom)); }
 .phone .modal header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 0 0; padding: 12px 0 4px; background: var(--card); }
@@ -199,6 +224,7 @@
 @media (max-height: 500px) {
     .phone .bottom { padding-top: 16px; }
     .phone .hint { display: none; }
+    .phone .find-open { position: fixed; z-index: 3; top: calc(10px + var(--safe-top)); left: 50%; margin: 0; transform: translateX(-50%); }
     .phone .privacy-link { margin-top: 0; }
     .phone .reticle { top: 72px; bottom: 150px; }
     .phone .nocam { justify-content: flex-start; }

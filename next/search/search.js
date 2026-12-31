@@ -93,8 +93,11 @@
                 matched,
                 category: item.category,
                 contaminated: item.contaminated,
+                ...(item.dirty ? { dirty: true } : {}),
+                itemId: item.id === 'greasy-pizza-box' ? 'pizza-box' : item.id,
                 deposit: item.deposit,
                 note: item.note ? notes[item.note][lang] : null,
+                careful: item.note === 'empty', // the answer is only right under this condition
                 parts: item.parts.map(id => result(byId.get(id), lang, byId.get(id).names[lang][0], score)),
                 score
             };
@@ -111,10 +114,12 @@
             const full = typed.join(' ');
             // Each typed word is compared once with each known word: table 0 without typos, table 1 with.
             const tables = [typed.map(() => new Map()), typed.map(() => new Map())];
+            const real = typed.map(word => index.vocabulary.includes(word));
             typed.forEach((word, i) => {
                 const last = i === typed.length - 1;
+                // A real word is not a slip: "Gift" (poison) must not become "Saft" (juice).
                 for (const known of index.vocabulary) {
-                    const q = quality(word, known, last, true);
+                    const q = quality(word, known, last, !real[i]);
                     if (!q) continue;
                     tables[1][i].set(known, q);
                     if (quality(word, known, last, false)) tables[0][i].set(known, q);
@@ -145,7 +150,7 @@
                     }
                     if (sum) score = 80 * (sum / typed.length) - 3 * (term.words.length - used.size);
                     // "tetrapac" for "tetra pak".
-                    else if (own && allowedTypos(joined) && distance(joined, term.joined, allowedTypos(joined)) <= allowedTypos(joined)) score = 45;
+                    else if (own && !real.every(Boolean) && allowedTypos(joined) && distance(joined, term.joined, allowedTypos(joined)) <= allowedTypos(joined)) score = 45;
                 }
                 if (!score) continue;
                 if (!own) score -= term.lang === 'en' ? 12 : 15;

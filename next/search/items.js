@@ -1,8 +1,9 @@
 /**
  * Common household items for typed search. Only says what a thing is; next/core/packs.js picks the bin.
  *
- * One item per line: id|category[!$]|en|de|it|pt|note|parts
- *   !      contaminated (food or other residue left on it)
+ * One item per line: id|category[!?$]|en|de|it|pt|note|parts
+ *   !      dirty: the name itself says so
+ *   ?      often dirty: the app asks
  *   $      deposit container
  *   names  separated by ";", the first one is shown, the rest are synonyms
  *   note   optional key of NOTES
@@ -26,6 +27,25 @@
             'Se ha il simbolo della cauzione, riportalo in negozio.', 'Se tiver símbolo de depósito, devolva na loja.'),
         sharp: t('Put it in a hard closed container first.', 'Vorher in ein festes, verschlossenes Gefäß geben.',
             'Mettilo prima in un contenitore rigido e chiuso.', 'Coloque antes num recipiente rígido e fechado.'),
+        bigBattery: t('Not for the small battery box: take it to a shop that sells this kind or to a recycling centre. If it is swollen or damaged, keep it outside and away from anything that burns.',
+            'Nicht in die kleine Sammelbox: beim Händler für solche Akkus oder am Wertstoffhof abgeben. Aufgebläht oder beschädigt: draußen lagern, fern von Brennbarem.',
+            'Non nel piccolo contenitore per pile: portala a un negozio che vende questo tipo o all’isola ecologica. Se è gonfia o rovinata, tienila all’aperto e lontano da ciò che brucia.',
+            'Não na caixinha de pilhas: leve a uma loja que venda esse tipo ou a um ecoponto. Se estiver estufada ou danificada, deixe ao ar livre, longe de materiais inflamáveis.'),
+        appliance: t('Too big to carry? Ask the shop to take the old one when a new one is delivered, or ask your town about collection.',
+            'Zu groß zum Tragen? Der Handel nimmt das alte Gerät oft bei Lieferung eines neuen mit, oder frag deine Gemeinde nach einer Abholung.',
+            'Troppo grande da portare? Chiedi al negozio di ritirarlo alla consegna del nuovo, oppure chiedi il ritiro al comune.',
+            'Grande demais para levar? Pergunte à loja se retira o antigo ao entregar o novo, ou peça a coleta ao município.'),
+        mercury: t('Contains mercury: do not break it.', 'Enthält Quecksilber: nicht zerbrechen.', 'Contiene mercurio: non romperlo.', 'Contém mercúrio: não quebre.'),
+        askFirst: t('Not every collection point takes this. Ask before you go; often the seller takes it back.',
+            'Nicht jede Sammelstelle nimmt das an. Vorher fragen; oft nimmt es der Händler zurück.',
+            'Non tutti i centri lo accettano. Chiedi prima; spesso lo ritira il venditore.',
+            'Nem todo ponto de coleta aceita. Pergunte antes; muitas vezes o vendedor recebe de volta.'),
+        oil: t('Let it cool and fill it into a bottle that closes. Never pour it down the drain.',
+            'Abkühlen lassen und in eine verschließbare Flasche füllen. Nie in den Abfluss gießen.',
+            'Lascialo raffreddare e mettilo in una bottiglia chiusa. Mai nello scarico.',
+            'Deixe esfriar e coloque numa garrafa fechada. Nunca jogue no ralo.'),
+        builtIn: t('It has a lithium battery inside: never put it in any bin.', 'Darin steckt ein Lithium-Akku: nie in eine Tonne werfen.',
+            'Contiene una batteria al litio: mai in nessun bidone.', 'Tem uma bateria de lítio dentro: nunca jogue em nenhuma lixeira.'),
         pharmacy: t('Many pharmacies take back old medicines.', 'Viele Apotheken nehmen Altmedikamente zurück.',
             'Molte farmacie ritirano i farmaci scaduti.', 'Muitas farmácias recebem remédios vencidos.'),
         reuse: t('If it still works or fits, give it away.', 'Was noch gut ist, lieber weitergeben.',
@@ -66,11 +86,12 @@ frozen-box|cardboard|frozen food box|Tiefkühlschachtel;Tiefkühlverpackung Kart
 tea-box|cardboard|tea box|Teeschachtel|scatola del tè|caixa de chá
 tissue-box|cardboard|tissue box|Taschentuchbox|scatola dei fazzoletti|caixa de lenços
 toothpaste-box|cardboard|toothpaste box|Zahnpastaschachtel|scatola del dentifricio|caixa de pasta de dente
-medicine-box|cardboard|medicine box carton;empty medicine box|leere Medikamentenschachtel;Arzneischachtel|scatola vuota di medicinali|caixa vazia de remédio
+medicine-box|cardboard|empty medicine box;medicine box carton|leere Medikamentenschachtel;Arzneischachtel|scatola vuota di medicinali|caixa vazia de remédio
 egg-carton|cardboard|egg carton;egg box|Eierkarton;Eierschachtel|cartone delle uova;portauova di cartone|caixa de ovos;cartela de ovos
 cup-carrier|cardboard|cup carrier;bottle carrier cardboard|Becherträger;Sixpack Träger|portabicchieri di cartone|porta-copos de papelão
 corrugated|cardboard|corrugated cardboard|Wellpappe|cartone ondulato|papelão ondulado
-pizza-box|cardboard!|pizza box;greasy pizza box;dirty pizza box|Pizzakarton;fettiger Pizzakarton;Pizzaschachtel|cartone della pizza;scatola della pizza;cartone pizza unto|caixa de pizza;caixa de pizza engordurada
+pizza-box|cardboard?|pizza box;pizza carton|Pizzakarton;Pizzaschachtel|cartone della pizza;scatola della pizza|caixa de pizza
+greasy-pizza-box|cardboard!|greasy pizza box;dirty pizza box|fettiger Pizzakarton;schmutziger Pizzakarton|cartone della pizza unto;cartone pizza unto;cartone della pizza sporco|caixa de pizza engordurada;caixa de pizza suja
 pizza-box-clean|cardboard|clean pizza box|sauberer Pizzakarton|cartone della pizza pulito|caixa de pizza limpa
 dirty-cardboard|cardboard!|dirty cardboard;wet cardboard;greasy cardboard|verschmutzte Pappe;nasser Karton|cartone sporco;cartone bagnato|papelão sujo;papelão molhado
 dirty-paper|paper!|dirty paper;greasy paper;wet paper|verschmutztes Papier;fettiges Papier;nasses Papier|carta sporca;carta unta;carta bagnata|papel sujo;papel engordurado;papel molhado
@@ -98,7 +119,7 @@ jam-jar|glass|jam jar;honey jar|Marmeladenglas;Honigglas;Konfitürenglas|baratto
 pickle-jar|glass|pickle jar|Gurkenglas|barattolo dei cetriolini|vidro de conserva;pote de picles
 sauce-jar|glass|sauce jar;passata jar|Saucenglas;Pestoglas|vasetto del sugo;barattolo del pesto|pote de molho
 baby-food-jar|glass|baby food jar|Babygläschen;Breiglas|vasetto degli omogeneizzati|potinho de papinha
-perfume-bottle|glass|perfume bottle;empty perfume bottle|Parfümflakon;Parfümflasche|boccetta di profumo;flacone di profumo vuoto|frasco de perfume;vidro de perfume|empty
+perfume-bottle|glass|empty perfume bottle;perfume bottle|leerer Parfümflakon;Parfümflakon;Parfümflasche|flacone di profumo vuoto;boccetta di profumo|frasco de perfume vazio;frasco de perfume;vidro de perfume|empty
 cosmetic-jar|glass|cosmetic jar;cream jar|Cremetiegel Glas;Cremedose Glas|vasetto della crema|pote de creme de vidro
 drinking-glass|residual|drinking glass;water glass;tumbler|Trinkglas;Wasserglas|bicchiere di vetro;bicchiere|copo de vidro;copo
 wine-glass|residual|wine glass|Weinglas;Sektglas|calice;bicchiere da vino|taça de vinho;taça
@@ -298,20 +319,20 @@ aa-battery|battery|AA battery;AAA battery;alkaline battery|AA Batterie;AAA Batte
 button-cell|battery|button cell;coin battery;watch battery|Knopfzelle;Uhrenbatterie|pila a bottone;pila dell'orologio|bateria de relógio;pilha botão
 nine-volt|battery|9 volt battery;block battery|9 Volt Block;Blockbatterie|pila 9 volt;pila rettangolare|bateria 9 volts
 rechargeable|battery|rechargeable battery;NiMH battery|Akku;Akkus;wiederaufladbare Batterie|pila ricaricabile;batteria ricaricabile|pilha recarregável;bateria recarregável
-lithium-battery|battery|lithium battery;lithium ion battery|Lithiumbatterie;Lithium Ionen Akku;Lithium Akku|batteria al litio;pila al litio|bateria de lítio
-phone-battery|battery|phone battery|Handyakku|batteria del cellulare|bateria de celular
-laptop-battery|battery|laptop battery|Laptopakku;Notebookakku|batteria del portatile|bateria de notebook
-tool-battery|battery|power tool battery;drill battery|Werkzeugakku;Akkuschrauber Akku|batteria del trapano|bateria de furadeira
-ebike-battery|battery|e-bike battery;scooter battery|E-Bike Akku;Pedelec Akku|batteria della bici elettrica|bateria de bicicleta elétrica
-car-battery|battery|car battery;lead acid battery;motorbike battery|Autobatterie;Bleiakku;Motorradbatterie|batteria dell'auto;batteria al piombo|bateria de carro;bateria automotiva
-power-bank|battery|power bank;portable charger|Powerbank;Zusatzakku|power bank;caricatore portatile|carregador portátil;power bank
+lithium-battery|battery|lithium battery;lithium ion battery;swollen battery;damaged battery|Lithiumbatterie;Lithium Ionen Akku;Lithium Akku;aufgeblähter Akku;defekter Akku|batteria al litio;pila al litio;batteria gonfia;batteria danneggiata|bateria de lítio;bateria estufada;bateria danificada|bigBattery
+phone-battery|battery|phone battery|Handyakku|batteria del cellulare|bateria de celular|bigBattery
+laptop-battery|battery|laptop battery|Laptopakku;Notebookakku|batteria del portatile|bateria de notebook|bigBattery
+tool-battery|battery|power tool battery;drill battery|Werkzeugakku;Akkuschrauber Akku|batteria del trapano|bateria de furadeira|bigBattery
+ebike-battery|battery|e-bike battery;scooter battery|E-Bike Akku;Pedelec Akku|batteria della bici elettrica|bateria de bicicleta elétrica|bigBattery
+car-battery|battery|car battery;lead acid battery;motorbike battery|Autobatterie;Bleiakku;Motorradbatterie|batteria dell'auto;batteria al piombo|bateria de carro;bateria automotiva|bigBattery
+power-bank|battery|power bank;portable charger|Powerbank;Zusatzakku|power bank;caricatore portatile|carregador portátil;power bank|bigBattery
 phone|electronics|mobile phone;smartphone;cell phone;phone|Handy;Smartphone;Mobiltelefon|cellulare;telefonino;smartphone|celular;telemóvel;smartphone
 landline|electronics|landline phone;cordless phone|Festnetztelefon;Schnurlostelefon|telefono fisso;cordless|telefone fixo;telefone sem fio
 tablet|electronics|tablet;e-reader|Tablet;E-Book-Reader|tablet;lettore di ebook|tablet;leitor digital
 laptop|electronics|laptop;notebook computer|Laptop;Notebook|computer portatile;portatile;laptop|notebook;laptop;computador portátil
 computer|electronics|computer;desktop PC|Computer;PC;Rechner|computer;PC fisso|computador;PC
 monitor|electronics|monitor;computer screen|Monitor;Bildschirm|monitor;schermo|monitor;tela de computador
-television|electronics|television;TV|Fernseher;Fernsehgerät|televisore;televisione;TV|televisão;televisor;TV|bulky
+television|electronics|television;TV|Fernseher;Fernsehgerät|televisore;televisione;TV|televisão;televisor;TV|appliance
 keyboard|electronics|keyboard;computer mouse;mouse|Tastatur;Computermaus;Maus|tastiera;mouse|teclado;mouse
 printer|electronics|printer;scanner|Drucker;Scanner|stampante;scanner|impressora;scanner
 router|electronics|router;modem|Router;Modem|router;modem|roteador;modem
@@ -331,32 +352,32 @@ calculator|electronics|calculator|Taschenrechner|calcolatrice|calculadora
 toaster|electronics|toaster|Toaster|tostapane|torradeira
 kettle|electronics|electric kettle;kettle|Wasserkocher|bollitore elettrico;bollitore|chaleira elétrica
 coffee-machine|electronics|coffee machine|Kaffeemaschine|macchina del caffè|cafeteira elétrica;máquina de café
-microwave|electronics|microwave oven;microwave|Mikrowelle|forno a microonde;microonde|micro-ondas;forno de micro-ondas|bulky
+microwave|electronics|microwave oven;microwave|Mikrowelle|forno a microonde;microonde|micro-ondas;forno de micro-ondas|appliance
 blender|electronics|blender;mixer;food processor|Mixer;Pürierstab;Küchenmaschine|frullatore;mixer;robot da cucina|liquidificador;batedeira
 hair-dryer|electronics|hair dryer;hair straightener|Föhn;Fön;Haartrockner;Glätteisen|asciugacapelli;phon;piastra per capelli|secador de cabelo;chapinha
 iron|electronics|clothes iron;electric iron|Bügeleisen|ferro da stiro|ferro de passar
-vacuum-cleaner|electronics|vacuum cleaner|Staubsauger|aspirapolvere|aspirador de pó|bulky
-washing-machine|electronics|washing machine;dishwasher;dryer|Waschmaschine;Spülmaschine;Trockner|lavatrice;lavastoviglie;asciugatrice|máquina de lavar;lava-louças;secadora|bulky
-fridge|electronics|fridge;refrigerator;freezer|Kühlschrank;Gefrierschrank;Gefriertruhe|frigorifero;frigo;congelatore|geladeira;frigorífico;congelador|bulky
-air-conditioner|electronics|air conditioner;electric heater;fan|Klimagerät;Heizlüfter;Ventilator|condizionatore;stufetta elettrica;ventilatore|ar condicionado;aquecedor elétrico;ventilador|bulky
-stove|electronics|electric stove;oven;hotplate|Elektroherd;Backofen;Herdplatte|forno elettrico;piano cottura|fogão elétrico;forno elétrico|bulky
+vacuum-cleaner|electronics|vacuum cleaner|Staubsauger|aspirapolvere|aspirador de pó|appliance
+washing-machine|electronics|washing machine;dishwasher;dryer|Waschmaschine;Spülmaschine;Trockner|lavatrice;lavastoviglie;asciugatrice|máquina de lavar;lava-louças;secadora|appliance
+fridge|electronics|fridge;refrigerator;freezer|Kühlschrank;Gefrierschrank;Gefriertruhe|frigorifero;frigo;congelatore|geladeira;frigorífico;congelador|appliance
+air-conditioner|electronics|air conditioner;electric heater;fan|Klimagerät;Heizlüfter;Ventilator|condizionatore;stufetta elettrica;ventilatore|ar condicionado;aquecedor elétrico;ventilador|appliance
+stove|electronics|electric stove;oven;hotplate|Elektroherd;Backofen;Herdplatte|forno elettrico;piano cottura|fogão elétrico;forno elétrico|appliance
 electric-toothbrush|electronics|electric toothbrush;electric shaver|elektrische Zahnbürste;Elektrorasierer|spazzolino elettrico;rasoio elettrico|escova de dentes elétrica;barbeador elétrico
 power-tool|electronics|power tool;electric drill|Bohrmaschine;Akkuschrauber;Elektrowerkzeug|trapano;utensile elettrico|furadeira;parafusadeira
-lawn-mower|electronics|electric lawn mower|elektrischer Rasenmäher|tosaerba elettrico;tagliaerba|cortador de grama elétrico|bulky
-electric-toy|electronics|electronic toy;battery toy;toy with batteries|elektrisches Spielzeug;batteriebetriebenes Spielzeug|giocattolo elettronico;giocattolo a pile|brinquedo eletrônico;brinquedo a pilha||toy,battery
+lawn-mower|electronics|electric lawn mower|elektrischer Rasenmäher|tosaerba elettrico;tagliaerba|cortador de grama elétrico|appliance
+electric-toy|electronics|electronic toy;battery toy;toy with batteries|elektrisches Spielzeug;batteriebetriebenes Spielzeug|giocattolo elettronico;giocattolo a pile|brinquedo eletrônico;brinquedo a pilha||battery
 scale|electronics|electronic scale;bathroom scale|Digitalwaage;Personenwaage|bilancia elettronica;bilancia|balança eletrônica;balança
 thermometer|electronics|digital thermometer|digitales Thermometer;Fieberthermometer digital|termometro digitale|termômetro digital
-smoke-detector|electronics|smoke detector;smoke alarm|Rauchmelder|rilevatore di fumo|detector de fumaça
-vape|electronics|e-cigarette;vape;disposable vape|E-Zigarette;Vape;Einweg-Vape|sigaretta elettronica;svapo|cigarro eletrônico;vape
+smoke-detector|electronics|smoke detector;smoke alarm|Rauchmelder|rilevatore di fumo|detector de fumaça|askFirst
+vape|electronics|e-cigarette;vape;disposable vape|E-Zigarette;Vape;Einweg-Vape|sigaretta elettronica;svapo|cigarro eletrônico;vape|builtIn
 musical-card|electronics|musical greeting card;light up card|Musikgrußkarte|biglietto musicale|cartão musical
 led-bulb|electronics|LED bulb;LED lamp|LED Lampe;LED Birne|lampadina LED;lampada LED|lâmpada LED
-energy-bulb|electronics|energy saving bulb;compact fluorescent bulb|Energiesparlampe;Sparlampe|lampadina a risparmio energetico;lampada a basso consumo|lâmpada econômica;lâmpada fluorescente compacta
+energy-bulb|electronics|energy saving bulb;compact fluorescent bulb|Energiesparlampe;Sparlampe|lampadina a risparmio energetico;lampada a basso consumo|lâmpada econômica;lâmpada fluorescente compacta|mercury
 light-bulb|electronics|light bulb;bulb;lamp bulb|Glühbirne;Leuchtmittel;Birne;Lampenbirne|lampadina|lâmpada
 lamp|electronics|lamp;desk lamp;torch;flashlight|Lampe;Schreibtischlampe;Taschenlampe|lampada;abat-jour;torcia|luminária;abajur;lanterna
 fairy-lights|electronics|fairy lights;christmas lights;LED strip|Lichterkette;LED Streifen|lucine di natale;catena di luci;striscia LED|pisca-pisca;fita de LED
 incandescent-bulb|residual|incandescent bulb;filament bulb|klassische Glühlampe;Glühfadenlampe|lampadina a incandescenza|lâmpada incandescente|sharp
 halogen-bulb|residual|halogen bulb|Halogenlampe;Halogenbirne|lampadina alogena|lâmpada halógena|sharp
-fluorescent-tube|hazardous|fluorescent tube;neon tube;fluorescent lamp|Leuchtstoffröhre;Neonröhre|tubo al neon;neon;tubo fluorescente|lâmpada fluorescente tubular;lâmpada fluorescente;lâmpada de tubo
+fluorescent-tube|hazardous|fluorescent tube;neon tube;fluorescent lamp|Leuchtstoffröhre;Neonröhre|tubo al neon;neon;tubo fluorescente|lâmpada fluorescente tubular;lâmpada fluorescente;lâmpada de tubo|mercury
 paint|hazardous|paint;paint can;tin of paint;leftover paint;wall paint|Farbe;Farbeimer;Farbdose;Wandfarbe;Farbreste|vernice;pittura;barattolo di vernice;latta di vernice;tinta murale|tinta;lata de tinta;balde de tinta;sobra de tinta
 varnish|hazardous|varnish;lacquer;wood stain|Lack;Lasur;Holzschutzmittel|smalto;lacca per legno;impregnante|verniz;esmalte sintético
 spray-paint|hazardous|spray paint;paint spray can|Sprühfarbe;Lackspray|vernice spray;bomboletta di vernice|tinta spray;lata de tinta spray
@@ -377,7 +398,7 @@ brake-fluid|hazardous|brake fluid|Bremsflüssigkeit|liquido dei freni|fluido de 
 antifreeze|hazardous|antifreeze;coolant|Frostschutzmittel;Kühlflüssigkeit|antigelo;liquido del radiatore|anticongelante;líquido de arrefecimento
 oil-filter|hazardous|oil filter|Ölfilter|filtro dell'olio|filtro de óleo
 oily-rag|hazardous|oily rag;solvent soaked rag|ölverschmierter Lappen;öliger Lappen|straccio unto d'olio motore;straccio con solvente|estopa suja de óleo
-cooking-oil|hazardous|cooking oil;used cooking oil;frying oil;oil|Speiseöl;Frittierfett;Bratfett;altes Öl|olio da cucina;olio di frittura;olio|óleo de cozinha;óleo usado;óleo de fritura;óleo
+cooking-oil|hazardous|cooking oil;used cooking oil;frying oil;oil|Speiseöl;Frittierfett;Bratfett;altes Öl|olio da cucina;olio di frittura;olio|óleo de cozinha;óleo usado;óleo de fritura;óleo|oil
 bleach|hazardous|bleach;bleach bottle|Bleichmittel;Chlorbleiche;Chlorreiniger|candeggina;varechina;flacone di candeggina|água sanitária;alvejante;cloro
 drain-cleaner|hazardous|drain cleaner;drain unblocker|Rohrreiniger;Abflussreiniger|sturalavandini;disgorgante|desentupidor químico;soda cáustica
 oven-cleaner|hazardous|oven cleaner|Backofenreiniger|pulitore per forno|limpa forno
@@ -397,20 +418,20 @@ pills|hazardous|pills;tablets;capsules|Tabletten;Pillen|pastiglie;compresse;pill
 cough-syrup|hazardous|cough syrup;liquid medicine|Hustensaft;flüssige Medizin|sciroppo|xarope|pharmacy
 ointment|hazardous|medical ointment;eye drops|Salbe;Augentropfen|pomata;collirio|pomada;colírio|pharmacy
 syringe|hazardous|syringe;needle;lancet|Spritze;Nadel;Kanüle;Lanzette|siringa;ago|seringa;agulha|sharp
-mercury-thermometer|hazardous|mercury thermometer;mercury|Quecksilberthermometer;Quecksilber|termometro a mercurio;mercurio|termômetro de mercúrio;mercúrio
+mercury-thermometer|hazardous|mercury thermometer;mercury|Quecksilberthermometer;Quecksilber|termometro a mercurio;mercurio|termômetro de mercúrio;mercúrio|mercury
 toner|hazardous|toner cartridge;ink cartridge;printer cartridge|Tonerkartusche;Druckerpatrone;Tintenpatrone|cartuccia della stampante;toner|cartucho de tinta;toner
-asbestos|hazardous|asbestos;fibre cement|Asbest;Eternit|amianto;eternit|amianto
+asbestos|hazardous|asbestos;fibre cement|Asbest;Eternit|amianto;eternit|amianto|askFirst
 spray-can|hazardous|spray can;aerosol;aerosol can;spray|Spraydose;Sprühdose;Spray|bomboletta spray;bomboletta;spray|spray;lata de aerossol;aerossol
 deodorant-spray|hazardous|deodorant spray;deodorant can|Deospray;Deodorant|deodorante spray|desodorante spray;desodorante aerossol
 hair-spray|hazardous|hair spray|Haarspray|lacca per capelli;lacca|laquê;spray de cabelo
-gas-cylinder|hazardous|gas cylinder;gas bottle;propane bottle;butane bottle;gas canister|Gasflasche;Gaskartusche;Propanflasche;Gasbehälter|bombola del gas;bombola di gas;bombola GPL|botijão de gás;cilindro de gás;bujão de gás
-camping-gas|hazardous|camping gas cartridge;gas cartridge|Campinggas Kartusche|cartuccia di gas da campeggio;bomboletta di gas|cartucho de gás de camping;refil de gás
-co2-cylinder|hazardous|CO2 cylinder;soda maker cylinder|CO2 Zylinder;Sodastream Zylinder|cilindro di CO2;bombola del gasatore|cilindro de CO2
-nitrous|hazardous|cream charger;laughing gas cylinder;nitrous oxide|Sahnekapsel;Lachgasflasche|bomboletta di protossido di azoto|cápsula de óxido nitroso
-helium|hazardous|helium canister;balloon gas|Heliumflasche;Ballongas|bombola di elio|cilindro de hélio
-fire-extinguisher|hazardous|fire extinguisher|Feuerlöscher|estintore|extintor de incêndio
+gas-cylinder|hazardous|gas cylinder;gas bottle;propane bottle;butane bottle;gas canister|Gasflasche;Gaskartusche;Propanflasche;Gasbehälter|bombola del gas;bombola di gas;bombola GPL|botijão de gás;cilindro de gás;bujão de gás|askFirst
+camping-gas|hazardous|camping gas cartridge;gas cartridge|Campinggas Kartusche|cartuccia di gas da campeggio;bomboletta di gas|cartucho de gás de camping;refil de gás|askFirst
+co2-cylinder|hazardous|CO2 cylinder;soda maker cylinder|CO2 Zylinder;Sodastream Zylinder|cilindro di CO2;bombola del gasatore|cilindro de CO2|askFirst
+nitrous|hazardous|cream charger;laughing gas cylinder;nitrous oxide|Sahnekapsel;Lachgasflasche|bomboletta di protossido di azoto|cápsula de óxido nitroso|askFirst
+helium|hazardous|helium canister;balloon gas|Heliumflasche;Ballongas|bombola di elio|cilindro de hélio|askFirst
+fire-extinguisher|hazardous|fire extinguisher|Feuerlöscher|estintore|extintor de incêndio|askFirst
 lighter|hazardous|lighter;gas lighter|Feuerzeug|accendino|isqueiro
-fireworks|hazardous|fireworks;firecrackers;flare|Feuerwerk;Böller;Silvesterraketen|fuochi d'artificio;petardi;botti|fogos de artifício;rojão
+fireworks|hazardous|fireworks;firecrackers;flare|Feuerwerk;Böller;Silvesterraketen|fuochi d'artificio;petardi;botti|fogos de artifício;rojão|askFirst
 matches|residual|used matches|abgebrannte Streichhölzer|fiammiferi usati|fósforos queimados
 hole-punch|residual|stapler;hole punch|Tacker;Locher;Hefter|cucitrice;spillatrice|grampeador|scrap
 paper-clips|metal|metal staples;paper clips|Büroklammern;Heftklammern|graffette;punti metallici|clipes;grampos
@@ -432,7 +453,7 @@ balloon|residual|balloon|Luftballon|palloncino|balão;bexiga
 party-popper|residual|confetti;streamers|Konfetti;Luftschlangen|coriandoli;stelle filanti|confete;serpentina
 christmas-bauble|residual|christmas bauble;tinsel|Christbaumkugel;Lametta|pallina di natale;festoni|bola de natal;enfeite de natal
 skis|residual|skis;bicycle;sports equipment|Ski;Fahrrad;Sportgerät|sci;bicicletta;attrezzo sportivo|esqui;bicicleta;equipamento esportivo|bulky
-tyre|hazardous|car tyre;tire|Autoreifen;Reifen|pneumatico;gomma dell'auto|pneu
+tyre|hazardous|car tyre;tire|Autoreifen;Reifen|pneumatico;gomma dell'auto|pneu|askFirst
 paint-brush|residual|used paint brush;paint roller|Pinsel;Farbroller|pennello;rullo da pittura|pincel;rolo de pintura
 glue-stick|residual|glue stick|Klebestift|colla stick|cola bastão
 `;
@@ -442,8 +463,9 @@ glue-stick|residual|glue stick|Klebestift|colla stick|cola bastão
         const names = text => Object.freeze(text.split(';'));
         return Object.freeze({
             id,
-            category: kind.replace(/[!$]/g, ''),
-            contaminated: kind.includes('!'),
+            category: kind.replace(/[!?$]/g, ''),
+            contaminated: /[!?]/.test(kind), // what the model would report
+            dirty: kind.includes('!'),
             deposit: kind.includes('$'),
             names: Object.freeze({ en: names(en), de: names(de), it: names(it), pt: names(pt) }),
             note: note || null,

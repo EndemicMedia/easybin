@@ -86,7 +86,7 @@
     }
 
     // ---- modal sheet: the native dialog traps focus and handles Escape -----
-    function Dialog({ title, closeLabel, onClose, children }) {
+    function Dialog({ title, closeLabel, onClose, look = '', children }) {
         const ref = useRef();
         // Before the next paint, so a quick Escape already finds it open.
         useLayoutEffect(() => {
@@ -99,7 +99,7 @@
             };
         }, []);
         // Close through our state at once: the dialog's own close event can arrive a frame late.
-        return html`<dialog class="modal" ref=${ref} aria-label=${title} onClose=${onClose}
+        return html`<dialog class=${`modal ${look}`} ref=${ref} aria-label=${title} onClose=${onClose}
             onCancel=${e => { e.preventDefault(); onClose(); }}
             onClick=${e => e.target === ref.current && onClose()}>
             <div class="modal-body">
@@ -123,7 +123,7 @@
         const [picking, setPicking] = useState(false); // the user says what the item is
         const [sent, setSent] = useState(null); // what became of sharing
         const [problem, setProblem] = useState(null); // {code, resetAt, picture}
-        const [sheet, setSheet] = useState(null); // settings | history
+        const [sheet, setSheet] = useState(null); // settings | history | search
         const [privacy, setPrivacy] = useState(false);
         const [history, setHistory] = useState(log.read);
         const [online, setOnline] = useState(navigator.onLine !== false);
@@ -381,6 +381,10 @@
             const dialog = sheet || privacy || guide || upgrade;
             const key = event => {
                 if (dialog) return;
+                if (event.key === '/' && desktop && phase !== 'scanning' && !event.target.closest?.('input')) {
+                    event.preventDefault();
+                    return openSheet('search');
+                }
                 if (event.key === 'Escape' && (phase === 'answer' || phase === 'problem')) back();
                 if (!desktop || (event.key !== ' ' && event.key !== 'Enter') || event.repeat) return;
                 if (phase !== 'live' || camera !== 'live' || event.target.closest?.('button, a, input')) return;
@@ -410,6 +414,16 @@
             setScanned(false);
             setProblem(null);
             setResult({ picture: entry.thumb, small: true, items: entry.items, id: entry.id });
+            setIndex(0);
+            setPhase('answer');
+        };
+
+        // An item found by name: nothing is counted or kept, it was only looked up.
+        const showItem = item => {
+            setSheet(null);
+            setScanned(false);
+            setProblem(null);
+            setResult({ items: [item], typed: true });
             setIndex(0);
             setPhase('answer');
         };
@@ -457,7 +471,7 @@
 
         const answerDirt = (item, dirty) => {
             const after = { ...item, dirty };
-            figures.correct(item, after, region);
+            if (!result.typed) figures.correct(item, after, region);
             change(after);
         };
 
@@ -561,7 +575,7 @@
                         </div>`}
                         <p class="what">
                             <b>${unknown && !item.name ? t('unnamed') : name(item)}</b>
-                            ${!unknown && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
+                            ${!unknown && !item.typed && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
                         ${item.why && html`<p class="why">${item.why}</p>`}
                         ${dirt && html`<div class="verdict dirt" role="group" aria-labelledby="dirt-title">
@@ -569,13 +583,19 @@
                             <button type="button" class="secondary" onClick=${() => answerDirt(item, false)}>${t('yes')}</button>
                             <button type="button" class="secondary" onClick=${() => answerDirt(item, true)}>${t('no')}</button>
                         </div>`}
+                        ${item.careful && html`<p class="careful"><${Icon} name="warn" />${item.note}</p>`}
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
+                        ${item.note && !item.careful && html`<p class="note">${item.note}</p>`}
+                        ${item.parts?.length > 0 && html`<div class="apart"><h3>${t('apart')}</h3><ul>${item.parts.map(part => {
+                            const target = binFor(part, region);
+                            return html`<li><i style=${{ background: target.color }}></i>${part.name} → ${target.name[language]}</li>`;
+                        })}</ul></div>`}
                         ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
                         ${source && html`<p class="fine source">${source.url
                             ? html`<a href=${source.url} target="_blank" rel="noopener noreferrer">${i18n.t(source.official ? 'rules.source' : 'rules.secondary', { publisher: source.publisher }, language)}</a>`
                             : i18n.t('rules.unverified', {}, language)}</p>`}
-                        ${!unknown && !dirt && verdict(item)}
+                        ${!unknown && !dirt && !item.typed && verdict(item)}
                         ${!unknown && html`<div class="actions">
                             <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
                             <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: country(region) }))} target="_blank" rel="noopener noreferrer">
@@ -591,7 +611,10 @@
                         <button type="button" class="install-go" onClick=${() => { update({ installHintDismissed: true }); install(); }}>${t(installState === 'prompt' ? 'installNow' : 'installHow')}</button>
                         <button type="button" class="iconbtn" aria-label=${t('notNow')} onClick=${dismissHint}><${Icon} name="x" /></button>
                     </div>`}
-                    <button type="button" class="primary" onClick=${back}>${t('scanAgain')}</button>
+                    ${result.typed ? html`<div class="pair">
+                        <button type="button" class="primary" onClick=${() => openSheet('search')}>${t('searchAgain')}</button>
+                        <button type="button" class="secondary" onClick=${back}>${t('useCamera')}</button>
+                    </div>` : html`<button type="button" class="primary" onClick=${back}>${t('scanAgain')}</button>`}
                 </footer>
             </section>`;
         }
@@ -627,6 +650,7 @@
                 <footer>
                     ${code === 'limit' && window.Upgrade.configured() && html`<button type="button" class="primary" onClick=${openUpgrade}>${t('upgradeTitle')}</button>`}
                     ${code !== 'limit' && problem.picture && html`<button type="button" class="primary" onClick=${() => once(() => send(problem.picture, problem.mirror))}>${t('tryAgain')}</button>`}
+                    ${code !== 'failed' && html`<button type="button" class="secondary" onClick=${() => openSheet('search')}><${Icon} name="search" />${t('search')}</button>`}
                     <button type="button" class=${code === 'limit' && !window.Upgrade.configured() ? 'primary' : 'secondary'} onClick=${back}>${t(code === 'limit' ? 'close' : 'newPicture')}</button>
                 </footer>
             </section>`;
@@ -748,11 +772,16 @@
                 </div></div>
                 <footer>
                     <button type="button" class="primary check" ref=${primary} disabled=${camera !== 'live'} onClick=${shoot}>${t('check')}</button>
-                    <button type="button" class="secondary" onClick=${choosePhoto}>${t('choosePhoto')}</button>
+                    <div class="pair">
+                        <button type="button" class="secondary" onClick=${choosePhoto}>${t('choosePhoto')}</button>
+                        ${searchButton('secondary')}
+                    </div>
                     <p class="fine">${t('dropHint')}</p>
                 </footer>
             </section>`;
         }
+
+        const searchButton = look => html`<button type="button" class=${look} aria-haspopup="dialog" onClick=${() => openSheet('search')}><${Icon} name="search" />${t('search')}</button>`;
 
         const waiting = () => html`<section class="card waiting-card">
             <div class="scroll"><div class="info">
@@ -804,6 +833,7 @@
                 <h2 id="nocam-title">${t(cameraProblem[0])}</h2>
                 <p>${t(cameraProblem[1])}</p>
                 <button type="button" class="primary" ref=${primary} onClick=${choosePhoto}>${t('choosePhoto')}</button>
+                ${searchButton('secondary')}
                 ${camera !== 'none' && html`<button type="button" class="secondary" onClick=${startCamera}>${t('retryCamera')}</button>`}
             </section>`}
 
@@ -812,6 +842,7 @@
             ${desktop && html`<div class="bins">${privacyLink}${bins()}</div>`}
 
             ${!desktop && resting && html`<div class=${'bottom' + (cameraProblem ? ' plain' : '')}>
+                ${!cameraProblem && phase === 'live' && searchButton('chip find-open')}
                 <p class="hint">${hint}</p>
                 <div class="controls">
                     <button type="button" class="side" aria-haspopup="dialog" onClick=${() => openSheet('history')}><${Icon} name="history" /><span>${t('history')}</span></button>
@@ -832,6 +863,9 @@
 
             ${sheet === 'settings' && settingsSheet()}
             ${sheet === 'history' && historySheet()}
+            ${sheet === 'search' && html`<${Dialog} title=${t('search')} look="at-top" closeLabel=${t('close')} onClose=${() => setSheet(null)}>
+                <${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />
+            </${Dialog}>`}
             ${guide && installState && installGuide()}
             ${upgrade && upgradeDialog()}
             ${privacy && html`<${Dialog} title=${t('privacy')} closeLabel=${t('close')} onClose=${() => setPrivacy(false)}>

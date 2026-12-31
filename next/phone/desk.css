@@ -65,6 +65,9 @@
 /* dialogs in the middle */
 .desk dialog.modal { inset: 0; max-width: 560px; height: fit-content; max-height: calc(100% - 64px); margin: auto; border-radius: 20px; }
 
+/* The search keeps its place while the list grows. */
+.desk dialog.at-top { margin-top: 12vh; max-height: 80vh; border-radius: 20px; padding-top: 0; }
+
 /* a narrow window that was set to this view */
 @media (max-width: 899px) {
     .desk { --edge: 12px; grid-template: auto minmax(180px, 32vh) minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: 12px; }
