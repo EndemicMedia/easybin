@@ -1,0 +1,175 @@
+{
+  "code": "SG",
+  "name_en": "Singapore",
+  "languages": [
+    "en",
+    "zh",
+    "ms",
+    "ta"
+  ],
+  "checked": "2026-12-31",
+  "varies_by_municipality": false,
+  "bins": [
+    {
+      "id": "blue",
+      "name_local": "Blue recycling bin",
+      "name_en": "Blue recycling bin",
+      "color": "#1456A0",
+      "kind": "bin",
+      "color_source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+      "color_note": "Source names the colour only; hex value is ours.",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "general",
+      "name_local": "General waste",
+      "name_en": "General waste",
+      "color": null,
+      "kind": "bin",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "ewaste",
+      "name_local": "E-waste bin",
+      "name_en": "E-waste bin",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "textile",
+      "name_local": "Textile recycling bin",
+      "name_en": "Textile recycling bin",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": true
+    },
+    {
+      "id": "returnright",
+      "name_local": "Return Right Reverse Vending Machine",
+      "name_en": "Return Right reverse vending machine",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": true
+    }
+  ],
+  "routes": {
+    "paper": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "note": "Clean and dry only. Tissues, paper towels, thermal receipts and food-soiled paper go in general waste.",
+      "quote": "Paper: Newspapers, magazines, cardboard boxes, office paper, envelopes",
+      "checked": "2026-12-31"
+    },
+    "cardboard": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "note": "Flatten. Food-stained pizza boxes go in general waste.",
+      "quote": "Paper: Newspapers, magazines, cardboard boxes, office paper, envelopes",
+      "checked": "2026-12-31"
+    },
+    "glass": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "note": "Bottles and jars, rinsed. Ceramics, mirrors, oven-safe and tempered glass go in general waste.",
+      "quote": "Glass: Bottles and jars",
+      "checked": "2026-12-31"
+    },
+    "plastic": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "note": "Empty and rinse. Styrofoam, disposable cutlery and oily containers go in general waste. Deposit-marked containers go to Return Right.",
+      "quote": "Plastic: Drink bottles, shampoo or shower gel containers",
+      "checked": "2026-12-31"
+    },
+    "wrapper": {
+      "bin": "general",
+      "evidence": "official",
+      "source": "https://assets.app.optical.gov.sg/nea/production/published/collections/pages/eead02d5-cb36-4561-b6b0-590ddfbaf646/b6918189-7019-4349-8cbc-35854cd27ee6.pdf",
+      "note": "Foil-lined packaging (e.g. chip bags) is general waste. Clean plain plastic film (cling film, bubble wrap, bread bags) may go in the blue bin.",
+      "quote": "e.g. potato chip bags",
+      "checked": "2026-12-31"
+    },
+    "metal": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/national-recycling-programme",
+      "note": "Empty and rinse cans; clean foil is OK. Rusty or dirty foil/trays go in general waste. Empty aerosols fully. Deposit-marked cans go to Return Right.",
+      "quote": "Metal: Aluminium cans, steel cans, tins",
+      "checked": "2026-12-31"
+    },
+    "carton": {
+      "bin": "blue",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+      "note": "Empty, rinse, flatten.",
+      "quote": "These include newspaper, beverage cartons, cans, containers, and bottles.",
+      "checked": "2026-12-31"
+    },
+    "organic": {
+      "bin": "general",
+      "evidence": "unverified",
+      "source": "https://assets.app.optical.gov.sg/nea/production/published/collections/pages/eead02d5-cb36-4561-b6b0-590ddfbaf646/b6918189-7019-4349-8cbc-35854cd27ee6.pdf",
+      "note": "No NEA page read states that household food scraps go in general waste; inferred from there being no household food-waste bin. NEA says food-contaminated items and plants are not blue-bin items.",
+      "quote": "",
+      "checked": "2026-12-31"
+    },
+    "battery": {
+      "bin": "ewaste",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste",
+      "note": "Never in general waste or blue bin. Tape ends of rechargeables.",
+      "quote": "Do not dispose of batteries into general waste bins or blue recycling bins.",
+      "checked": "2026-12-31"
+    },
+    "electronics": {
+      "bin": "ewaste",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste",
+      "note": "ALBA bins take ICT equipment, batteries and lamps only; small appliances and other items use other programmes; large appliances have doorstep collection.",
+      "quote": "ALBA bins accept ICT equipment, batteries, and bulbs only.",
+      "checked": "2026-12-31"
+    },
+    "hazardous": {
+      "bin": null,
+      "evidence": "unverified",
+      "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+      "note": "No national household hazardous-waste route found on the pages read. Only lamps (e-waste bin) and empty aerosols (blue bin) are covered. No bin assigned for chemicals.",
+      "quote": "",
+      "checked": "2026-12-31"
+    },
+    "textile": {
+      "bin": "textile",
+      "evidence": "official",
+      "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+      "note": "Donate if usable. The recycling guide says textiles not donated are general waste, never the blue bin.",
+      "quote": "Textile items such as clothes and bags can be recycled in textile recycling bins.",
+      "checked": "2026-12-31"
+    },
+    "residual": {
+      "bin": "general",
+      "evidence": "official",
+      "source": "https://assets.app.optical.gov.sg/nea/production/published/collections/pages/eead02d5-cb36-4561-b6b0-590ddfbaf646/b6918189-7019-4349-8cbc-35854cd27ee6.pdf",
+      "note": "",
+      "quote": "THESE SHOULD BE DISPOSED OF AS GENERAL WASTE.",
+      "checked": "2026-12-31"
+    }
+  },
+  "deposit": {
+    "exists": true,
+    "bin": "returnright",
+    "applies_to": [
+      "plastic",
+      "metal"
+    ],
+    "source": "https://www.nea.gov.sg/service-and-information/waste-management/waste-minimisation-recycling/beverage-container-return-scheme-bcrs",
+    "note": "10-cent deposit, 150ml-3L beverage containers with the Deposit Mark.",
+    "quote": "A 10-cent deposit applies to pre-packaged beverages in plastic and metal containers from 150ml to 3L.",
+    "evidence": "official"
+  },
+  "varies_note": "National scheme, no town differences. Differs by property type: HDB estates use shared blue bins; landed homes get their own blue bin and a green refuse bin; condos may collect commingled or segregated."
+}

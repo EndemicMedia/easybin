@@ -1,0 +1,215 @@
+{
+ "code": "NO",
+ "name_en": "Norway",
+ "languages": [
+  "no"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Each municipality or waste company sets which fractions exist at home, bag colours and whether food waste is separate.",
+ "bins": [
+  {
+   "id": "papir",
+   "name_local": "Papir",
+   "name_en": "Paper",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "papp",
+   "name_local": "Papp",
+   "name_en": "Corrugated cardboard",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "glass",
+   "name_local": "Glassemballasje",
+   "name_en": "Glass packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "plast",
+   "name_local": "Plastemballasje",
+   "name_en": "Plastic packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "metall",
+   "name_local": "Metallemballasje",
+   "name_en": "Metal packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "mat",
+   "name_local": "Matavfall",
+   "name_en": "Food waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restavfall",
+   "name_en": "Residual waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "batteri",
+   "name_local": "Butikk som selger batterier",
+   "name_en": "Battery return in shops",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "ee",
+   "name_local": "Butikk eller gjenvinningsstasjon (elektronikk)",
+   "name_en": "Shop or recycling station",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "farlig",
+   "name_local": "Farlig avfall (gjenvinningsstasjon)",
+   "name_en": "Hazardous waste at recycling station",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "tekstil",
+   "name_local": "Innlevering av klær og tekstiler",
+   "name_en": "Clothing collection",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pant",
+   "name_local": "Pant i butikk",
+   "name_en": "Deposit return in shops",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "papir",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/papir/97",
+   "quote": "Papir er alt fra aviser og blader til reklame og skrivepapir.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "papp",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/papp/18",
+   "quote": "Har du store mengder papp, leverer du det til nærmeste gjenvinningsstasjon.",
+   "checked": "2026-12-31",
+   "note": "Normally sorted together with paper at home; that combination is not verified."
+  },
+  "glass": {
+   "bin": "glass",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/glassemballasje/46",
+   "quote": "Glassemballasje er emballasje av glass det har vært mat, drikke eller andre husholdningsvarer i.",
+   "checked": "2026-12-31",
+   "note": "Often collected together with metal (not verified)."
+  },
+  "plastic": {
+   "bin": "plast",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/plastemballasje/104",
+   "quote": "Plastemballasje er den plasten som matvarer og andre produkter er pakket inn i.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "plast",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "sortere.no plastic page read does not name snack bags; foil-laminated may be restavfall (Blandingsemballasje)."
+  },
+  "metal": {
+   "bin": "metall",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/metallemballasje/80",
+   "quote": "Metallemballasje er all emballasje i metall, unntatt drikkebokser med pant.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "papir",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/drikkekartong/26",
+   "quote": "Drikkekartonger sorterer du sammen med papiret.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "mat",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/matavfall/75",
+   "quote": "Matavfall er alt avfall som kommer fra det du kan putte i munnen.",
+   "checked": "2026-12-31",
+   "note": "Quote defines food waste; no separate collection everywhere."
+  },
+  "battery": {
+   "bin": "batteri",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/batteri/9",
+   "quote": "Batterier leveres gratis til alle butikker som selger samme type batteri",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "ee",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/elektronikk/29",
+   "quote": "Lever ødelagt elektronikk i butikker som selger samme type produkt",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "farlig",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/farlig_avfall/37",
+   "quote": "Lever til nærmeste gjenvinningsstasjon.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "textile": {
+   "bin": "tekstil",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/brukbare_klær_og_tekstiler/130",
+   "quote": "Det er ulike løsninger for innlevering av klær og tekstiler fra kommune til kommune.",
+   "checked": "2026-12-31",
+   "note": "Usable clothing only; damaged textiles may be residual."
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "secondary",
+   "source": "https://sortere.no/avfallstype/restavfall/110",
+   "quote": "Restavfallet er det avfallet som blir igjen når du har sortert alt du har mulighet til der du bor.",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "bin": "pant",
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "source": "https://sortere.no/avfallstype/flasker_og_bokser_med_pant/40",
+  "quote": "Pant alle bokser og flasker med pantemerke.",
+  "evidence": "secondary",
+  "checked": "2026-12-31",
+  "note": ""
+ }
+}

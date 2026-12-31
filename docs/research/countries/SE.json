@@ -1,0 +1,208 @@
+{
+ "code": "SE",
+ "name_en": "Sweden",
+ "languages": [
+  "sv"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Municipalities decide kerbside vs recycling-station collection, food-waste bags and textile drop-off places.",
+ "bins": [
+  {
+   "id": "returpapper",
+   "name_local": "Tidningar och returpapper",
+   "name_en": "Newspapers and printed paper",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "pappersforp",
+   "name_local": "Pappersförpackningar",
+   "name_en": "Paper packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "glasforp",
+   "name_local": "Glasförpackningar",
+   "name_en": "Glass packaging (clear and coloured apart)",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "plastforp",
+   "name_local": "Plastförpackningar",
+   "name_en": "Plastic packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "metallforp",
+   "name_local": "Metallförpackningar",
+   "name_en": "Metal packaging",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "matavfall",
+   "name_local": "Matavfall",
+   "name_en": "Food waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restavfall",
+   "name_en": "Residual waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "batteri",
+   "name_local": "Batteriholk",
+   "name_en": "Battery box",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "avc",
+   "name_local": "Återvinningscentral",
+   "name_en": "Municipal recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textil",
+   "name_local": "Textilinsamling",
+   "name_en": "Textile collection",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pant",
+   "name_local": "Pantautomat",
+   "name_en": "Reverse vending machine",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "returpapper",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/tidningar-och-andra-trycksaker/",
+   "quote": "I återvinningsbehållare för tidningar och returpapper lägger du",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "pappersforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/pappersfoerpackningar/",
+   "quote": "wellpapplådor",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glasforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/glasfoerpackningar/",
+   "quote": "Flaskor och burkar i glas lämnas som glasförpackningar.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "plastforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/plastfoerpackningar/",
+   "quote": "Alla förpackningar av plast, såväl hårda som mjuka, ska lämnas till återvinning.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "plastforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/plastfoerpackningar/",
+   "quote": "plastfolie och -film",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "metal": {
+   "bin": "metallforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/metallfoerpackningar/",
+   "quote": "Lämna alla metallförpackningar till återvinning.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "pappersforp",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/foerpackningar/pappersfoerpackningar/",
+   "quote": "mjölk- och juiceförpackningar",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "matavfall",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/matavfall/",
+   "quote": "Matavfall och matrester ska sorteras ut separat.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "battery": {
+   "bin": "batteri",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/elavfall/batterier/",
+   "quote": "Lösa småbatterier lämnas i batteriholk eller liknande behållare.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "avc",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/elavfall/diverse-elektronik/",
+   "quote": "Kommunernas återvinningscentraler tar emot allt elavfall.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "avc",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/farligt-avfall/",
+   "quote": "Kommunens återvinningscentral tar emot de flesta slags farligt avfall.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "textile": {
+   "bin": "textil",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/textiltextilavfall/",
+   "quote": "Textilavfall ska i stället lämnas på speciella platser avsedda för just detta.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "secondary",
+   "source": "https://www.sopor.nu/sortera-och-aatervinn/restavfall/",
+   "quote": "finns det ofta en rest kvar - soppåsen",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "bin": "pant",
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "source": "https://www.sopor.nu/sortera-och-aatervinn/pant/",
+  "quote": "Plastflaskor och aluminiumburkar med svenskt pantmärke ska pantas i pantautomat.",
+  "evidence": "secondary",
+  "checked": "2026-12-31",
+  "note": ""
+ }
+}

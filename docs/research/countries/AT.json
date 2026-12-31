@@ -1,0 +1,201 @@
+{
+ "code": "AT",
+ "name_en": "Austria",
+ "languages": [
+  "de"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Organisation and collection are set by each municipality / Land: bin vs bag for packaging, what organic bins accept (no animal waste in Vienna), collection intervals.",
+ "bins": [
+  {
+   "id": "papier",
+   "name_local": "Altpapier (Rote Tonne)",
+   "name_en": "Waste paper bin",
+   "color": "#B71C1C",
+   "kind": "bin"
+  },
+  {
+   "id": "glas",
+   "name_local": "Altglas (Weißglas / Buntglas)",
+   "name_en": "Glass containers (clear: white lid, coloured: green lid)",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "gelb",
+   "name_local": "Gelbe Tonne / Gelber Sack",
+   "name_en": "Yellow bin or bag (packaging)",
+   "color": "#FFD100",
+   "kind": "bin"
+  },
+  {
+   "id": "bio",
+   "name_local": "Biotonne",
+   "name_en": "Organic bin",
+   "color": "#6D4324",
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restmüll",
+   "name_en": "Residual waste",
+   "color": "#222222",
+   "kind": "bin"
+  },
+  {
+   "id": "problem",
+   "name_local": "Problemstoffsammelstelle",
+   "name_en": "Hazardous waste collection point",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "batterie",
+   "name_local": "Rückgabe im Geschäft / Sammelzentrum",
+   "name_en": "Battery take-back (shops, recycling centre)",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "elektro",
+   "name_local": "Sammelstelle (Mistplatz, Recyclinghof) / Handel",
+   "name_en": "Municipal collection point or retailer",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textil",
+   "name_local": "Altkleidercontainer",
+   "name_en": "Clothing container",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pfand",
+   "name_local": "Pfandrückgabe im Geschäft",
+   "name_en": "Deposit return at shops",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "papier",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/altpapier",
+   "quote": "Zeitungen, Kataloge, Prospekte",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "papier",
+   "evidence": "official",
+   "source": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+   "quote": "Papier und Karton werden getrennt im Altpapier - in der Roten Tonne - gesammelt.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+   "quote": "wird nach Buntglas ( grüner Tonnendeckel ) und Weißglas ( weißer Tonnendeckel ) sortiert entsorgt.",
+   "checked": "2026-12-31",
+   "note": "Packaging glass only; drinking glasses and flat glass do not belong here."
+  },
+  "plastic": {
+   "bin": "gelb",
+   "evidence": "official",
+   "source": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+   "quote": "aus Kunststoff, Metall oder Verbundstoffen (untrennbare unterschiedliche Materialien wie Getränkeverbundkartons) gehören in die gelbe Tonne",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "gelb",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/verpackungen",
+   "quote": "Verpackungsfolien, Plastikbecher und -tassen",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "metal": {
+   "bin": "gelb",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/metallverpackungen",
+   "quote": "Konservendosen und Tierfutterschalen",
+   "checked": "2026-12-31",
+   "note": "Metal packaging only."
+  },
+  "carton": {
+   "bin": "gelb",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/verpackungen",
+   "quote": "Getränkeverbundkartons samt Verschlüssen",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "bio",
+   "evidence": "official",
+   "source": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+   "quote": "Bioabfälle gehören ausschließlich - ohne Plastik - in die braune Biotonne",
+   "checked": "2026-12-31",
+   "note": "Meat and cooked food: depends on region (not in Vienna)."
+  },
+  "battery": {
+   "bin": "batterie",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/problemstoffe",
+   "quote": "Jedes Geschäft, das Gerätebatterien verkauft, muss",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "elektro",
+   "evidence": "secondary",
+   "source": "https://www.elektro-ade.at/elektrogeraete-sammeln/",
+   "quote": "Abgesehen von der Rückgabemöglichkeit beim Handel sind die kommunalen Sammelstellen die erste Anlaufstelle für die Konsumenten.",
+   "checked": "2026-12-31",
+   "note": "Source is an e-waste collection organisation page."
+  },
+  "hazardous": {
+   "bin": "problem",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/problemstoffe",
+   "quote": "Sie werden deshalb auf eigenen Problemsammelstellen gesammelt",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "textile": {
+   "bin": "textil",
+   "evidence": "official",
+   "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/alttextilien",
+   "quote": "in Sammelcontainern, die von karitativen Organisationen",
+   "checked": "2026-12-31",
+   "note": "Only clean, wearable items; other textile waste goes to residual (same page)."
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallsammlung-behandlung-und-verbringung/wie-funktioniert-richtige-muelltrennung-in-oesterreich.html",
+   "quote": "Alle weiteren Abfälle gehören in den Restmüll",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "bin": "pfand",
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "source": "https://www.oesterreich.gv.at/de/themen/bauen_und_wohnen/abfall/metallverpackungen",
+  "quote": "Das Pfand bekommen Kundinnen/Kunden zurück, wenn sie die Verpackungen zurück ins Geschäft bringen.",
+  "evidence": "official",
+  "checked": "2026-12-31",
+  "note": "Since 1 Jan 2025: single-use plastic bottles and drink cans with the deposit logo go back to the shop. Not glass."
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "code": "PT",
+ "name_en": "Portugal",
+ "languages": [
+  "pt"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Organic collection, clothing containers, used-oil containers and ecocentro acceptance differ by municipality.",
+ "bins": [
+  {
+   "id": "amarelo",
+   "name_local": "Ecoponto amarelo",
+   "name_en": "Yellow bank (plastic and metal packaging)",
+   "color": "#FFD100",
+   "kind": "bin"
+  },
+  {
+   "id": "azul",
+   "name_local": "Ecoponto azul",
+   "name_en": "Blue bank (paper and card)",
+   "color": "#1456A0",
+   "kind": "bin"
+  },
+  {
+   "id": "verde",
+   "name_local": "Ecoponto verde",
+   "name_en": "Green bank (glass)",
+   "color": "#1B6E2C",
+   "kind": "bin"
+  },
+  {
+   "id": "bio",
+   "name_local": "Contentor castanho (biorresíduos)",
+   "name_en": "Brown organic bin",
+   "color": "#6D4324",
+   "kind": "bin"
+  },
+  {
+   "id": "ree",
+   "name_local": "Contentor de REE (superfícies comerciais)",
+   "name_en": "E-waste and battery container at shops",
+   "color": "#B71C1C",
+   "kind": "drop"
+  },
+  {
+   "id": "roupa",
+   "name_local": "Contentor para roupa",
+   "name_en": "Clothing container",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "ecocentro",
+   "name_local": "Ecocentro",
+   "name_en": "Recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "lixo",
+   "name_local": "Lixo comum",
+   "name_en": "General waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "volta",
+   "name_local": "Pontos e Quiosques volta",
+   "name_en": "Deposit return points",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "azul",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "aceita ainda vários tipos de papel, como os jornais e revistas ou cadernos",
+   "checked": "2026-12-31",
+   "note": "Not tissues, napkins or kitchen paper."
+  },
+  "cardboard": {
+   "bin": "azul",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/passo-a-passo-para-se-tornar-um-expert-na-reciclagem-de-embalagens/",
+   "quote": "Os papéis, as revistas e os cartões devem ir para o ecoponto azul.",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "verde",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "no ecoponto verde devem depositar-se embalagens de vidro",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "amarelo",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "no amarelo devem colocar-se embalagens de plástico, de metal e pacotes de bebidas",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "amarelo",
+   "evidence": "secondary",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "no amarelo devem colocar-se embalagens de plástico",
+   "checked": "2026-12-31",
+   "note": "Film and foil snack bags not named; inferred from plastic packaging."
+  },
+  "metal": {
+   "bin": "amarelo",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/passo-a-passo-para-se-tornar-um-expert-na-reciclagem-de-embalagens/",
+   "quote": "O ecoponto amarelo diz sim às latas de metal",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "amarelo",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/passo-a-passo-para-se-tornar-um-expert-na-reciclagem-de-embalagens/",
+   "quote": "devem ser colocadas no ecoponto amarelo. Falamos de embalagens de leite",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "bio",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "são colocados contentores castanhos",
+   "checked": "2026-12-31",
+   "note": "Only in some municipalities; otherwise general waste.",
+   "fallback": "lixo"
+  },
+  "battery": {
+   "bin": "ree",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "pequenos eletrodomésticos, ratos de computador, pilhas",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "ree",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "telemóveis antigos, pequenos eletrodomésticos",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "ecocentro",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No page read that names chemicals or paint."
+  },
+  "textile": {
+   "bin": "roupa",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "Este contentor destina-se à deposição de roupa",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "residual": {
+   "bin": "lixo",
+   "evidence": "official",
+   "source": "https://www.pontoverde.pt/recicla/sabia-que-ha-diferentes-contentores-de-reciclagem-em-portugal/",
+   "quote": "para o lixo comum",
+   "checked": "2026-12-31",
+   "note": "Weak quote: the page names the general-waste container but not what goes in it."
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "bin": "volta",
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "source": "https://www.pontoverde.pt/a-reciclagem/separacao-de-residuos/",
+  "quote": "as latas de bebidas e as garrafas de plástico inferiores a 3L e com o símbolo",
+  "evidence": "official",
+  "checked": "2026-12-31",
+  "note": "Volta scheme from 10 April 2026: only containers carrying the symbol. Others still go to yellow."
+ }
+}

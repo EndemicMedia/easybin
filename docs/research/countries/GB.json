@@ -1,0 +1,184 @@
+{
+ "code": "GB",
+ "name_en": "United Kingdom",
+ "languages": [
+  "en"
+ ],
+ "checked": "2026-12-31",
+ "varies_by_municipality": true,
+ "varies_note": "Rules above are ENGLAND ONLY (Scotland, Wales, Northern Ireland not researched). Councils choose containers, colours and whether paper/card is separate; no national colours.",
+ "bins": [
+  {
+   "id": "paper",
+   "name_local": "Paper and card",
+   "name_en": "Paper and card (may be combined with dry recycling)",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "dry",
+   "name_local": "Recycling (glass, metal, plastic)",
+   "name_en": "Dry recycling",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "food",
+   "name_local": "Food and garden waste",
+   "name_en": "Food and garden waste",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "general",
+   "name_local": "Residual waste",
+   "name_en": "General rubbish",
+   "color": null,
+   "kind": "bin"
+  },
+  {
+   "id": "battery",
+   "name_local": "Battery collection point",
+   "name_en": "Shop or recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "weee",
+   "name_local": "Electricals recycling point",
+   "name_en": "Shop or recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "hwrc",
+   "name_local": "Household waste recycling centre",
+   "name_en": "Recycling centre",
+   "color": null,
+   "kind": "drop"
+  },
+  {
+   "id": "textile",
+   "name_local": "Clothing bank / charity shop",
+   "name_en": "Clothing bank",
+   "color": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "paper",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "paper and card",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "paper",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "paper and card",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "glass": {
+   "bin": "dry",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "all other dry recyclable materials (glass, metal and plastic, including cartons)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "dry",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "all other dry recyclable materials (glass, metal and plastic, including cartons)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "general",
+   "evidence": "secondary",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "Plastic film packaging and plastic bags will need to be collected with plastic recycling from 1 April 2030.",
+   "checked": "2026-12-31",
+   "note": "Inference: not required in household recycling until 2030. Some councils and supermarkets take film."
+  },
+  "metal": {
+   "bin": "dry",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "all other dry recyclable materials (glass, metal and plastic, including cartons)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "carton": {
+   "bin": "dry",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "food and drinks cartons made of a fibre-based composite (these should be collected in the plastic stream)",
+   "checked": "2026-12-31",
+   "note": ""
+  },
+  "organic": {
+   "bin": "food",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "food and garden waste",
+   "checked": "2026-12-31",
+   "note": "Some authorities have a later food-waste start date."
+  },
+  "battery": {
+   "bin": "battery",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No gov.uk household page found."
+  },
+  "electronics": {
+   "bin": "weee",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No gov.uk household page found."
+  },
+  "hazardous": {
+   "bin": "hwrc",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "Only a business hazardous-waste page was found."
+  },
+  "textile": {
+   "bin": "textile",
+   "evidence": "unverified",
+   "source": null,
+   "quote": null,
+   "checked": "2026-12-31",
+   "note": "No source read."
+  },
+  "residual": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england",
+   "quote": "residual waste (non-recyclable waste that is sent for energy recovery or to landfill)",
+   "checked": "2026-12-31",
+   "note": ""
+  }
+ },
+ "deposit": {
+  "exists": false,
+  "bin": null,
+  "applies_to": [],
+  "source": "https://www.gov.uk/guidance/deposit-return-scheme-drinks-producer-and-retailer-responsibilities",
+  "quote": "From 1 October 2027, customers will pay a refundable deposit for certain single-use drink containers",
+  "evidence": "official",
+  "checked": "2026-12-31",
+  "note": "Not yet running. From 1 Oct 2027 (England and NI; separate Scottish law): PET, steel, aluminium 150 ml to 3 l."
+ }
+}

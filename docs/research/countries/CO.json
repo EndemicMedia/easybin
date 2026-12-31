@@ -1,0 +1,165 @@
+{
+  "code": "CO",
+  "name_en": "Colombia",
+  "languages": [
+    "es"
+  ],
+  "checked": "2026-12-31",
+  "varies_by_municipality": true,
+  "bins": [
+    {
+      "id": "white",
+      "name_local": "Color blanco (bolsa o recipiente)",
+      "name_en": "White bag or container (recyclables)",
+      "color": "#FFFFFF",
+      "kind": "bin",
+      "color_source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "color_note": "Source names the colour only; hex value is ours.",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "green",
+      "name_local": "Color verde (bolsa o recipiente)",
+      "name_en": "Green bag or container (organics)",
+      "color": "#1B6E2C",
+      "kind": "bin",
+      "color_source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "color_note": "Source names the colour only; hex value is ours.",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "black",
+      "name_local": "Color negro (bolsa o recipiente)",
+      "name_en": "Black bag or container (non-recyclable)",
+      "color": "#222222",
+      "kind": "bin",
+      "color_source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "color_note": "Source names the colour only; hex value is ours.",
+      "name_local_seen_in_source": false
+    },
+    {
+      "id": "posconsumo",
+      "name_local": "Punto posconsumo",
+      "name_en": "Take-back collection point",
+      "color": null,
+      "kind": "drop",
+      "name_local_seen_in_source": false
+    }
+  ],
+  "routes": {
+    "paper": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Clean and dry. Tissues, napkins, greasy, waxed, plastic-coated or metallised paper go in black.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "cardboard": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Clean, dry, flattened.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "glass": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Bottles and jars. Mirrors, ceramics, lamps and window glass are excluded.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "plastic": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Empty and clean.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "wrapper": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+      "note": "The 2022 guide lists food films and sweet/snack wrappers under white. It lists metallised paper as black, so foil-lined snack bags are doubtful.",
+      "quote": "empaques de dulces y mecato",
+      "checked": "2026-12-31"
+    },
+    "metal": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Empty, clean, dry.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "carton": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "\"Multicapa\"; rinse, drain, flatten.",
+      "quote": "b) Color Blanco para depositar los residuos aprovechables como plástico, vidrio, metales, multicapa, papel y cartón.",
+      "checked": "2026-12-31"
+    },
+    "organic": {
+      "bin": "green",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "Only where the municipality runs an organics programme; otherwise black.",
+      "quote": "a) Color verde para depositar residuos orgánicos aprovechables.",
+      "checked": "2026-12-31"
+    },
+    "battery": {
+      "bin": "posconsumo",
+      "evidence": "official",
+      "source": "https://www.minambiente.gov.co/wp-content/uploads/2020/12/CODIGO_COLORES_VFF.pdf",
+      "note": "Hazardous waste is not given to the collection company.",
+      "quote": "Los residuos peligrosos no pueden",
+      "checked": "2026-12-31"
+    },
+    "electronics": {
+      "bin": "posconsumo",
+      "evidence": "official",
+      "source": "https://www.minambiente.gov.co/wp-content/uploads/2020/12/CODIGO_COLORES_VFF.pdf",
+      "note": "The source question names batteries and mobile phones; the 2022 guide groups RAEE under separate management.",
+      "quote": "peligrosos, como baterías, pilas y celulares?",
+      "checked": "2026-12-31"
+    },
+    "hazardous": {
+      "bin": "posconsumo",
+      "evidence": "official",
+      "source": "https://www.minambiente.gov.co/wp-content/uploads/2020/12/CODIGO_COLORES_VFF.pdf",
+      "note": "Expired medicines, pesticide containers, fluorescent lamps etc. have take-back programmes.",
+      "quote": "Los residuos peligrosos no pueden",
+      "checked": "2026-12-31"
+    },
+    "textile": {
+      "bin": "white",
+      "evidence": "official",
+      "source": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+      "note": "Read from the guide diagram (p. 8), which lists textile under \"aprovechables\"; Resolution 2184 does not name textiles. Local acceptance likely varies.",
+      "quote": "Textil",
+      "checked": "2026-12-31"
+    },
+    "residual": {
+      "bin": "black",
+      "evidence": "official",
+      "source": "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_2184_2019.htm",
+      "note": "",
+      "quote": "c) Color negro para depositar los residuos no aprovechables.",
+      "checked": "2026-12-31"
+    }
+  },
+  "deposit": {
+    "exists": null,
+    "bin": null,
+    "applies_to": [],
+    "source": "",
+    "note": "Not checked: no source read either way.",
+    "quote": "",
+    "evidence": "unverified"
+  },
+  "varies_note": "The white/green/black colour code is national, but separation is applied by municipalities with recovery programmes; without one, everything goes in black. Green bag use depends on a local organics programme."
+}
