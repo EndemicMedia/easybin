@@ -26,6 +26,7 @@ const SHELL = [
     'shared/mode.js',
     'core/history.js',
     'core/figures.js',
+    'shared/share.js',
     'shared/pieces.js',
     'phone/strings.js',
     'phone/app.js',

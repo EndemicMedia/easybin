@@ -5,6 +5,10 @@
     const MAX_SIDE = 768;
     const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', it: 'Italiano', pt: 'Português' };
     const SURE_FROM = 0.6;
+    const isKnown = item => item.category !== 'unknown';
+    // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
+    const CORRECTIONS = ['plastic', 'wrapper', 'deposit', 'glass', 'metal', 'carton', 'paper', 'cardboard', 'organic', 'battery',
+        'electronics', 'hazardous', 'textile', 'residual', 'other'];
 
     // ---- pictures ----------------------------------------------------------
     function shrink(source, width, height, max, quality) {
@@ -56,6 +60,7 @@
         cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.500 4.500 0 0 0 1 9zM3 3l18 18',
         hourglass: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',
         warn: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+        search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L20.500 20.500',
         share: 'M8 9H6v12h12V9h-2M12 15V3M8 6.500L12 2.500l4 4',
         addHome: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8v8M8 12h8',
         check: 'M5 12.500l4.500 4.500L19 7',
@@ -106,7 +111,7 @@
     }
 
     function App() {
-        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor } = window.EasyBin;
+        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
@@ -116,6 +121,8 @@
         const [phase, setPhase] = useState('live'); // live | scanning | answer | problem
         const [result, setResult] = useState(null); // {items, picture, key}
         const [index, setIndex] = useState(0);
+        const [picking, setPicking] = useState(false); // the user says what the item is
+        const [sent, setSent] = useState(null); // what became of sharing
         const [problem, setProblem] = useState(null); // {code, resetAt, picture}
         const [sheet, setSheet] = useState(null); // settings | history
         const [privacy, setPrivacy] = useState(false);
@@ -260,14 +267,15 @@
                 const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL });
                 limit.record();
                 const items = answer.items.map(({ bin, ...item }) => item);
-                const known = items.filter(item => item.category !== 'unknown');
+                const known = items.filter(isKnown);
+                let entry = null;
                 if (known.length) {
-                    const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), thumb: await thumbnail(picture), items: known };
+                    entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), thumb: await thumbnail(picture), items: known };
                     setHistory(log.add(entry));
                     figures.record(known, region);
                     setScanned(true);
                 }
-                setResult({ picture, mirror, items });
+                setResult({ picture, mirror, items, id: entry?.id });
                 setIndex(0);
                 setPhase('answer');
             } catch (error) {
@@ -324,16 +332,25 @@
             setPhase('live');
         };
 
+        useEffect(() => {
+            setPicking(false);
+            setSent(null);
+        }, [index, result?.id, phase]);
+
+        useEffect(() => {
+            if (picking) document.querySelector('.phone .picking').scrollIntoView({ block: 'start' });
+        }, [picking]);
+
         // Both in place before the card is painted, so a quick key press is not lost.
         useLayoutEffect(() => {
             if (phase === 'answer' || phase === 'problem') {
                 wasAway.current = true;
-                card.current?.focus();
+                card.current?.focus({ preventScroll: true });
             } else if (phase === 'live' && wasAway.current) {
                 wasAway.current = false;
                 primary.current?.focus();
             }
-        }, [phase, result]);
+        }, [phase, result?.picture]);
 
         useLayoutEffect(() => {
             const dialog = sheet || privacy || guide;
@@ -367,7 +384,7 @@
             setSheet(null);
             setScanned(false);
             setProblem(null);
-            setResult({ picture: entry.thumb, small: true, items: entry.items });
+            setResult({ picture: entry.thumb, small: true, items: entry.items, id: entry.id });
             setIndex(0);
             setPhase('answer');
         };
@@ -383,6 +400,39 @@
             setHistory(log.clear());
             setConfirmClear(false);
             document.querySelector('.phone dialog .close')?.focus();
+        };
+
+        // ---- the user's own verdict: it stays on this device -----------
+        function change(item) {
+            const before = result.items[index];
+            setResult({ ...result, items: result.items.map((other, i) => (i === index ? item : other)) });
+            // The history has only the known items.
+            const place = result.items.filter(isKnown).indexOf(before);
+            if (result.id) setHistory(log.replaceItem(result.id, place, item));
+            setPicking(false);
+            card.current?.focus({ preventScroll: true }); // the button that had focus is gone
+        }
+
+        const confirmItem = item => {
+            window.Impact.recordFeedback(true);
+            change({ ...item, rated: 'yes' });
+        };
+
+        const correctItem = (item, choice) => {
+            window.Impact.recordFeedback(false);
+            if (choice === 'other') return change({ ...item, rated: 'no' });
+            const deposit = choice === 'deposit';
+            const right = {
+                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit,
+                contaminated: false, confidence: 1, tip: '', why: '', rated: 'corrected'
+            };
+            figures.correct(item, right, region);
+            change(right);
+        };
+
+        const shareItem = async (item, bin) => {
+            const text = `${name(item)} → ${bin.name[language]} (${t(region)}).`;
+            setSent({ state: await share.send(text), text });
         };
 
         // ---- location: asked for only on tap, used only on this device ---
@@ -407,7 +457,7 @@
         // ---- install ---------------------------------------------------
         const dismissHint = () => {
             update({ installHintDismissed: true });
-            card.current?.focus(); // the button that had focus is gone
+            card.current?.focus({ preventScroll: true }); // the button that had focus is gone
         };
 
         const install = () => {
@@ -458,12 +508,20 @@
                         </div>`}
                         <p class="what">
                             <b>${unknown && !item.name ? t('unnamed') : name(item)}</b>
-                            ${!unknown && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
+                            ${!unknown && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${item.tip && html`<p class="note"><b>${t('tip')}:</b> ${item.tip}</p>`}
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
                         ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
+                        ${!unknown && verdict(item)}
+                        ${!unknown && html`<div class="actions">
+                            <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
+                            <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: t(region) }))} target="_blank" rel="noopener noreferrer">
+                                <${Icon} name="search" />${t('localRules')}</a>
+                        </div>
+                        <p class="status" role="status">${{ copied: t('shareCopied'), failed: t('shareFailed') }[sent?.state] || ''}</p>
+                        ${sent?.state === 'failed' && html`<p class="address">${sent.text} ${share.address()}</p>`}`}
                     </div>
                 </div>
                 <footer>
@@ -475,6 +533,20 @@
                     <button type="button" class="primary" onClick=${back}>${t('scanAgain')}</button>
                 </footer>
             </section>`;
+        }
+
+        // "Is this right?", then what the item really is, then what was said.
+        function verdict(item) {
+            if (picking) return html`<section class="picking" aria-labelledby="picking-title">
+                <h3 id="picking-title">${t('whatIsIt')}</h3>
+                <div class="picks">${CORRECTIONS.filter(code => code !== 'deposit' || region === 'de').map(code => html`<button type="button" class="pill" onClick=${() => correctItem(item, code)}>${t('cat_' + code)}</button>`)}</div>
+            </section>`;
+            if (item.rated) return html`<p class="rated"><${Icon} name="check" />${t('rated_' + item.rated)}</p>`;
+            return html`<div class="verdict" role="group" aria-labelledby="verdict-title">
+                <span id="verdict-title">${t('isRight')}</span>
+                <button type="button" class="secondary" onClick=${() => confirmItem(item)}>${t('yes')}</button>
+                <button type="button" class="secondary" onClick=${() => setPicking(true)}>${t('no')}</button>
+            </div>`;
         }
 
         function trouble() {

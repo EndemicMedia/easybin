@@ -1,0 +1,178 @@
+/* What can be done with an answer, on the phone and on the desktop. The AI is always mocked. */
+const { test, expect } = require('@playwright/test');
+
+const SHOTS = process.env.SHOTS_DIR;
+const item = (name, category, more = {}) => ({ name, category, confidence: 0.95, contaminated: false, deposit: false, tip: '', ...more });
+const BOTTLE = item('Wine bottle', 'glass', { tip: 'Remove the cap.' });
+
+async function open(page, view, { language = 'en', region = 'de', items = [BOTTLE], config = {} } = {}) {
+    const calls = [];
+    await page.route('https://llm.endemicmedia.com/**', route => {
+        calls.push(route.request().postDataJSON());
+        return route.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+            body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ items }) }], stop_reason: 'end_turn' }) });
+    });
+    await page.addInitScript(values => {
+        if (!localStorage.getItem('easybin-next-settings')) localStorage.setItem('easybin-next-settings', JSON.stringify(values));
+    }, { language, region, installHintDismissed: true });
+    await page.addInitScript(config => {
+        let real;
+        Object.defineProperty(window, 'AppConfig', { get: () => real, set: value => { real = Object.assign(value, config); } });
+    }, config);
+    if (view === 'desktop') await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/next/index.html?mode=${view}`);
+    return calls;
+}
+
+async function scan(page) {
+    const button = page.locator('.shutter, .check');
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect(page.locator('.binname')).toBeVisible();
+}
+const button = (page, name) => page.locator('.card').getByRole('button', { name, exact: true });
+const figures = page => page.evaluate(() => window.Impact.load());
+const kept = page => page.evaluate(() => window.EasyBin.history.read());
+
+for (const view of ['phone', 'desktop']) {
+    test.describe(view, () => {
+        test('share sheet gets the answer and a clean link', async ({ page }) => {
+            await page.addInitScript(() => { navigator.share = async data => { window.shared = data; }; });
+            await open(page, view);
+            await scan(page);
+            await button(page, 'Share').click();
+            await expect.poll(() => page.evaluate(() => window.shared)).toMatchObject({
+                text: 'Wine bottle → Glass container (Germany).', url: 'http://localhost:5050/next/'
+            });
+            await expect(page.locator('.card .status')).toHaveText('');
+        });
+
+        test('without a share sheet it copies, and shows the text if that fails', async ({ page }) => {
+            await page.addInitScript(() => {
+                Object.defineProperty(navigator, 'share', { value: undefined });
+                Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => {
+                    if (window.blocked) throw new Error('no');
+                    window.copied = text;
+                } } });
+            });
+            await open(page, view);
+            await scan(page);
+            await button(page, 'Share').click();
+            await expect(page.locator('.card .status')).toContainText('Copied');
+            expect(await page.evaluate(() => window.copied)).toBe('Wine bottle → Glass container (Germany). http://localhost:5050/next/');
+            await page.evaluate(() => { window.blocked = true; });
+            await button(page, 'Share').click();
+            await expect(page.locator('.card .address')).toContainText('Wine bottle → Glass container');
+        });
+
+        test('local rules opens a search in the user\'s words, in a new tab', async ({ page }) => {
+            await open(page, view, { language: 'de' });
+            await scan(page);
+            const link = page.getByRole('link', { name: 'Regeln vor Ort' });
+            expect(new URL(await link.getAttribute('href')).searchParams.get('q')).toBe('Wine bottle richtig entsorgen Deutschland');
+            await expect(link).toHaveAttribute('target', '_blank');
+            await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        });
+
+        test('Yes is noted once and still there in the history', async ({ page }) => {
+            await open(page, view);
+            await scan(page);
+            await button(page, 'Yes').click();
+            await expect(page.locator('.rated')).toHaveText('Thanks. Noted on this device.');
+            await expect(page.locator('.card')).toBeFocused();
+            expect(await figures(page)).toMatchObject({ items: 1, confirmed: 1, rejected: 0 });
+            await page.keyboard.press('Escape');
+            await page.getByRole('button', { name: 'History' }).click();
+            await page.locator('dialog .entry').click();
+            await expect(page.locator('.rated')).toBeVisible();
+            await expect(button(page, 'Yes')).toHaveCount(0);
+        });
+
+        test('No: the user says what it is and gets the right bin without a scan', async ({ page }) => {
+            const calls = await open(page, view, { items: [BOTTLE, item('Can', 'metal')] });
+            await scan(page);
+            expect((await figures(page)).co2Kg).toBe(0.19);
+            await button(page, 'No').click();
+            await expect(page.locator('.picks button')).toHaveCount(15);
+            await expect(page.locator('.picks button').nth(3)).toBeInViewport();
+            expect(await page.locator('.phone').evaluate(e => e.scrollTop)).toBe(0);
+            if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-picking.png` });
+            await button(page, 'Drink carton').click();
+            await expect(page.locator('.binname')).toHaveText('Yellow bin / bag (packaging)');
+            await expect(page.locator('.what b')).toHaveText('Drink carton');
+            await expect(page.locator('.rated')).toHaveText('Corrected by you, also in the history.');
+            await expect(page.locator('.sure')).toHaveCount(0);
+            if (view === 'desktop') await expect(page.locator('.bin.is-target')).toHaveAttribute('data-bin', 'de-packaging');
+            await expect(page.locator('.freeze')).toBeVisible();
+            expect(calls).toHaveLength(1);
+            expect(await figures(page)).toMatchObject({ items: 2, co2Kg: 0.18, confirmed: 0, rejected: 1 });
+            expect((await kept(page))[0].items.map(i => i.category)).toEqual(['carton', 'metal']);
+
+            // The other item of the picture has its own verdict.
+            await page.locator('.several .pill', { hasText: 'Can' }).click();
+            await expect(button(page, 'Yes')).toBeVisible();
+        });
+    });
+}
+
+test('a deposit bottle can only be chosen in Germany; not knowing changes nothing', async ({ page }) => {
+    await open(page, 'phone');
+    await scan(page);
+    await button(page, 'No').click();
+    await button(page, 'Deposit bottle or can').click();
+    await expect(page.locator('.binname')).toHaveText('Deposit return (Pfand)');
+    await page.evaluate(() => window.EasyBin.store.save({ region: 'us' }));
+    await page.reload();
+    await scan(page);
+    await button(page, 'No').click();
+    await expect(button(page, 'Deposit bottle or can')).toHaveCount(0);
+    await button(page, 'I don’t know').click();
+    await expect(page.locator('.binname')).toHaveText('Recycling bin');
+    await expect(page.locator('.rated')).toHaveText('Noted. Better check the local rules.');
+});
+
+test('an unknown item offers none of this', async ({ page }) => {
+    await open(page, 'phone', { items: [item('', 'unknown', { confidence: 0 })] });
+    await scan(page);
+    await expect(page.locator('.verdict, .actions')).toHaveCount(0);
+});
+
+test('the milestones follow the totals', async ({ page }) => {
+    await page.addInitScript(() => {
+        if (!localStorage.getItem('easybin-impact-v1')) localStorage.setItem('easybin-impact-v1', JSON.stringify({ items: 99, co2Kg: 5, confirmed: 0, rejected: 0, streak: 7, lastDay: null }));
+    });
+    await open(page, 'phone');
+    await scan(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'History' }).click();
+    await expect(page.locator('.milestones .reached')).toHaveText([/First item/, /10 items/, /100 items/]);
+});
+
+/* Every language, both views and the small phone: the answer fits and nothing is cut off sideways. */
+for (const language of ['en', 'de', 'it', 'pt']) {
+    for (const [view, width, height] of [['phone', 360, 640], ['phone', 390, 844], ['desktop', 1280, 800]]) {
+        test(`answer in ${language} at ${width}x${height}`, async ({ page }) => {
+            await open(page, view, { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { tip: 'Den Aludeckel ganz abziehen.' })] });
+            await page.setViewportSize({ width, height });
+            await scan(page);
+            const check = async name => {
+                const bad = await page.evaluate(() => {
+                    const inner = [...document.querySelectorAll('.card button, .card a, .card p, .card li')];
+                    const card = document.querySelector('.card').getBoundingClientRect();
+                    return inner.filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > card.right + 1
+                        || (e.matches('button, a') && e.getBoundingClientRect().height < 43.9)).map(e => e.textContent);
+                });
+                expect(bad, name).toEqual([]);
+                if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${width}-${language}-${name}.png` });
+            };
+            await expect(page.locator('.steps li').first()).toBeInViewport();
+            expect(await page.locator('.phone').evaluate(e => e.scrollTop)).toBe(0); // also while the card slides in
+            await check('top');
+            await page.locator('.card .scroll').evaluate(e => { e.scrollTop = e.scrollHeight; });
+            await expect(page.locator('.actions')).toBeInViewport();
+            await check('end');
+            await page.locator('.verdict button').nth(1).click();
+            await check('picking');
+        });
+    }
+}

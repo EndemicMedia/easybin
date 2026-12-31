@@ -60,7 +60,7 @@
 .desk .bin { height: clamp(76px, 12vh, 112px); padding: 12px 14px 14px; border-radius: 12px 12px 0 0; }
 .desk .bin .icon { width: 30px; height: 30px; stroke-width: 1.6; }
 .desk .bin-name { font-size: clamp(12px, 9cqw, 19px); }
-.desk .bin .arrow { width: 44px; height: 44px; margin-left: -22px; bottom: calc(100% + 4px); stroke-width: 3.6; }
+.desk .bin .arrow { width: 40px; height: 40px; margin-left: -20px; bottom: calc(100% + 4px); stroke-width: 3.6; }
 
 /* dialogs in the middle */
 .desk dialog.modal { inset: 0; max-width: 560px; height: fit-content; max-height: calc(100% - 64px); margin: auto; border-radius: 20px; }
@@ -79,6 +79,15 @@
     .desk .bin { height: 64px; padding: 8px; }
     .desk .bin .icon { width: 20px; height: 20px; }
     .desk .bin .arrow { width: 36px; height: 36px; margin-left: -18px; }
+}
+
+@media (max-height: 860px) and (min-width: 900px) {
+    .desk .binhead { padding: 14px 28px 16px; }
+    .desk .lead { min-height: 40px; }
+    .desk .glyph { width: 40px; height: 40px; }
+    .desk .binhead .close { top: 12px; }
+    .desk .binname { font-size: clamp(28px, calc((100cqw - 56px) / (var(--chars) * .6)), 40px); }
+    .desk .answer .info { padding-top: 14px; gap: 10px; }
 }
 
 /* a low window */
