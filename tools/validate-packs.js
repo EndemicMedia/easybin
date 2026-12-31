@@ -42,7 +42,7 @@ const ROUTABLE = CATEGORIES.filter(category => category !== 'unknown');
 const CORE = ['paper', 'glass', 'plastic', 'metal', 'residual', 'battery', 'electronics'];
 
 /**
- * Gaps taken over from rules.js, which had these routes before sources were required.
+ * Gaps taken over from the first version of the app, which had these routes before sources were required.
  * Do not add to this list: find a source, or leave the route out.
  */
 const LEGACY_UNVERIFIED = {
@@ -281,7 +281,8 @@ function validatePhrases(phrases) {
     const keys = Object.keys(phrases.en || {});
     // Used by packs.js itself, whatever the pack says.
     for (const key of ['bin.unknown', 'step.unknown', 'bin.ask', 'step.askLocally', 'step.neverHousehold', 'note.town',
-        'step.soiledPaper', 'step.soiledContainer', 'step.soiledTextile']) if (!keys.includes(key)) errors.push(`en: "${key}" missing`);
+        'step.soiledPaper', 'step.soiledContainer', 'step.soiledTextile',
+        'ask.cleanContainer', 'ask.cleanFibre', 'ask.onlyContainer', 'ask.onlyFibre']) if (!keys.includes(key)) errors.push(`en: "${key}" missing`);
     for (const [language, texts] of Object.entries(phrases)) {
         for (const key of keys) if (!isText(own(texts, key))) errors.push(`${language}: "${key}" missing`);
         for (const key of Object.keys(texts)) if (!keys.includes(key)) errors.push(`${language}: "${key}" is not in en`);

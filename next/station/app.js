@@ -51,7 +51,7 @@
         const settings = EasyBin.store.settings();
         const station = settings.station || {};
         return {
-            region: EasyBin.REGIONS.includes(settings.region) ? settings.region : 'us',
+            region: settings.region, // main.js has checked it
             language: EasyBin.store.LANGUAGES.includes(settings.language) ? settings.language : 'en',
             bins: station.bins || {},
             autoCapture: station.autoCapture !== false,
@@ -273,6 +273,10 @@
             list.then(devices => setCameras(devices.filter(d => d.kind === 'videoinput' && d.deviceId))).catch(() => {});
         }, []);
 
+        // The rules of another country are read first; without them nothing changes.
+        const pickRegion = region => EasyBin.packs.load(region, EasyBin.store.LANGUAGES)
+            .then(() => change({ region }), error => { console.warn(error.message); change({}); });
+
         const setEntries = next => change({
             bins: { ...draft.bins, [draft.region]: next.map(({ base, ...entry }) => entry) }
         });
@@ -306,8 +310,8 @@
                             ${cameras.map((c, i) => html`<option value=${c.deviceId}>${c.label || `${t.camera} ${i + 1}`}</option>`)}
                         </select></label>
                     <label>${t.region}
-                        <select name="region" value=${draft.region} onChange=${e => change({ region: e.target.value })}>
-                            ${EasyBin.REGIONS.map(r => html`<option value=${r}>${REGION_LABELS[r]}</option>`)}
+                        <select name="region" value=${draft.region} onChange=${e => pickRegion(e.target.value)}>
+                            ${EasyBin.packs.ids().map(r => html`<option value=${r}>${REGION_LABELS[r]}</option>`)}
                         </select></label>
                     <label>${t.language}
                         <select name="language" value=${draft.language} onChange=${e => change({ language: e.target.value })}>

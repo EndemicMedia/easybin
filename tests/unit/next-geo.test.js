@@ -42,11 +42,15 @@ describe('countryAt', () => {
 
 test('the core loads as plain scripts in a browser', async () => {
     const window = {};
-    const context = vm.createContext({ window, AbortSignal, setTimeout });
-    for (const name of ['rules', 'prompt', 'parse', 'scan', 'geo']) {
+    const context = vm.createContext({
+        window, AbortSignal, setTimeout, URL, document: { currentScript: { src: 'https://example.org/next/core/packs.js' } },
+        fetch: async url => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(__dirname, '../..', url.pathname), 'utf8')) })
+    });
+    for (const name of ['packs', 'prompt', 'parse', 'scan', 'geo']) {
         vm.runInContext(fs.readFileSync(path.join(__dirname, `../../next/core/${name}.js`), 'utf8'), context);
     }
     const core = window.EasyBin;
+    await Promise.all([core.packs.load('it'), core.packs.load('br')]);
     expect(core.countryAt(52.52, 13.405)).toBe('de');
     const fetchImpl = async () => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: '{"items":[{"name":"a","category":"glass"}]}' }] }) });
     const { items } = await core.scan('data:image/png;base64,AA', { region: 'it', fetchImpl });

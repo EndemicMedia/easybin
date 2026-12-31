@@ -1,6 +1,6 @@
 const { buildPrompt } = require('../../next/core/prompt.js');
 const { parseScan } = require('../../next/core/parse.js');
-const { CATEGORIES } = require('../../next/core/rules.js');
+const { CATEGORIES } = require('../../next/core/packs.js');
 
 const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, why: 'Green glass with a cork.' };
 const answer = (...items) => JSON.stringify({ items });

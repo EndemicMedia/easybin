@@ -3,7 +3,9 @@ const path = require('path');
 const vm = require('vm');
 const { ITEMS, ITEM_NOTES } = require('../../next/search/items.js');
 const { searchItems, normalizeSearchText } = require('../../next/search/search.js');
-const { CATEGORIES, REGIONS, binFor } = require('../../next/core/rules.js');
+const { CATEGORIES, binFor, load } = require('../../next/core/packs.js');
+const REGIONS = require('../../next/data/countries.json').map(country => country.id);
+beforeAll(() => Promise.all(REGIONS.map(id => load(id))));
 
 const LANGUAGES = ['en', 'de', 'it', 'pt'];
 const DANGEROUS = ['hazardous', 'battery', 'electronics'];

@@ -111,7 +111,7 @@
     }
 
     function App() {
-        const { store, binFor, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
+        const { store, binFor, packs, scan, countryAt, phoneStrings, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
@@ -131,6 +131,7 @@
         const [mirrored, setMirrored] = useState(false);
         const [torch, setTorch] = useState({ supported: false, on: false });
         const [geo, setGeo] = useState(null);
+        const [loadFailed, setLoadFailed] = useState(false); // the files of a language or country
         const [confirmClear, setConfirmClear] = useState(false);
         const [installState, setInstallState] = useState(() => window.EasyBin.install.state());
         const [upgrade, setUpgrade] = useState(null); // {key, state} while its dialog is open
@@ -156,6 +157,21 @@
         const left = unlimited ? Infinity : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
 
         const update = changes => setSettings(store.save(changes));
+
+        /** Another language or country: its files first, so the screen never shows half of it. */
+        async function choose(changes) {
+            const next = { ...settings, ...changes };
+            try {
+                await packs.load(next.region, [next.language]);
+            } catch (error) {
+                console.warn(error.message);
+                setLoadFailed(true);
+                return false;
+            }
+            setLoadFailed(false);
+            update(changes);
+            return true;
+        }
 
         // ---- camera ----------------------------------------------------
         function stopCamera() {
@@ -303,7 +319,7 @@
             await send(shrink(live, live.videoWidth, live.videoHeight, MAX_SIDE, 0.8), mirrored);
         });
 
-        const choose = () => {
+        const choosePhoto = () => {
             if (limitReached()) return fail('limit', null);
             picker.current.click();
         };
@@ -447,10 +463,10 @@
         const locate = () => {
             if (!navigator.geolocation) return setGeo({ key: 'geoFailed' });
             setGeo({ key: 'locating', pending: true });
-            navigator.geolocation.getCurrentPosition(position => {
+            navigator.geolocation.getCurrentPosition(async position => {
                 const country = countryAt(position.coords.latitude, position.coords.longitude);
                 if (!country) return setGeo({ key: 'geoUnsupported' });
-                update({ region: country });
+                if (!await choose({ region: country })) return setGeo(null);
                 setGeo({ key: 'located', region: country });
             }, error => setGeo({ key: error.code === 1 ? 'geoDenied' : 'geoFailed' }),
             { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
@@ -497,6 +513,7 @@
 
         const openSheet = name => {
             setGeo(null);
+            setLoadFailed(false);
             setConfirmClear(false);
             setSheet(name);
         };
@@ -607,17 +624,17 @@
                 <fieldset>
                     <legend>${t('language')}</legend>
                     <div class="choices">${store.LANGUAGES.map(code => html`<label class="choice" lang=${code}>
-                        <input type="radio" name="language" value=${code} checked=${code === language} onChange=${() => update({ language: code })} />
+                        <input type="radio" name="language" value=${code} checked=${code === language} onChange=${() => choose({ language: code })} />
                         <span>${LANGUAGE_NAMES[code]}</span></label>`)}</div>
                 </fieldset>
                 <fieldset>
                     <legend>${t('region')}</legend>
-                    <div class="choices">${window.EasyBin.REGIONS.map(code => html`<label class="choice">
-                        <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); update({ region: code }); }} />
+                    <div class="choices">${packs.ids().map(code => html`<label class="choice">
+                        <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); choose({ region: code }); }} />
                         <span>${t(code)}</span></label>`)}</div>
                     <p class="fine">${t('regionNote')}</p>
                     <button type="button" class="secondary locate" disabled=${geo?.pending} onClick=${locate}><${Icon} name="pin" />${t('locate')}</button>
-                    <p class="status" role="status">${geo ? t(geo.key, { region: geo.region && t(geo.region) }) : ''}</p>
+                    <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && t(geo.region) }) : ''}</p>
                     <p class="fine">${t('geoNote')}</p>
                 </fieldset>
                 <fieldset>
@@ -718,7 +735,7 @@
                 </div></div>
                 <footer>
                     <button type="button" class="primary check" ref=${primary} disabled=${camera !== 'live'} onClick=${shoot}>${t('check')}</button>
-                    <button type="button" class="secondary" onClick=${choose}>${t('choosePhoto')}</button>
+                    <button type="button" class="secondary" onClick=${choosePhoto}>${t('choosePhoto')}</button>
                     <p class="fine">${t('dropHint')}</p>
                 </footer>
             </section>`;
@@ -773,7 +790,7 @@
                 <span class="badge"><${Icon} name="camOff" /></span>
                 <h2 id="nocam-title">${t(cameraProblem[0])}</h2>
                 <p>${t(cameraProblem[1])}</p>
-                <button type="button" class="primary" ref=${primary} onClick=${choose}>${t('choosePhoto')}</button>
+                <button type="button" class="primary" ref=${primary} onClick=${choosePhoto}>${t('choosePhoto')}</button>
                 ${camera !== 'none' && html`<button type="button" class="secondary" onClick=${startCamera}>${t('retryCamera')}</button>`}
             </section>`}
 
@@ -788,7 +805,7 @@
                     ${!cameraProblem ? html`
                         <button type="button" class=${'shutter' + (left ? '' : ' locked')} ref=${primary} aria-label=${t('shutter')}
                             disabled=${phase === 'scanning' || camera !== 'live'} onClick=${shoot}><span></span></button>
-                        <button type="button" class="side" disabled=${phase === 'scanning'} onClick=${choose}><${Icon} name="photo" /><span>${t('photo')}</span></button>`
+                        <button type="button" class="side" disabled=${phase === 'scanning'} onClick=${choosePhoto}><${Icon} name="photo" /><span>${t('photo')}</span></button>`
                     : html`<span></span><span></span>`}
                 </div>
                 ${privacyLink}

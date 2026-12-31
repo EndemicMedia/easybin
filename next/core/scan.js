@@ -1,12 +1,12 @@
 /**
  * Sends a photo to Relay and returns the items with their bins.
- * Needs rules.js, prompt.js and parse.js loaded first.
+ * Needs packs.js, prompt.js and parse.js loaded first, and the country's pack read (packs.load).
  * No API key is sent: Relay identifies the app by its Origin header.
  */
 (function () {
     const node = typeof module !== 'undefined' && module.exports;
     const core = () => (node
-        ? { ...require('./rules.js'), ...require('./prompt.js'), ...require('./parse.js') }
+        ? { ...require('./packs.js'), ...require('./prompt.js'), ...require('./parse.js') }
         : window.EasyBin);
 
     const DEFAULTS = {

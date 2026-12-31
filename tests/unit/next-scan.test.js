@@ -1,6 +1,8 @@
 /** @jest-environment node */
 const { scan, ScanError, buildRequest } = require('../../next/core/scan.js');
 const { buildPrompt } = require('../../next/core/prompt.js');
+const packs = require('../../next/core/packs.js');
+beforeAll(() => Promise.all(['de', 'it', 'us'].map(id => packs.load(id))));
 
 const IMAGE = 'data:image/jpeg;base64,AAAA';
 const item = { name: 'Flasche', category: 'glass', confidence: 0.9, contaminated: false, deposit: true, why: '' };

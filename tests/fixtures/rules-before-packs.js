@@ -1,4 +1,7 @@
 /**
+ * Frozen copy of the rules the app used before the country packs. Not loaded by the app:
+ * next-packs.test.js checks that us, de, it and br still give these answers.
+ *
  * Which bin an item goes into, per region. The model only says what a thing is;
  * these fixed rules decide the bin. National guidance, towns can differ.
  */

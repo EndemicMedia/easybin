@@ -1,4 +1,8 @@
 {
+  "ask.cleanContainer": "È vuoto, senza resti?",
+  "ask.cleanFibre": "È pulito e asciutto?",
+  "ask.onlyContainer": "Solo se è vuoto. Altrimenti:",
+  "ask.onlyFibre": "Solo se pulito e asciutto. Altrimenti:",
   "bin.ask": "Chiedi sul posto",
   "bin.battery": "Punto raccolta pile",
   "bin.br.glass": "Bidone verde (vetro)",
@@ -78,7 +82,7 @@
   "step.returnToShop": "Riportalo in negozio o al distributore di resi.",
   "step.rinse": "Svuotalo e sciacqualo.",
   "step.separateLids": "Separa coperchi e materiali diversi senza infilarli uno nell’altro.",
-  "step.soiledContainer": "Così è troppo sporco. Se puoi svuotarlo e pulirlo, separalo in base al materiale.",
+  "step.soiledContainer": "Con resti all’interno non si ricicla. Se puoi svuotarlo, separalo in base al materiale.",
   "step.soiledPaper": "Carta e cartone sporchi o bagnati non si riciclano. Le parti pulite e asciutte vanno nella carta.",
   "step.soiledTextile": "I tessuti molto sporchi vanno nell’indifferenziato.",
   "step.takeBack": "Portalo a un punto di raccolta.",

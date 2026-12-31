@@ -508,7 +508,8 @@ test.describe('settings, location, privacy', () => {
             await page.getByRole('button', { name: 'Use my location' }).click();
             await expect(page.locator('.status')).toContainText(message);
             await expect(page.getByRole('radio', { name: region })).toBeChecked();
-            expect(sent).toEqual([]);
+            // The rules of the country are read from this site; the position itself goes nowhere.
+            expect(sent.filter(url => !/^http:\/\/localhost:\d+\/next\/data\/(countries|phrases)\/[a-z]{2}\.json$/.test(url))).toEqual([]);
         });
     }
 

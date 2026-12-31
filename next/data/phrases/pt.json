@@ -1,4 +1,8 @@
 {
+  "ask.cleanContainer": "Está vazio, sem restos?",
+  "ask.cleanFibre": "Está limpo e seco?",
+  "ask.onlyContainer": "Só se estiver vazio. Senão:",
+  "ask.onlyFibre": "Só limpo e seco. Senão:",
   "bin.ask": "Pergunte no local",
   "bin.battery": "Ponto de coleta de pilhas",
   "bin.br.glass": "Lixeira verde (vidro)",
@@ -78,7 +82,7 @@
   "step.returnToShop": "Devolva na loja ou na máquina de retorno.",
   "step.rinse": "Esvazie e enxágue.",
   "step.separateLids": "Separe tampas e materiais; não encaixe um no outro.",
-  "step.soiledContainer": "Assim está sujo demais. Se puder esvaziar e limpar, separe pelo material.",
+  "step.soiledContainer": "Com restos dentro, não é reciclável. Se puder esvaziar, separe pelo material.",
   "step.soiledPaper": "Papel e papelão sujos ou encharcados não são reciclados. Partes limpas e secas vão no papel.",
   "step.soiledTextile": "Tecidos muito sujos vão no rejeito.",
   "step.takeBack": "Leve a um ponto de devolução ou de coleta.",

@@ -1,4 +1,8 @@
 {
+  "ask.cleanContainer": "Is it empty, with no leftovers in it?",
+  "ask.cleanFibre": "Is it clean and dry?",
+  "ask.onlyContainer": "Only if it is empty. Otherwise:",
+  "ask.onlyFibre": "Only if it is clean and dry. Otherwise:",
   "bin.ask": "Ask locally",
   "bin.battery": "Battery drop-off point",
   "bin.br.glass": "Green bin (glass)",
@@ -78,7 +82,7 @@
   "step.returnToShop": "Take it back to a shop or reverse vending machine.",
   "step.rinse": "Empty and rinse it.",
   "step.separateLids": "Separate lids and different materials. Do not nest them.",
-  "step.soiledContainer": "Too dirty to recycle as it is. If you can empty and clean it, sort it by material instead.",
+  "step.soiledContainer": "With leftovers in it, it cannot be recycled. If you can empty it, sort it by material instead.",
   "step.soiledPaper": "Soiled or soaked paper and cardboard cannot be recycled. Clean, dry parts can go with paper.",
   "step.soiledTextile": "Heavily soiled textiles go with the leftover waste.",
   "step.takeBack": "Take it to a take-back or collection point.",

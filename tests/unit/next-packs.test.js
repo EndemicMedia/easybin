@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const rules = require('../../next/core/rules.js');
+const rules = require('../fixtures/rules-before-packs.js');
 const packs = require('../../next/core/packs.js');
 const { validatePack, validatePhrases, readPhrases, readPacks, buildIndex, contrast } = require('../../tools/validate-packs.js');
 const { convertCountry } = require('../../tools/convert-country.js');
@@ -19,21 +19,23 @@ beforeEach(() => {
     localStorage.setItem.mockImplementation((key, value) => { stored[key] = value; });
 });
 
-describe('the four countries answer exactly as rules.js', () => {
+describe('the four countries answer exactly as before the packs', () => {
+    // dirty is what a person said; undefined means nobody was asked.
     const cases = rules.REGIONS.flatMap(region => rules.CATEGORIES.flatMap(category => [false, true].flatMap(contaminated =>
-        [false, true].map(deposit => [region, category, contaminated, deposit]))));
+        [undefined, false, true].flatMap(dirty => [false, true].map(deposit => [region, category, contaminated, dirty, deposit])))));
 
-    test('covers all 224 combinations', () => {
-        expect(cases).toHaveLength(224);
+    test('covers all 672 combinations', () => {
+        expect(cases).toHaveLength(672);
         expect(packs.CATEGORIES).toEqual(rules.CATEGORIES);
     });
 
-    test.each(cases)('%s %s, soiled %s, deposit %s', (region, category, contaminated, deposit) => {
-        const item = { category, contaminated, deposit };
+    test.each(cases)('%s %s, soiled %s, dirty %s, deposit %s', (region, category, contaminated, dirty, deposit) => {
+        const item = { category, contaminated, dirty, deposit };
         const bin = packs.binFor(item, region);
         // toStrictEqual: no extra field either, and every text in all four languages.
         expect(bin).toStrictEqual(rules.binFor(item, region));
         for (const text of [bin.name, ...bin.steps]) expect(Object.keys(text)).toEqual(LANGUAGES);
+        expect(packs.dirtCheck(item, region)).toStrictEqual(rules.dirtCheck(item, region));
     });
 
     test.each(rules.REGIONS)('%s lists the same bins in the same order', region => {
@@ -112,7 +114,7 @@ describe('my bins', () => {
     test('a correction wins over the pack and can be undone', () => {
         packs.setOverride('it', 'metal', 'glass');
         expect(packs.binFor({ category: 'metal' }, 'it').id).toBe('it-glass');
-        expect(packs.binFor({ category: 'metal', contaminated: true }, 'it').id).toBe('it-residual');
+        expect(packs.binFor({ category: 'metal', dirty: true }, 'it').id).toBe('it-residual');
         expect(packs.binFor({ category: 'metal' }, 'de').id).toBe('de-packaging');
         expect(packs.overrides('it')).toEqual({ metal: 'glass' });
         packs.setOverride('it', 'metal', null);
@@ -322,8 +324,8 @@ describe('research files', () => {
         expect(app.binFor({ category: 'plastic' }, 'zz')).toMatchObject({ id: 'zz-jaune', color: '#FFD100', printed: { fr: 'Bac jaune' }, note: { en: expect.stringContaining('towns') } });
         expect(app.binFor({ category: 'plastic', deposit: true }, 'zz').id).toBe('zz-consigne');
         expect(app.binFor({ category: 'glass' }, 'zz')).toMatchObject({ colorKnown: false, color: packs.NEUTRAL[0] });
-        expect(app.binFor({ category: 'cardboard', contaminated: true }, 'zz').id).toBe('zz-gris');
-        expect(app.binFor({ category: 'cardboard', contaminated: true, itemId: 'pizza-box' }, 'zz').id).toBe('zz-jaune');
+        expect(app.binFor({ category: 'cardboard', dirty: true }, 'zz').id).toBe('zz-gris');
+        expect(app.binFor({ category: 'cardboard', dirty: true, itemId: 'pizza-box' }, 'zz').id).toBe('zz-jaune');
         // An exception never outranks safety.
         expect(app.binFor({ category: 'battery', itemId: 'pizza-box' }, 'zz').id).toBe('zz-piles');
 

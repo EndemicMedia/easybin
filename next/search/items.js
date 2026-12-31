@@ -1,5 +1,5 @@
 /**
- * Common household items for typed search. Only says what a thing is; next/core/rules.js picks the bin.
+ * Common household items for typed search. Only says what a thing is; next/core/packs.js picks the bin.
  *
  * One item per line: id|category[!$]|en|de|it|pt|note|parts
  *   !      contaminated (food or other residue left on it)

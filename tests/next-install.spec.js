@@ -6,6 +6,9 @@ const { test, expect } = require('@playwright/test');
 const AI = 'https://llm.endemicmedia.com/**';
 const PAGE = '/next/index.html?mode=phone';
 const NEXT = path.join(__dirname, '../next');
+// Run by people in Node, never by the page.
+const NOT_CONNECTED = /^(i18n|search|modules)\//; // added to the app next
+const BUILD_ONLY = ['i18n/check.js', 'i18n/extract.js'];
 const SHOTS = process.env.SHOTS_DIR;
 const SHELL = `eb-next-${fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8').match(/shell-v\d+/)[0]}`;
 
@@ -106,6 +109,15 @@ test.describe('service worker', () => {
         const used = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
         expect(used.length).toBeGreaterThan(10);
         for (const file of used) expect(sw, file).toContain(`'${file}'`);
+    });
+
+    test('every script, style, wording and rule file of the app is in the offline list', () => {
+        const sw = fs.readFileSync(path.join(NEXT, 'sw.js'), 'utf8');
+        const files = fs.readdirSync(NEXT, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+            .map(entry => path.relative(NEXT, path.join(entry.parentPath || entry.path, entry.name)).split(path.sep).join('/'))
+            .filter(file => /\.(js|css|json)$/.test(file) && file !== 'sw.js' && !BUILD_ONLY.includes(file) && !NOT_CONNECTED.test(file));
+        expect(files).toContain('data/countries/de.json');
+        for (const file of files) expect(sw, file).toContain(`'${file}'`);
     });
 
     test('registers for next/ and the app reopens offline, in both layouts', async ({ page, context }) => {

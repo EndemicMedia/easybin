@@ -1,6 +1,8 @@
-const { CATEGORIES, REGIONS, binFor, binsFor, dirtCheck } = require('../../next/core/rules.js');
+const { CATEGORIES, binFor, binsFor, dirtCheck, load, list, ids } = require('../../next/core/packs.js');
 
 const LANGUAGES = ['en', 'de', 'it', 'pt'];
+const REGIONS = ['us', 'de', 'it', 'br'];
+beforeAll(() => Promise.all([list(), ...REGIONS.map(id => load(id))]));
 const own = ['battery', 'electronics', 'hazardous', 'textile'];
 const EXPECTED = {
     us: { paper: 'recycling', cardboard: 'recycling', glass: 'recycling', plastic: 'recycling', metal: 'recycling', carton: 'recycling', organic: 'compost', wrapper: 'trash', residual: 'trash' },
@@ -31,7 +33,7 @@ const cases = REGIONS.flatMap(region => CATEGORIES.map(category => [region, cate
 test('lists the contract categories and regions', () => {
     expect(CATEGORIES).toEqual(['paper', 'cardboard', 'glass', 'plastic', 'wrapper', 'metal', 'carton', 'organic',
         'battery', 'electronics', 'hazardous', 'textile', 'residual', 'unknown']);
-    expect(REGIONS).toEqual(['us', 'de', 'it', 'br']);
+    expect(ids()).toEqual(expect.arrayContaining(REGIONS));
 });
 
 test.each(cases)('%s routes %s', (region, category) => {
@@ -89,9 +91,10 @@ test('unknown input gives a clear not-sure answer', () => {
     }
 });
 
-test('an unsupported region falls back to us', () => {
-    expect(binFor({ category: 'glass' }, 'fr').id).toBe('us-recycling');
-    expect(binsFor('fr')).toEqual(binsFor('us'));
+test('an unsupported region never gets the rules of another one', () => {
+    expect(() => binFor({ category: 'glass' }, 'zz')).toThrow('not loaded');
+    expect(() => binsFor('zz')).toThrow('not loaded');
+    expect(() => dirtCheck({ category: 'glass', contaminated: true }, 'zz')).toThrow('not loaded');
 });
 
 test.each(REGIONS)('binsFor(%s) holds every destination once, household bins first', region => {

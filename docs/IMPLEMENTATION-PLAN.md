@@ -39,7 +39,7 @@ Core interface (`next/core/`, plain scripts that also load in Node):
 ```
 prompt.js    buildPrompt(language) -> string
 parse.js     parseScan(text) -> {items:[{name,category,confidence,contaminated,deposit,tip}]}   // throws on bad input
-rules.js     CATEGORIES, REGIONS
+packs.js     load(id), list(), CATEGORIES                              // rules from data/countries/<id>.json
              binFor(item, region) -> {id, name:{en,de,it,pt}, color, textColor, kind:'bin'|'drop', steps:{en,de,it,pt}[], note}
              binsFor(region) -> [bin]                                  // for station setup
 scan.js      scan(dataUrl, {region, language, endpoint, model, fetchImpl}) -> {items:[item + {bin}]}

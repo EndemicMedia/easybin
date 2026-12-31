@@ -1,4 +1,8 @@
 {
+  "ask.cleanContainer": "Ist es leer, ohne Reste darin?",
+  "ask.cleanFibre": "Ist es sauber und trocken?",
+  "ask.onlyContainer": "Nur wenn es leer ist. Sonst:",
+  "ask.onlyFibre": "Nur sauber und trocken. Sonst:",
   "bin.ask": "Vor Ort nachfragen",
   "bin.battery": "Batterie-Sammelstelle",
   "bin.br.glass": "Grüne Tonne (Glas)",
@@ -78,7 +82,7 @@
   "step.returnToShop": "Im Laden oder am Pfandautomaten zurückgeben.",
   "step.rinse": "Entleeren und kurz ausspülen.",
   "step.separateLids": "Deckel abtrennen und Materialien nicht ineinander stopfen.",
-  "step.soiledContainer": "So zu stark verschmutzt. Wenn du es entleeren und säubern kannst, sortiere es nach Material.",
+  "step.soiledContainer": "Mit Resten darin ist es nicht recycelbar. Wenn du es entleeren kannst, sortiere es nach Material.",
   "step.soiledPaper": "Verschmutztes oder durchnässtes Papier kann nicht recycelt werden. Saubere, trockene Teile ins Altpapier.",
   "step.soiledTextile": "Stark verschmutzte Textilien in den Restmüll.",
   "step.takeBack": "Zu einer Rücknahme- oder Sammelstelle bringen.",

@@ -1,4 +1,4 @@
-/** Reads the model's answer. Needs rules.js loaded first (for CATEGORIES). */
+/** Reads the model's answer. Needs packs.js loaded first (for CATEGORIES). */
 (function () {
     const node = typeof module !== 'undefined' && module.exports;
 
@@ -34,7 +34,7 @@
         if (typeof text !== 'string' || !text.trim()) throw new Error('Empty answer');
         const data = readJSON(text);
         if (!data || !Array.isArray(data.items)) throw new Error('Missing items array');
-        const { CATEGORIES } = node ? require('./rules.js') : window.EasyBin;
+        const { CATEGORIES } = node ? require('./packs.js') : window.EasyBin;
         return { items: data.items.map((item, i) => readItem(item, i, CATEGORIES)) };
     }
 

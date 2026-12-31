@@ -6,11 +6,11 @@
 const fs = require('fs');
 const path = require('path');
 const { scan } = require('../next/core/scan');
-const { binFor, REGIONS } = require('../next/core/rules');
+const { binFor, load, list } = require('../next/core/packs');
 const config = require('../src/js/config');
 
 const GOLD = path.resolve((process.argv.find(a => a.startsWith('--set=')) || '').slice(6) || path.join(__dirname, '..', 'tests', 'gold'));
-const regions = REGIONS;
+let regions = [];
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const out = (process.argv.find(a => a.startsWith('--out=')) || '').slice(6) || path.join(GOLD, 'results.json');
 
@@ -50,6 +50,8 @@ async function check(entry) {
 }
 
 (async () => {
+    regions = (await list()).map(country => country.id);
+    await Promise.all(regions.map(id => load(id)));
     const manifest = JSON.parse(fs.readFileSync(path.join(GOLD, 'manifest.json'), 'utf8'));
     // Some photos are not in the repository (see tests/gold/README.md).
     const present = manifest.filter(entry => fs.existsSync(path.join(GOLD, entry.file)));
@@ -58,6 +60,8 @@ async function check(entry) {
     const results = [];
     let next = 0;
     await Promise.all([0, 1].map(async () => {
+    regions = (await list()).map(country => country.id);
+    await Promise.all(regions.map(id => load(id)));
         while (next < todo.length && !refused) {
             const result = await check(todo[next++]);
             results.push(result);

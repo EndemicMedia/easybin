@@ -1,5 +1,6 @@
 const Impact = require('../../src/js/impact');
-const rules = require('../../next/core/rules');
+const rules = require('../../next/core/packs');
+beforeAll(() => Promise.all(['us', 'de', 'it', 'br'].map(id => rules.load(id))));
 const history = require('../../next/core/history');
 const figures = require('../../next/core/figures');
 

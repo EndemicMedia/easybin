@@ -1,4 +1,4 @@
-/* Words of the phone layout. Each entry is [en, de, it, pt]. Bin names and steps come from core/rules.js. */
+/* Words of the phone layout. Each entry is [en, de, it, pt]. Bin names and steps come from data/phrases. */
 (function () {
     const ORDER = ['en', 'de', 'it', 'pt'];
     const TEXT = {
@@ -59,6 +59,7 @@
         geoDenied: ['Location access was refused. Pick your country above.', 'Standortzugriff abgelehnt. Wähle oben dein Land.', 'Posizione negata. Scegli il Paese qui sopra.', 'Localização negada. Escolha o país acima.'],
         geoFailed: ['Your location could not be found. Pick your country above.', 'Standort nicht gefunden. Wähle oben dein Land.', 'Posizione non trovata. Scegli il Paese qui sopra.', 'Não foi possível localizar. Escolha o país acima.'],
         geoUnsupported: ['No rules for your country yet. Pick the closest one above.', 'Für dein Land gibt es noch keine Regeln. Wähle oben das passendste.', 'Non ci sono ancora regole per il tuo Paese. Scegli quello più simile.', 'Ainda não há regras para o seu país. Escolha o mais próximo.'],
+        loadFailed: ['That could not be loaded. Check your connection.', 'Das konnte nicht geladen werden. Prüfe deine Verbindung.', 'Caricamento non riuscito. Controlla la connessione.', 'Não foi possível carregar. Verifique a conexão.'],
         geoNote: ['Your position stays on this device.', 'Dein Standort bleibt auf diesem Gerät.', 'La posizione resta su questo dispositivo.', 'Sua posição fica neste aparelho.'],
         station: ['Station mode', 'Stationsmodus', 'Modalità postazione', 'Modo estação'],
         classic: ['Back to the current app', 'Zurück zur bisherigen App', 'Torna all’app attuale', 'Voltar ao app atual'],

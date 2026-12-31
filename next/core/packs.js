@@ -5,8 +5,8 @@
  * next/data/phrases/<lang>.json   the wording the packs refer to by key
  * next/data/countries.json        what exists, for the country picker
  *
- * Await load(id) once; binFor and binsFor are then synchronous and give the same shape as rules.js.
- * In the browser this is window.EasyBin.packs, so it can sit next to rules.js until the switch.
+ * Await load(id) once; binFor, binsFor and dirtCheck are then synchronous.
+ * The model only says what a thing is; these files decide the bin. National guidance, towns can differ.
  */
 (function () {
     const node = typeof module !== 'undefined' && module.exports;
@@ -103,8 +103,17 @@
         return pack;
     }
 
+    let known = [];
+
     /** Countries that have a pack: [{ id, level, checked, localLanguages, timeZones }]. */
-    const list = async () => (await read('countries.json')).map(entry => ({ ...entry }));
+    async function list() {
+        const entries = await read('countries.json');
+        known = entries.map(entry => entry.id);
+        return entries.map(entry => ({ ...entry }));
+    }
+
+    /** Their ids, once list() has been read. */
+    const ids = () => known.slice();
 
     function loaded(id) {
         const pack = own(packs, id);
@@ -212,7 +221,8 @@
         const exception = own(pack.exceptions, item.itemId);
         if (!mine && exception && allowed(pack, category, binOf(pack, exception))) return show(pack, exception, { category });
 
-        const soiled = item.contaminated === true && own(pack.soiled, category);
+        // Only a person's word moves an item here: the model's `contaminated` is a question to ask (see dirtCheck).
+        const soiled = item.dirty === true && own(pack.soiled, category);
         if (soiled) return show(pack, soiled, { before: [soiledStep(category)] });
 
         const target = mine || own(pack.routes, category);
@@ -223,6 +233,21 @@
         return show(pack, target, { after, category });
     }
 
+    /**
+     * When the model saw dirt that would change the bin: the question for the user, and the same
+     * as advice for a screen that does not ask. Null when there is nothing to ask.
+     */
+    function dirtCheck(item, id) {
+        const pack = loaded(id);
+        if (item?.contaminated !== true || typeof item.dirty === 'boolean') return null;
+        const soiled = own(pack.soiled, item.category);
+        if (!soiled || binFor({ ...item, dirty: true }, id).id === binFor(item, id).id) return null;
+        const kind = has(['paper', 'cardboard', 'textile'], item.category) ? 'Fibre' : 'Container';
+        const [only, name] = [text(`ask.only${kind}`), text(binOf(pack, soiled).concept)];
+        const advice = Object.fromEntries(Object.keys(only).map(language => [language, `${only[language]} ${name[language]}.`]));
+        return { question: text(`ask.clean${kind}`), advice };
+    }
+
     /** Every physical bin and drop-off point of a country, household bins first. */
     function binsFor(id) {
         const pack = loaded(id);
@@ -230,8 +255,10 @@
             .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'bin' ? -1 : 1));
     }
 
-    const api = { load, list, binFor, binsFor, setOverride, overrides, phraseKeys,
+    const api = { load, list, ids, binFor, binsFor, dirtCheck, setOverride, overrides, phraseKeys,
         CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID };
-    if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).packs = api;
+    if (typeof window !== 'undefined') {
+        Object.assign(window.EasyBin = window.EasyBin || {}, { packs: api, CATEGORIES, binFor, binsFor, dirtCheck });
+    }
     if (node) module.exports = api;
 })();

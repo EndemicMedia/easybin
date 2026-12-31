@@ -1,5 +1,5 @@
 const tz = require('../../next/modules/country-from-timezone.js');
-const { REGIONS } = require('../../next/core/rules.js');
+const REGIONS = require('../../next/data/countries.json').map(country => country.id);
 
 describe('country from time zone', () => {
     test.each([
