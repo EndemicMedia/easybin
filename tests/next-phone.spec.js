@@ -635,7 +635,7 @@ test.describe('settings, location, privacy', () => {
             await expect(page.locator('.status')).toContainText(message);
             await expect(page.getByRole('radio', { name: region })).toBeChecked();
             // The rules of the country are read from this site; the position itself goes nowhere.
-            expect(sent.filter(url => !/^http:\/\/localhost:\d+\/next\/data\/(countries|phrases)\/[a-z]{2}\.json$/.test(url))).toEqual([]);
+            expect(sent.filter(url => !/^http:\/\/localhost:\d+\/next\/(data\/(countries|phrases)\/[a-z]{2}\.json|core\/geo\.js)$/.test(url))).toEqual([]);
         });
     }
 
