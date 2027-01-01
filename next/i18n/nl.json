@@ -120,7 +120,7 @@
   "phone.cat_battery": "Batterij",
   "phone.cat_electronics": "Elektrisch apparaat",
   "phone.cat_hazardous": "Verf of chemicaliën",
-  "phone.cat_textile": "Kleding of stof",
+  "phone.cat_textile": "Kleding of textiel",
   "phone.cat_residual": "Ander afval",
   "phone.cat_other": "Ik weet het niet",
   "phone.unlimited": "Onbeperkt",
@@ -161,7 +161,7 @@
   "station.hold": "Stilhouden",
   "station.looking": "Bezig met kijken…",
   "station.taken": "Foto gemaakt",
-  "station.takenText": "Je kunt het voorwerp nu laten zakken. Het antwoord komt binnen 5 tot 25 seconden.",
+  "station.takenText": "Je kunt het voorwerp nu laten zakken. Het antwoord komt over 5 tot 25 seconden.",
   "station.stillLooking": "Nog bezig met controleren. Even wachten.",
   "station.longLooking": "Deze duurt wat langer. Je antwoord komt eraan.",
   "station.putIn": "Gooi het in",
@@ -215,7 +215,7 @@
   "phone.printed": "Op de bak: {name}",
   "phone.search": "Zoeken op naam",
   "phone.searchLabel": "Wat wil je weggooien?",
-  "phone.searchExample": "light bulb, pizza box…",
+  "phone.searchExample": "gloeilamp, pizzadoos…",
   "phone.searchFound": {
     "one": "{n} resultaat",
     "other": "{n} resultaten"

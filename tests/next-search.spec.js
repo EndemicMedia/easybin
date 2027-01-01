@@ -145,7 +145,37 @@ test('targets are at least 44px and nothing is cut off on a small phone', async 
     await expect(box(page)).toBeInViewport({ ratio: 1 });
 });
 
-// The interface in these languages comes with another package, so the search functions are called directly.
+for (const [language, region, label, danger, name, note, example, typo] of [
+    ['es', 'co', 'Buscar por nombre', 'lejia', 'lejía', 'Nunca lo deposites en un contenedor doméstico', 'pilas, caja de pizza…', 'medicamnetos'],
+    ['fr', 'fr', 'Chercher par nom', 'eau de javel', 'eau de javel', 'Ne le jetez jamais dans un bac', 'ampoule, boîte à pizza…', 'medicamants'],
+    ['nl', 'be', 'Zoeken op naam', 'bleekmiddel', 'bleekmiddel', 'Gooi het nooit in een gewone afvalbak', 'gloeilamp, pizzadoos…', 'medicijnne']
+]) {
+    test(`searching in the interface in ${language}`, async ({ page }) => {
+        const calls = await open(page, 'phone', { language, region });
+        await page.getByRole('button', { name: label }).first().click();
+        const box = page.getByRole('searchbox');
+        await expect(box).toHaveAttribute('placeholder', example);
+        await expect(page.locator('dialog .note')).toHaveCount(0); // no "only English words"
+        // Each example shown finds something first.
+        for (const word of example.replace('…', '').split(', ')) {
+            await box.fill(word);
+            await expect(hits(page).first()).toContainText(language === 'es' && word === 'pilas' ? 'pila' : word);
+        }
+        await box.fill(typo);
+        await expect(hits(page).first()).toContainText(/^(medicamentos|médicaments|medicijnen)/);
+        await box.fill(danger);
+        await expect(hits(page).first()).toContainText(name);
+        await page.setViewportSize({ width: 320, height: 568 });
+        await shot(page, `hits-${language}`);
+        await hits(page).first().click();
+        await expect(page.getByText(note).first()).toBeVisible();
+        await shot(page, `answer-${language}`);
+        expect(await page.locator('.binname').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(calls).toEqual([]);
+    });
+}
+
 test('Spanish, French and Dutch names are fetched only when asked for', async ({ page, context }) => {
     const fetched = [];
     const errors = [];

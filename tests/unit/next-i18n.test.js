@@ -247,6 +247,13 @@ describe('the machine translations', () => {
         expect(checkTranslations().errors).toEqual([]);
     });
 
+    test('a bad note of the typed search is found', () => {
+        const file = 'search/names/fr.json';
+        const notes = { ...real(file).notes, mercury: 'Contient du mercure : casse-le.', oil: 'Verse ton huile.' };
+        const found = types(name => (name === file ? { ...real(name), notes } : real(name)));
+        expect(found).toEqual(expect.arrayContaining(['fr search.mercury safety', 'fr search.oil safety', 'fr search.oil address']));
+    });
+
     test('every safety text has words for Spanish, French and Dutch', () => {
         for (const rules of Object.values(SAFETY)) for (const language of STRICT) expect(rules[language].length).toBeGreaterThan(0);
     });
@@ -257,6 +264,7 @@ describe('the machine translations', () => {
         ['data/phrases/nl.json', 'step.keepClosed', 'Houd het gesloten. Giet het in de afvoer.', 'nl step.keepClosed safety'],
         ['data/phrases/nl.json', 'step.empty', 'Empty it completely.', 'nl step.empty english'],
         ['i18n/es.json', 'station.sub', 'Muestre usted un objeto.', 'es station.sub address'],
+        ['i18n/es.json', 'station.sub', 'Mostrad vuestro objeto.', 'es station.sub address'],
         ['i18n/fr.json', 'phone.hint', 'Montre ton objet', 'fr phone.hint address'],
         ['i18n/nl.json', 'phone.close', 'Dit venster nu sluiten', 'nl phone.close long-button']
     ])('%s: a bad %s is found', (file, key, value, error) => {

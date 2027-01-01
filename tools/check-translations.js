@@ -19,12 +19,10 @@ const SAME = {
     fr: ['Photo', 'Papier', 'Carton', 'Question'],
     nl: ['Privacy', 'Offline', 'Desktop', 'Camera', 'Plastic', 'Papier', 'Karton', 'Glas', 'Metaal']
 };
-// Left in English on purpose until the search knows these languages.
-const ENGLISH_FOR_NOW = ['phone.searchExample'];
 // Words no Spanish, French or Dutch sentence has.
 const ENGLISH = /(?<![\p{L}])(the|and|your|you|with|bin|this|please|empty|never)(?![\p{L}])/iu;
 const ADDRESS = {
-    es: /(?<![\p{L}])usted(es)?(?![\p{L}])/iu, // tú
+    es: /(?<![\p{L}])(usted(es)?|vosotr[oa]s|vuestr[oa]s?)(?![\p{L}])/iu, // tú; "vosotros" is not used in Latin America
     fr: /(?<![\p{L}])(tu|toi|ton|ta|tes)(?![\p{L}])/iu, // vous
     nl: /(?<![\p{L}])(u|uw)(?![\p{L}])/iu // je
 };
@@ -64,6 +62,17 @@ const SAFETY = {
     'station.notice': all(words(/sin caras/i, /pas de visages/i, /geen gezichten/i))
 };
 
+// The notes of the typed search (next/search/names), by the same rules.
+const SEARCH_SAFETY = {
+    empty: all(ONLY, EMPTY),
+    bigBattery: all(NEVER, words(/no la cargues/i, /ne la rechargez pas/i, /niet op/i)),
+    mercury: all(NEVER, words(/mercurio/i, /mercure/i, /kwik/i)),
+    oil: all(words(/nunca/i, /jamais/i, /nooit/i)),
+    builtIn: all(words(/nunca/i, /jamais/i, /nooit/i), words(/litio/i, /lithium/i, /lithium/i)),
+    pharmacy: all(NEVER, words(/inodoro/i, /toilettes/i, /toilet/i)),
+    sharp: all(words(/cerrado/i, /fermé/i, /afgesloten/i))
+};
+
 const read = file => JSON.parse(fs.readFileSync(path.join(NEXT, file), 'utf8'));
 const texts = entry => (typeof entry === 'string' ? [entry] : Object.values(entry));
 const placeholders = text => [...new Set(text.match(/\{\w+\}/g) || [])].sort().join();
@@ -94,7 +103,7 @@ function checkTranslations({ load = read, languages = SHIPPED } = {}) {
             for (const text of texts(entry)) {
                 if (STRICT.includes(language)) {
                     const same = texts(english[key]).includes(text) && /\p{L}{2}/u.test(text);
-                    if (!ENGLISH_FOR_NOW.includes(key) && ((same && !SAME[language].includes(text)) || ENGLISH.test(text.replace(/\{\w+\}/g, '')))) {
+                    if ((same && !SAME[language].includes(text)) || ENGLISH.test(text.replace(/\{\w+\}/g, ''))) {
                         problem(language, key, 'english', text);
                     }
                     if (ADDRESS[language].test(text)) problem(language, key, 'address', text);
@@ -114,6 +123,17 @@ function checkTranslations({ load = read, languages = SHIPPED } = {}) {
                 const needed = rules[language] || (rules.es.includes(NEVER.es) ? [NEVER[language]] : []);
                 needed.filter(rule => !rule.test(text)).forEach(rule => problem(language, key, 'safety', `${rule} not in "${text}"`));
             }
+        }
+
+        if (!STRICT.includes(language)) continue;
+        const { notes } = load(`search/names/${language}.json`);
+        for (const [key, text] of Object.entries(notes)) {
+            if (ADDRESS[language].test(text)) problem(language, `search.${key}`, 'address', text);
+            if (ENGLISH.test(text)) problem(language, `search.${key}`, 'english', text);
+        }
+        for (const [key, rules] of Object.entries(SEARCH_SAFETY)) {
+            rules[language].filter(rule => !rule.test(notes[key] || ''))
+                .forEach(rule => problem(language, `search.${key}`, 'safety', `${rule} not in "${notes[key]}"`));
         }
     }
     return { errors, warnings };

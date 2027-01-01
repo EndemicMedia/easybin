@@ -84,10 +84,17 @@ describe('kind', () => {
         ['cleaner', 'plastic', ['Drain cleaner bottle', 'WC NET toilet cleaner bottle', 'Bleach bottle', 'Cleaning spray', 'Disinfectant', 'Spray bottle',
             'Rohrreiniger-Flasche', 'WC-Reiniger', 'Bleichmittelflasche', 'Glasreiniger', 'Entkalker', 'Sprühflasche', 'Spruehflasche',
             'Flacone di candeggina', 'Detergente per il bagno', 'Detergente WC', 'Sgrassatore', 'Anticalcare', 'Disgorgante',
-            'Garrafa de água sanitária', 'Garrafa de a\u0301gua sanita\u0301ria', 'Desinfetante', 'Limpador multiuso', 'Limpa-vidros', 'Desentupidor químico', 'Produto de limpeza', 'Eau de Javel']],
+            'Garrafa de água sanitária', 'Garrafa de a\u0301gua sanita\u0301ria', 'Desinfetante', 'Limpador multiuso', 'Limpa-vidros', 'Desentupidor químico', 'Produto de limpeza', 'Eau de Javel',
+            'Botella de lejía', 'Limpiador multiusos', 'Limpiacristales', 'Limpiavidrios', 'Limpiahornos', 'Desinfectante', 'Desatascador', 'Destapador de cañerías', 'Desengrasante',
+            'Antical', 'Producto de limpieza', 'Botella de límpido', 'Blanqueador', 'Pulverizador vacío',
+            'Nettoyant multi-usages', 'Désinfectant', 'Déboucheur de canalisation', 'Dégraissant', 'Détartrant', 'Anticalcaire', 'Produit ménager', 'Produit d’entretien', 'Lave-vitres', 'Flacon vaporisateur',
+            'Schoonmaakmiddel', 'Allesreiniger', 'WC-reiniger', 'Fles bleekmiddel', 'Ontsmettingsmiddel', 'Gootsteenontstopper', 'Ontvetter', 'Ontkalker', 'Sproeiflacon', 'Sprayfles']],
         ['aerosol', 'metal', ['Deodorant spray', 'Deodorant can', 'Hairspray', 'Spray paint can', 'Aerosol can', 'Batiste dry shampoo', 'Air freshener',
             'Deospray', 'Deodose', 'Haarspray', 'Sprühdose', 'Spruehsahne', 'Trockenshampoo', 'Rasierschaum',
-            'Bomboletta', 'Deodorante', 'Lacca per capelli', 'Shampoo secco', 'Lata de aerossol', 'Desodorante', 'Laquê', 'Shampoo a seco']]
+            'Bomboletta', 'Deodorante', 'Lacca per capelli', 'Shampoo secco', 'Lata de aerossol', 'Desodorante', 'Laquê', 'Shampoo a seco',
+            'Bote de spray', 'Aerosol vacío', 'Champú seco', 'Laca para el pelo', 'Espuma de afeitar', 'Ambientador', 'Pintura en spray',
+            'Bombe aérosol', 'Bombe de peinture', 'Bombe de chantilly', 'Laque pour cheveux', 'Déodorant', 'Mousse à raser', 'Désodorisant',
+            'Spuitbus', 'Lege spuitbussen', 'Droogshampoo', 'Haarlak', 'Scheerschuim', 'Luchtverfrisser', 'Spuitverf']]
     ])('finds a missed %s by its name', (kind, category, names) => {
         for (const name of names) for (const given of [undefined, '', 'drink-bottle']) expect([name, read({ name, category, kind: given })]).toEqual([name, kind]);
     });
@@ -95,7 +102,10 @@ describe('kind', () => {
     test('leaves other things alone', () => {
         for (const [name, category] of [['Ocean Spray juice bottle', 'plastic'], ['Water bottle', 'plastic'], ['Shampoo bottle', 'plastic'], ['Waschmittelflasche', 'plastic'],
             ['Deodorant stick', 'plastic'], ['Flacone del detersivo', 'plastic'], ['Garrafa de detergente', 'plastic'], ['Unbleached paper cup', 'residual'], ['Pipe cleaner', 'residual'],
-            ['Toilet cleaner box', 'cardboard'], ['Cleaning cloth', 'textile'], ['Vacuum cleaner', 'electronics'], ['Tomato tin', 'metal'], ['Video cassette', 'residual']]) {
+            ['Toilet cleaner box', 'cardboard'], ['Cleaning cloth', 'textile'], ['Vacuum cleaner', 'electronics'], ['Tomato tin', 'metal'], ['Video cassette', 'residual'],
+            ['Botella de detergente', 'plastic'], ['Bote de champú', 'plastic'], ['Limpiador facial', 'plastic'], ['Esponja limpiadora', 'residual'], ['Lata de refresco', 'metal'], ['Botella de agua', 'plastic'],
+            ['Bidon de lessive', 'plastic'], ['Gel nettoyant visage', 'plastic'], ['Flacon de shampooing', 'plastic'], ['Boîte de conserve', 'metal'], ['Lingette', 'residual'], ['Flacon de liquide vaisselle', 'plastic'],
+            ['Wasmiddelfles', 'plastic'], ['Gezichtsreiniger', 'plastic'], ['Shampoofles', 'plastic'], ['Conservenblik', 'metal'], ['Afwasmiddelfles', 'plastic'], ['Stofzuiger', 'electronics']]) {
             expect([name, read({ name, category })]).toEqual([name, '']);
         }
     });

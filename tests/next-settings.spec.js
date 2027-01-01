@@ -279,9 +279,13 @@ test.describe('Spanish, French and Dutch', () => {
         });
     }
 
-    test('the search says that it only knows English words', async ({ page }) => {
+    test('the search says so when only the English words could be loaded', async ({ browser, baseURL }) => {
+        const context = await browser.newContext({ baseURL, permissions: ['camera'], serviceWorkers: 'block' }); // the worker would have a copy
+        const page = await context.newPage();
+        await page.route('**/search/names/*.json', route => route.abort());
         await open(page, 'phone', { settings: { language: 'fr', region: 'fr' } });
         await page.getByRole('button', { name: 'Chercher par nom' }).first().click();
         await expect(page.getByText('ne connaît pour l’instant que des mots anglais')).toBeVisible();
+        await context.close();
     });
 });

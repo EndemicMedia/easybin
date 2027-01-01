@@ -13,17 +13,20 @@
     // The model can forget `kind`, so the name is read too. All languages at once, because a brand or a
     // label can be in another one than the app. Lower case without accents; no lookbehind, older Safari
     // would not read the whole file.
-    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen)reiniger/g;
+    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen|pijpen|gezichts)reiniger|limpiador (facial|de pipas)|nettoyant (pour le )?(visage|corps|mains)|dentifrico blanqueador/g;
     const CLEANER = new RegExp([
         'cleaners?\\b|cleaning (agent|product|fluid|liquid|solution|spray|chemical)|\\bbleach\\b|disinfectant|descaler|degreaser|limescale|drain (opener|unblocker)|spray bottle',
         'reiniger|(reinigungs|putz|bleich|desinfektions)mittel|(chlor|javel)bleiche|entkalker|rohrfrei|scheuermilch|sprue?hflasche',
         'candeggina|varechina|detergente (per |da )?(il )?(wc|bagno|vetri|pavimenti|forno|superfici)|disinfettante|disgorgante|sturalavandini|disincrostante|anticalcare|sgrassatore|pulitore|spruzzino',
         'agua sanitaria|alvejante|desinfetante|desengordurante|desentupidor (quimico|liquido|de (ralo|cano|pia))|soda caustica|limpador|limpa[- ](vidro|forno|piso)|(produto|frasco) de limpeza|borrifador|removedor de calcario',
+        'lejia|\\bhipoclorito|de limpido\\b|botella de cloro|limpiador(es)?\\b|limpia[- ]?(cristales|vidrios|hornos?|suelos?|pisos?|banos?|inodoros?)|desinfectante|blanqueador(es)?\\b|desatascador|destapa(dor|canos|canerias)|desengrasante|quitagrasas|antical\\b|desincrustante|sosa caustica|productos? de limpieza|(botella|frasco|envase) (con )?(pulverizador|atomizador)|pulverizador',
+        '\\bnettoyants?\\b|desinfectant|deboucheur|degraissant|detartrant|anti-?calcaire|lave-?vitres?|decapant four|soude caustique|produits? (menagers?|d.entretien|de nettoyage)|(flacon|bouteille) (pulverisateur|vaporisateur|spray)',
+        'schoonmaak(middel|product|spray)|schuurmiddel|bleek(middel|water)|chloorbleek|ontsmettingsmiddel|desinfectie(middel|spray)|ontstopper|ontvetter|ontkalker|(sproei|spuit|spray)(fles|flacon)|javelwater',
         '\\bjavel\\b'
     ].join('|'));
-    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b/;
+    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b|champu (en )?seco|laca (para|de|del) (el )?(pelo|cabello)|bombe (de |a )?(peinture|mousse|laque|chantilly|deodorant|insecticide)|spuit(bus|verf)|droogshampoo|haarlak/;
     // In metal these only come as spray cans.
-    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de barbear/;
+    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de (barbear|afeitar)|ambientador|\bbombe\b|desodorisant|mousse (a raser|coiffante)|gel a raser|luchtverfrisser|scheer(schuim|gel)/;
     // A box or a cloth for it is not the thing itself.
     const MAY_CONTAIN = ['glass', 'plastic', 'wrapper', 'metal', 'carton', 'residual'];
 

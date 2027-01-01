@@ -10,7 +10,7 @@
  */
 const PREFIX = 'eb-next-';
 // A hash of all files below, written by tools/stamp-sw.js. Run it after every change to one of them.
-const VERSION = 'shell-5391878f02e6';
+const VERSION = 'shell-8ab8e66d210d';
 const CACHE = PREFIX + VERSION;
 
 // Every file the page needs, relative to this one. tests/next-install.spec.js checks index.html against it.
@@ -30,7 +30,10 @@ const FILES = [
     'i18n/i18n.js',
     'i18n/de.json',
     'i18n/en.json',
+    'i18n/es.json',
+    'i18n/fr.json',
     'i18n/it.json',
+    'i18n/nl.json',
     'i18n/pt.json',
     'core/packs.js',
     'data/countries.json',
@@ -52,7 +55,10 @@ const FILES = [
     'data/countries/us.json',
     'data/phrases/de.json',
     'data/phrases/en.json',
+    'data/phrases/es.json',
+    'data/phrases/fr.json',
     'data/phrases/it.json',
+    'data/phrases/nl.json',
     'data/phrases/pt.json',
     'core/prompt.js',
     'core/parse.js',
@@ -66,6 +72,9 @@ const FILES = [
     'shared/pieces.js',
     'search/items.js',
     'search/search.js',
+    'search/names/es.json',
+    'search/names/fr.json',
+    'search/names/nl.json',
     'phone/search.js',
     'modules/voice.js',
     'modules/collection-reminders.js',

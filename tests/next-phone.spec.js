@@ -312,7 +312,7 @@ test.describe('answers', () => {
         await expect(page.getByRole('button', { name: /Configurações: Brasil, Português/ })).toBeVisible();
     });
 
-    for (const language of ['en', 'de', 'it', 'pt']) {
+    for (const language of ['en', 'de', 'it', 'pt', 'es', 'fr', 'nl']) {
         test(`${language}: the bin name fits a 360px screen`, async ({ page }) => {
             await page.setViewportSize({ width: 360, height: 640 });
             await mockAI(page, { items: [BATTERY, item('TV', 'electronics'), PLASTIC] });
@@ -653,17 +653,17 @@ test.describe('settings, location, privacy', () => {
         });
     }
 
-    test('every string exists in all four languages', async ({ page }) => {
+    test('every string exists in every language', async ({ page }) => {
         await mockAI(page);
         await open(page);
         const bad = await page.evaluate(async () => {
             const { i18n } = window.EasyBin;
-            const words = await Promise.all(['en', 'de', 'it', 'pt'].map(async code => (await fetch(`i18n/${code}.json`)).json()));
+            const words = await Promise.all(i18n.SHIPPED.map(async code => (await fetch(`i18n/${code}.json`)).json()));
             const missing = Object.keys(words[0]).filter(key => words.some(catalogue => !catalogue[key]));
             // And the app shows each language in its own words.
             const shown = [];
-            for (const code of ['en', 'de', 'it', 'pt']) shown.push(await i18n.load(code) && i18n.t('phone.close', {}, code));
-            return [...missing, ...(new Set(shown).size === 4 ? [] : ['same words for two languages', ...shown])];
+            for (const code of i18n.SHIPPED) shown.push(await i18n.load(code) && i18n.t('phone.close', {}, code));
+            return [...missing, ...(new Set(shown).size === i18n.SHIPPED.length ? [] : ['same words for two languages', ...shown])];
         });
         expect(bad).toEqual([]);
     });

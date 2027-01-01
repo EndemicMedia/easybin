@@ -329,13 +329,16 @@ const MORE_QUERIES = {
 const MORE_DANGER = {
     es: ['pila', 'pilas', 'batería', 'pintura', 'bote de pintura', 'disolvente', 'aguarrás', 'lejía', 'botella de lejía', 'medicamentos', 'medicinas',
         'pastillas', 'lámpara', 'bombilla', 'bombillo', 'fluorescente', 'bombona de gas', 'bombona', 'cartucho de gas', 'spray', 'aerosol',
-        'aceite de motor', 'aceite', 'veneno', 'ácido', 'gasolina', 'mechero', 'encendedor', 'jeringa', 'mercurio', 'móvil', 'celular', 'vapeador'],
+        'aceite de motor', 'aceite', 'veneno', 'ácido', 'gasolina', 'mechero', 'encendedor', 'jeringa', 'mercurio', 'móvil', 'celular', 'vapeador',
+        'limpiavidrios', 'tarro de pintura', 'pegante', 'frasco de medicamento', 'batería de moto', 'briquet', 'límpido', 'varsol'],
     fr: ['pile', 'piles', 'batterie', 'peinture', 'pot de peinture', 'solvant', 'white spirit', 'javel', 'eau de javel', 'médicaments', 'comprimés',
         'lampe', 'ampoule', 'néon', 'bouteille de gaz', 'cartouche de gaz', 'aérosol', 'bombe aérosol', 'huile de moteur', 'huile', 'poison',
-        'acide', 'essence', 'briquet', 'seringue', 'aiguille', 'mercure', 'téléphone', 'vapoteuse'],
+        'acide', 'essence', 'briquet', 'seringue', 'aiguille', 'mercure', 'téléphone', 'vapoteuse',
+        'nettoyant', 'accu', 'bombe insecticide', 'flacon de médicament', 'batterie de moto', 'bouteille de solvant'],
     nl: ['batterij', 'batterijen', 'accu', 'verf', 'verfblik', 'oplosmiddel', 'terpentine', 'bleekmiddel', 'bleek', 'medicijnen', 'pillen', 'lamp',
         'gloeilamp', 'tl-buis', 'gasfles', 'gaspatroon', 'spuitbus', 'motorolie', 'olie', 'gif', 'zuur', 'benzine', 'aansteker', 'spuit',
-        'naald', 'kwik', 'telefoon', 'vape', 'powerbank']
+        'naald', 'kwik', 'telefoon', 'vape', 'powerbank',
+        'allesreiniger', 'medicijnflesje', 'stepaccu', 'bleekwater', 'fles terpentine', 'asbestcement']
 };
 
 describe.each(MORE)('search in %s', lang => {
