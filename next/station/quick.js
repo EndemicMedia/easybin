@@ -23,7 +23,7 @@
 
     /** An entry of search/items.js as binFor() and the answer take it. */
     const asItem = (entry, language) => ({
-        name: entry.names[language][0],
+        name: (entry.names[language] || entry.names.en)[0],
         category: entry.category,
         contaminated: entry.contaminated,
         ...(entry.dirty ? { dirty: true } : {}),

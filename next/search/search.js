@@ -123,6 +123,13 @@
             };
         }
 
+        /** The name and note of an item in a loaded language, or null. */
+        const wordsOf = (id, lang) => {
+            const item = byId.get(id);
+            if (!item) return null;
+            return { name: (namesOf(item, lang) || item.names.en)[0], note: item.note ? more.get(lang)?.notes[item.note] || notes[item.note][lang] || notes[item.note].en : null };
+        };
+
         /** Best matches first. An empty list means: not known, offer the camera. */
         function search(query, options = {}) {
             const lang = LANGUAGES.includes(options.lang) || more.has(options.lang) ? options.lang : 'en';
@@ -192,7 +199,7 @@
                 .map(({ term, score }) => result(term.item, lang, term.name, score));
         }
 
-        return { search, addNames, hasNames: lang => !MORE.includes(lang) || more.has(lang) };
+        return { search, wordsOf, addNames, hasNames: lang => !MORE.includes(lang) || more.has(lang) };
     }
 
     let shared = null;
@@ -232,7 +239,9 @@
         return engine().search(query, options);
     }
 
-    const api = { searchItems, createSearch, loadSearchNames, hasSearchNames, normalizeSearchText: normalize };
+    const itemWords = (id, lang) => engine().wordsOf(id, lang);
+
+    const api = { searchItems, itemWords, createSearch, loadSearchNames, hasSearchNames, normalizeSearchText: normalize };
     if (typeof window !== 'undefined') Object.assign(window.EasyBin = window.EasyBin || {}, api);
     if (node) module.exports = api;
 })();

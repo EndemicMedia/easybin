@@ -537,7 +537,7 @@ test.describe('only what is needed is loaded', () => {
     test('a station loads nothing of the phone app\'s scripts', async ({ page }) => {
         const { paths } = await firstLoad(page, '?mode=station');
         expect(paths).toContain('/next/station/app.js');
-        // The names of the common things (search/items.js) and the voice are the station's too.
-        expect(paths.filter(file => /phone\/.*\.js|search\/search\.js|geo\.js|history|figures|impact|reminders/.test(file))).toEqual([]);
+        // The common things (search/items.js, search/search.js for their names) and the voice are the station's too.
+        expect(paths.filter(file => /phone\/.*\.js|geo\.js|history|figures|impact|reminders/.test(file))).toEqual([]);
     });
 });
