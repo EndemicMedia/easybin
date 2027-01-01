@@ -23,7 +23,7 @@
     const RTL = Object.freeze(['ar', 'he']);
 
     // Languages that have a catalogue file. Add the code together with the file.
-    const SHIPPED = Object.freeze(['en', 'de', 'it', 'pt', 'es', 'fr', 'nl', 'sv', 'nb']);
+    const SHIPPED = Object.freeze(['en', 'de', 'it', 'pt', 'es', 'fr', 'nl', 'sv', 'nb', 'da']);
 
     const ALIASES = { no: 'nb', nn: 'nb', iw: 'he', in: 'id' };
 
