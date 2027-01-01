@@ -1,10 +1,9 @@
 # Contribution Guidelines
 
-## Code Style Guidelines
-- **JavaScript**: Follow standard ES6+ syntax with consistent indentation and naming conventions
-- **HTML**: Use semantic HTML5 elements with proper nesting and accessibility attributes
-- **CSS**: Leverage Tailwind CSS utility classes with consistent spacing and responsive design patterns
-- **File Structure**: Maintain logical organization with related functionality grouped together
+## Code
+- Plain scripts and CSS, no build step and no CDN. Keep files small and comments about the why.
+- The AI only names things; which bin is a rule in `data/countries/`, with its source (format: `tools/validate-packs.js`).
+- Every word on the screen is in `i18n/` in all languages.
 
 ## Branching Strategy
 - Use feature branches for new functionality: `feature/description`
@@ -28,59 +27,22 @@
 - Update existing tests when modifying functionality
 - Include test coverage for edge cases
 
-### Deterministic validation
+### Without the AI
 
 ```bash
-npm run build:css
-npm run test:coverage -- --runInBand
-npm run test:e2e:all
+npm test
+npm run test:e2e
+node tools/validate-packs.js && node i18n/check.js && node tools/check-translations.js
+node tools/stamp-sw.js --check
 ```
 
-Playwright starts the local Express server automatically. Default browser tests
-run on desktop and mobile Chromium with fake cameras and synthetic API keys.
-They do not load `.env`. Mobile Chromium emulation is not Safari coverage.
-`npm run test:all` combines unit and browser tests, without live generation.
+Playwright starts the local server itself and runs desktop and mobile Chromium with a fake camera and a mocked AI. That is
+not Safari, Firefox or a real phone. `tests/upgrade.spec.js` reads the old app from the git history and needs a full clone.
+Do not catch failed assertions or return early; skip what really cannot run, and say so.
 
-Parser tests import the production parser. Per-module coverage gates protect
-the parser, AI client, key manager, and static server. Whole-source coverage
-still includes untested UI modules; a passing gate is not full feature coverage.
-Do not catch assertion failures or return early to report a successful test.
-Declare genuinely unsupported scenarios with explicit skips.
+### With the AI (spends quota)
 
-The offline regression installs a real service worker and uses real Cache
-Storage. It explicitly injects worker fetch failure because Chromium's
-context-level offline emulation does not reliably block service-worker fetches.
-It checks cached, styled shell reload and the uncached-navigation fallback.
-It does not establish working offline AI or pending-scan synchronization.
-
-### Opt-in live vision contracts
-
-Provide authorized keys through your shell or CI secret injection, not source
-files or chat. Then run:
-
-```bash
-# Requires OPENROUTER_API_KEY in the process environment
-EASYBIN_LIVE_PROVIDERS=openrouter npm run test:ai
-
-# Requires POLLINATIONS_API_KEY in the process environment
-EASYBIN_LIVE_PROVIDERS=pollinations npm run test:ai
-```
-
-Without a provider selector, both providers are required. The dedicated live
-configuration does not load `.env`, start a browser/server, retry requests, or
-record credential-bearing traces. Each selected provider makes at most one
-inference request using a fixture and the production prompt/client/parser.
-Missing credentials, failed catalog discovery, auth/quota failures, and invalid
-output fail an enabled run. Unselected providers are explicitly skipped.
-
-OpenRouter uses `openrouter/free`. Pollinations uses a catalog-eligible,
-non-paid-only image model, which **does not guarantee zero cost**; verify account
-allowances before enabling it. These tests check response contracts, not a
-classification-accuracy benchmark or browser CORS compatibility.
-
-Legacy mixed credential/browser specs are excluded from default discovery:
-`api-keys-e2e.spec.js` and `ai-integration.spec.js`. Use the new key-settings and
-live-contract suites instead.
+`npm run test:ai` sends two photos, `npm run eval` the gold set (`tests/gold/README.md`).
 
 ### Performance checks
 

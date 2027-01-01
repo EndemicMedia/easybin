@@ -2,7 +2,7 @@
 /**
  * Turns a country research file into a country pack.
  *
- *   node tools/convert-country.js research/SG.json [more.json] [--out next/data/countries]
+ *   node tools/convert-country.js research/SG.json [more.json] [--out data/countries]
  *
  * Without --out nothing is written, it only reports. The result is a draft: a second person
  * opens every source before it is published (the wording chosen here is the generic one).
@@ -24,7 +24,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE } = require('../next/core/packs.js');
+const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE } = require('../core/packs.js');
 const { validatePack, readPhrases, CORE } = require('./validate-packs.js');
 
 const DEPOSIT_CATEGORIES = ['glass', 'plastic', 'metal', 'carton'];

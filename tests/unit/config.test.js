@@ -14,6 +14,7 @@ describe('App configuration', () => {
     test('loads configuration before the application script', () => {
         const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
 
-        expect(html.indexOf('src/js/config.js')).toBeLessThan(html.indexOf('src/js/app.js'));
+        expect(html).toContain('src/js/config.js');
+        expect(html.indexOf('src/js/config.js')).toBeLessThan(html.indexOf('"main.js"'));
     });
 });

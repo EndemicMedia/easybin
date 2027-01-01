@@ -1,6 +1,6 @@
 # Safety notes of the typed search: what supports them
 
-The notes in `next/search/items.js`. Read on 2027-01-01. Each quote was found, word for word, in the page as fetched
+The notes in `search/items.js`. Read on 2027-01-01. Each quote was found, word for word, in the page as fetched
 that day. A source backs a note only for the countries named; the app shows the same note in every country, so the
 texts were reworded where countries differ. Nobody who wrote this has approved it: it needs a second reader.
 

@@ -5,13 +5,13 @@ EasyBin sends one request per scan to Relay, an Anthropic-style API.
 - `POST https://llm.endemicmedia.com/v1/messages`
 - No key from the browser. Relay has a "Browser app, no key" project for
   `https://endemicmedia.github.io`. Never put a Relay key in this repository.
-- Model `deepseek-v4.1-flash`, `thinking` disabled, `max_tokens` 3000 (lower
-  values cut the answer off). `model: "auto"` does not accept images.
+- Model `deepseek-v4.1-flash`, `thinking` disabled, `max_tokens` 1500. `model: "auto"` does not accept images.
 - Image: one JPEG, 768px on the long side.
-- Answer: JSON text `{"items":[...]}`, parsed by `src/js/ai-response-parser.js`.
+- Answer: JSON text `{"items":[...]}`, parsed by `core/parse.js`; the prompt is `core/prompt.js`.
 - Errors: 429 `daily_cap_exceeded` or `rate_limited`; 502/503 are retried once.
 
-Code: `src/js/relay-client.js`, settings in `src/js/config.js`.
+Code: `core/scan.js`, settings in `src/js/config.js`. `src/js/relay-client.js` and `AI_VISION_PROMPT` are only for
+`proxy/`, which still speaks the format of the old app.
 
 ## Model choice (tested 2026-12-25)
 

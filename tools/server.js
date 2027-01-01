@@ -18,27 +18,17 @@ app.use((req, res, next) => {
     }
 });
 
-// Security headers (relaxed CSP for external scripts)
+// The security headers of security-headers.conf, so that tests run under them.
+const POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; " +
+    "connect-src 'self' https://llm.endemicmedia.com; img-src 'self' data: blob:; media-src 'self' blob:; " +
+    "object-src 'none'; base-uri 'none'; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'";
 app.use((req, res, next) => {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-XSS-Protection', '1; mode=block');
-    
-    // The app's inline scripts need 'unsafe-inline'; Playwright's waitForFunction needs
-    // 'unsafe-eval' on this local server. Everything else is same-origin.
-    res.setHeader('Content-Security-Policy',
-        "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
-        "connect-src 'self' https://llm.endemicmedia.com https://ipapi.co; " +
-        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
-        "font-src 'self' https://cdnjs.cloudflare.com; " +
-        "img-src 'self' data: blob:; " +
-        "media-src 'self' blob:; " +
-        "worker-src 'self'; " +
-        "manifest-src 'self';"
-    );
-    
+    // next/index.html leads to the app with an inline script; GitHub Pages sends no policy.
+    if (!/^\/next\/(index\.html)?$/.test(req.path)) res.setHeader('Content-Security-Policy', POLICY);
+
     next();
 });
 

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Checks the country packs that next/core/packs.js reads.
+ * Checks the country packs that core/packs.js reads.
  *
- *   node tools/validate-packs.js                 all packs in next/data/countries, wording and index
+ *   node tools/validate-packs.js                 all packs in data/countries, wording and index
  *   node tools/validate-packs.js path/to/x.json  only these files
- *   node tools/validate-packs.js --write-index   also rebuild next/data/countries.json (after adding a pack)
+ *   node tools/validate-packs.js --write-index   also rebuild data/countries.json (after adding a pack)
  *
  * Exit code 1 when anything is wrong. Warnings do not fail.
  *
- * Pack format, next/data/countries/<id>.json
+ * Pack format, data/countries/<id>.json
  *   id, version       lower case ISO code ("fr", "gb-eng"); whole number, raise it with each change
  *   level             A  a binding or uniform national system: every route has an official source
  *                     B  national guidance, towns differ
@@ -33,17 +33,17 @@
  *                     or the steps for an exception in place of the bin's own
  *   householdAllowed  { battery: { source, quote, confirmedBy } }, see DANGEROUS in packs.js
  *   unverified        [routes without a source]; only the gaps in LEGACY_UNVERIFIED are accepted
- * concept, steps, note and text are keys in next/data/phrases/<language>.json. A key with a country in it
+ * concept, steps, note and text are keys in data/phrases/<language>.json. A key with a country in it
  * ("step.us.loose") is only for that country.
  */
 const fs = require('fs');
 const path = require('path');
-const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID, phraseKeys } = require('../next/core/packs.js');
+const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID, phraseKeys } = require('../core/packs.js');
 
 // Otherwise a cleaner bottle or spray can follows a fixed rule for every country: hazardous waste until empty.
 const ROUTABLE_KINDS = ['drink-bottle', 'aerosol'];
 
-const DATA = path.join(__dirname, '../next/data');
+const DATA = path.join(__dirname, '../data');
 const ROUTABLE = CATEGORIES.filter(category => category !== 'unknown');
 // Without these a pack cannot call itself A or B.
 const CORE = ['paper', 'glass', 'plastic', 'metal', 'residual', 'battery', 'electronics'];

@@ -1,7 +1,7 @@
 # Held-out photos
 
 **Never tune on this set.** It measures how the prompt does on photos it was not written for. Do not change the prompt,
-the word list in `next/core/parse.js` or a label because of a result here. If a photo has been used for tuning, move it to `tests/gold`.
+the word list in `core/parse.js` or a label because of a result here. If a photo has been used for tuning, move it to `tests/gold`.
 
 44 labels in `manifest.json`, 26 photos in `images/`. `npm run eval` scores them apart from the gold set and skips photos that are missing.
 
