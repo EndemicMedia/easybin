@@ -93,6 +93,7 @@ async function open(page, { settings, answer = [BOTTLE], respond, query = '', mi
     }, { settings: { language: 'en', region: 'de', ...settings }, used });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => /Content Security Policy/.test(message.text()) && errors.push(message.text()));
     await page.goto(`/next/?mode=station${query}`);
     return { calls, errors };
 }
@@ -132,7 +133,7 @@ async function noOverflow(page) {
         for (const el of all('.station .panel *')) inside(el, el.closest('.panel').getBoundingClientRect(), 'the panel');
         for (const el of all('.station .plate, .station .plate *')) inside(el, el.closest('.camera').getBoundingClientRect(), 'the picture');
         for (const el of all('.station .bin-name')) inside(el, el.parentElement.getBoundingClientRect(), 'its bin');
-        for (const el of all('.station .panel, .station .bin, .station .bin-name, .station .notice, .station .check-button')) {
+        for (const el of all('.station .panel, .station .bin, .station .bin-name, .station .notice, .station .check-button, .station .choices button')) {
             if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2) out.push(`${label(el)} is cut off`);
         }
         const apart = (list, name) => list.forEach((a, i) => list.slice(i + 1).forEach(b => {
@@ -180,7 +181,9 @@ async function pictureVisible(page, kind) {
     expect(seen.top).toEqual([{ live: 'VIDEO', frozen: 'IMG', none: 'PLACEHOLDER' }[kind]]);
     const picture = page.locator('.camera img.frozen');
     if (kind === 'frozen') {
-        await expect.poll(() => picture.evaluate(img => img.complete && img.naturalWidth)).toBe(768);
+        // Only the marked part of the 1280x720 camera picture: narrower than the whole, never more than 768.
+        await expect.poll(() => picture.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(200);
+        expect(await picture.evaluate(img => Math.max(img.naturalWidth, img.naturalHeight))).toBeLessThanOrEqual(768);
         const size = await picture.boundingBox();
         expect(size.width * size.height).toBeGreaterThan(0.06 * page.viewportSize().width * page.viewportSize().height);
     } else {
@@ -210,8 +213,10 @@ async function goodScreen(page, kind) {
     await pictureVisible(page, kind);
 }
 
+const ALL = { languages: ['en', 'de', 'it', 'pt'] };
+
 test('idle screen explains the station', async ({ page }) => {
-    const { errors, calls } = await open(page);
+    const { errors, calls } = await open(page, { settings: { station: ALL } });
     await onScreen(page, 'idle');
     await ready(page);
     await expect(page.getByRole('heading', { name: 'Where does it go?' })).toBeVisible();
@@ -273,7 +278,8 @@ test('takes one picture per item, shows the bin and resets', async ({ page }) =>
         img.onload = () => resolve([img.width, img.height]);
         img.src = `data:image/jpeg;base64,${data}`;
     }), image.source.data);
-    expect(size).toEqual([768, 432]);
+    expect(Math.max(...size)).toBeLessThanOrEqual(768);
+    expect(size).not.toEqual([768, 432]); // not the whole camera picture
 
     // Back to idle after 8 s; the bottle is still there but is not scanned again.
     const shownAt = Date.now();
@@ -304,14 +310,17 @@ test('Check item keeps the picture in place through two scans', async ({ page })
     await ready(page);
     const place = await area(page);
     // Which item is in the frozen picture: the colour in the middle of the bottle's label, or of the can.
+    // x and y are shares of the sent picture.
     const colourAt = (x, y) => page.locator('img.frozen').evaluate((img, [x, y]) => {
         const canvas = document.createElement('canvas');
-        canvas.width = 1280;
-        canvas.height = 720;
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
         const g = canvas.getContext('2d');
-        g.drawImage(img, 0, 0, 1280, 720);
-        return [...g.getImageData(x, y, 1, 1).data].slice(0, 3);
+        g.drawImage(img, 0, 0);
+        return [...g.getImageData(x * img.naturalWidth, y * img.naturalHeight, 1, 1).data].slice(0, 3);
     }, [x, y]);
+    // The label of the bottle (white) is in the middle of the marked part, the can right of it.
+    const LABEL = [.5, .55];
 
     // First scan. The answer takes long: the person sees their picture and that it goes on.
     await show(page, 'bottle');
@@ -331,7 +340,7 @@ test('Check item keeps the picture in place through two scans', async ({ page })
     await goodScreen(page, 'frozen');
     expect(await progress()).toBeGreaterThan(early);
     expect(await area(page)).toEqual(place);
-    expect(Math.min(...await colourAt(640, 400))).toBeGreaterThan(240);
+    expect(Math.min(...await colourAt(...LABEL))).toBeGreaterThan(240);
     await shot(page, 'looking-long');
     await expect(page.locator('.panel')).toContainText('takes a little longer', { timeout: 13000 });
     await goodScreen(page, 'frozen');
@@ -341,7 +350,7 @@ test('Check item keeps the picture in place through two scans', async ({ page })
     await goodScreen(page, 'frozen');
     expect(await area(page)).toEqual(place);
     await expect(page.locator('.item-name')).toHaveText('Plastic bottle');
-    expect(Math.min(...await colourAt(640, 400))).toBeGreaterThan(240);
+    expect(Math.min(...await colourAt(...LABEL))).toBeGreaterThan(240);
 
     await onScreen(page, 'idle', 12000);
     await goodScreen(page, 'live');
@@ -356,7 +365,7 @@ test('Check item keeps the picture in place through two scans', async ({ page })
     await onScreen(page, 'answer');
     await goodScreen(page, 'frozen');
     await expect(page.locator('.item-name')).toHaveText('Tin can');
-    const [red, green] = await colourAt(830, 380);
+    const [red, green] = await colourAt(.85, .55);
     expect(red).toBeGreaterThan(150);
     expect(green).toBeLessThan(70);
     await onScreen(page, 'idle', 12000);
@@ -473,7 +482,7 @@ test('a hand-taken picture is not repeated automatically', async ({ page }) => {
 });
 
 test('language buttons change the station and the request', async ({ page }) => {
-    const { calls } = await open(page, { answer: [item('Bottiglia', 'plastic')] });
+    const { calls } = await open(page, { settings: { station: ALL }, answer: [item('Bottiglia', 'plastic')] });
     await ready(page);
     for (const [name, heading] of [['Deutsch', 'Wo gehört das hin?'], ['Português', 'Onde jogar?'], ['Italiano', 'Dove si butta?']]) {
         await page.getByRole('button', { name }).click();
@@ -766,3 +775,364 @@ test('new countries: chosen in setup, and "ask locally" is no bin that is missin
     await noOverflow(page);
     await shot(page, 'answer-ask');
 });
+
+/* ---------- the operator screen is not for the public (B5, B8) ---------- */
+
+const address = page => page.evaluate(() => location.search + location.hash);
+const setupDialog = page => page.getByRole('dialog', { name: 'Station setup' });
+const gate = page => page.getByRole('dialog', { name: 'Enter the PIN' });
+
+async function typePin(page, digits) {
+    for (const digit of digits) await gate(page).getByRole('button', { name: digit, exact: true }).click();
+    await gate(page).getByRole('button', { name: 'OK' }).click();
+}
+
+async function holdLogo(page) {
+    await page.getByTestId('logo').hover();
+    await page.mouse.down();
+    await page.waitForTimeout(2300);
+    await page.mouse.up();
+}
+
+test('after Save or Cancel a reload shows the station, not the setup', async ({ page }) => {
+    await open(page, { query: '&setup=1' });
+    await setupDialog(page).getByRole('button', { name: 'Save' }).click();
+    await onScreen(page, 'idle');
+    expect(await address(page)).toBe('?mode=station');
+    await page.reload();
+    await ready(page);
+    await onScreen(page, 'idle');
+
+    await page.goto('/next/?mode=station&setup=1');
+    await setupDialog(page).getByRole('button', { name: 'Cancel' }).click();
+    await onScreen(page, 'idle');
+    expect(await address(page)).toBe('?mode=station');
+});
+
+test('a PIN guards the logo, ?setup=1 and leaving, and wrong tries make it wait', async ({ page }) => {
+    await page.clock.install();
+    const { errors } = await open(page, { query: '&setup=1' });
+    await setupDialog(page).locator('input[name="pin"]').fill('12');
+    await expect(setupDialog(page).getByRole('button', { name: 'Save' })).toBeDisabled();
+    await expect(setupDialog(page)).toContainText('not someone with access to this browser');
+    await setupDialog(page).locator('input[name="pin"]').fill('4711');
+    await setupDialog(page).getByRole('button', { name: 'Save' }).click();
+    await onScreen(page, 'idle');
+    const saved = await page.evaluate(() => localStorage.getItem('easybin-next-settings'));
+    expect(saved).not.toContain('4711');
+    expect(JSON.parse(saved).station.pin).toEqual({ salt: expect.stringMatching(/^[0-9a-f]{32}$/), hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+
+    await holdLogo(page);
+    await onScreen(page, 'pin');
+    await expect(setupDialog(page)).toHaveCount(0);
+    await shot(page, 'pin');
+    await page.keyboard.press('Escape');
+    await onScreen(page, 'idle');
+
+    await page.goto('/next/?mode=station&setup=1');
+    await onScreen(page, 'pin');
+    await expect(setupDialog(page)).toHaveCount(0);
+    for (let i = 0; i < 5; i++) {
+        await typePin(page, '0000');
+        await expect(gate(page).getByRole('alert')).toContainText(i < 4 ? 'Wrong PIN' : 'Too many tries');
+    }
+    await expect(gate(page).getByRole('button', { name: 'OK' })).toBeDisabled();
+    await page.reload(); // waiting cannot be skipped by a reload
+    await expect(gate(page).getByRole('alert')).toContainText('Too many tries');
+    await page.clock.fastForward(61000);
+    await expect(gate(page).getByRole('alert')).toHaveText('');
+    await page.keyboard.type('4711');
+    await page.keyboard.press('Enter');
+    await onScreen(page, 'setup');
+
+    // Leaving asks again; cancel goes back to the setup.
+    await setupDialog(page).getByRole('button', { name: 'Leave station mode' }).click();
+    await onScreen(page, 'pin');
+    await gate(page).getByRole('button', { name: 'Cancel' }).click();
+    await onScreen(page, 'setup');
+    await setupDialog(page).getByRole('button', { name: 'Leave station mode' }).click();
+    await typePin(page, '4711');
+    await expect(page.locator('.station')).toHaveCount(0);
+    expect(errors).toEqual([]);
+});
+
+test('the setup opens by keyboard', async ({ page }) => {
+    await open(page);
+    await ready(page);
+    const logo = page.getByRole('button', { name: /station setup/ });
+    await logo.focus();
+    await page.keyboard.press('Enter'); // a press is not a hold
+    await page.waitForTimeout(2200);
+    await onScreen(page, 'idle');
+    await page.keyboard.down('Enter');
+    await onScreen(page, 'setup', 4000);
+    await page.keyboard.up('Enter');
+    await page.keyboard.press('Escape');
+    await onScreen(page, 'idle');
+    await page.keyboard.press('F2');
+    await onScreen(page, 'setup', 1000);
+});
+
+/* ---------- only what is inside the corner marks is sent (B10) ---------- */
+
+for (const [shape, width, height] of [['wide', 1920, 1080], ['tall', 1080, 1920]]) {
+    test(`only the marked part of the camera picture is sent, ${shape} screen`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        const { calls } = await open(page);
+        await ready(page);
+        // Where the marks are, in camera pixels: the video covers its box and is mirrored.
+        const marked = await page.evaluate(() => {
+            const video = document.querySelector('.camera video');
+            const view = video.getBoundingClientRect();
+            const marks = document.querySelector('.station .guide').getBoundingClientRect();
+            const scale = Math.max(view.width / 1280, view.height / 720);
+            return { width: marks.width * 1.1 / scale, height: Math.min(720, marks.height * 1.1 / scale) };
+        });
+        await page.getByRole('button', { name: 'Check item' }).click();
+        await onScreen(page, 'answer');
+        const data = calls[0].messages[0].content[0].source.data;
+        const size = await page.evaluate(source => new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve([img.width, img.height]);
+            img.src = `data:image/jpeg;base64,${source}`;
+        }), data);
+        const scale = Math.min(1, 768 / Math.max(marked.width, marked.height));
+        expect(Math.abs(size[0] - marked.width * scale)).toBeLessThan(4);
+        expect(Math.abs(size[1] - marked.height * scale)).toBeLessThan(4);
+        expect(size[0]).toBeLessThan(1280);
+        // The picture on screen is the one that was sent, shown whole.
+        const picture = page.locator('img.frozen');
+        expect(await picture.getAttribute('src')).toBe(`data:image/jpeg;base64,${data}`);
+        await expect(picture).toHaveCSS('object-fit', 'contain');
+    });
+}
+
+/* ---------- the answer (B9) ---------- */
+
+test('dangerous things come first and are never only in "Also"', async ({ page }) => {
+    await open(page, { settings: { region: 'at' }, answer: [item('Newspaper', 'paper'), item('Bleach bottle', 'plastic', { kind: 'cleaner' }), item('AA battery', 'battery')] });
+    await ready(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    await expect(page.locator('.item-name')).toHaveText('Bleach bottle');
+    await expect(page.locator('.tip')).toContainText('completely empty');
+    await expect(page.locator('.danger')).toContainText('AA battery');
+    await expect(page.locator('.danger')).toContainText('Never put it in a household bin');
+    await expect(page.locator('.also')).toContainText('Newspaper');
+    await expect(page.locator('.also')).not.toContainText('battery');
+    await goodScreen(page, 'frozen');
+    await shot(page, 'answer-danger');
+});
+
+test('the name printed on the bin is shown, and touching holds the answer', async ({ page }) => {
+    await page.clock.install();
+    await open(page, { settings: { region: 'at', station: { autoCapture: false } } });
+    await ready(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    await expect(page.locator('.printed')).toHaveText('On the bin: Gelbe Tonne');
+    const countdown = page.locator('.countdown');
+    const ms = parseFloat(await countdown.evaluate(el => getComputedStyle(el).animationDuration)) * 1000;
+    expect(ms).toBeGreaterThanOrEqual(8000);
+    expect(ms).toBeLessThanOrEqual(14000);
+    await page.locator('.panel.answer').hover();
+    await page.mouse.down();
+    await expect(countdown).toHaveCSS('animation-play-state', 'paused');
+    await page.waitForTimeout(500); // the timer is stopped right after the next paint
+    await page.clock.fastForward(30000);
+    await onScreen(page, 'answer');
+    await page.mouse.up();
+    await page.clock.fastForward(15000);
+    await onScreen(page, 'idle');
+});
+
+/* ---------- read aloud ---------- */
+
+function fakeVoices(languages) {
+    window.__spoken = [];
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+            getVoices: () => languages.map(lang => ({ name: lang, lang, localService: true })),
+            speak: utterance => { if (utterance.text) window.__spoken.push([utterance.lang, utterance.text]); },
+            cancel() {}, addEventListener() {}, removeEventListener() {}
+        }
+    });
+}
+
+test('reads the answer aloud only when switched on, and never with a voice of another language', async ({ page }) => {
+    await page.addInitScript(fakeVoices, ['en-GB']);
+    await open(page, { settings: { station: { autoCapture: false } } });
+    await ready(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    expect(await page.evaluate(() => window.__spoken)).toEqual([]);
+
+    await page.goto('/next/?mode=station&setup=1');
+    await setupDialog(page).locator('input[name="speak"]').check();
+    await setupDialog(page).getByRole('button', { name: 'Save' }).click();
+    await ready(page);
+    await page.getByRole('button', { name: 'Check item' }).click();
+    await onScreen(page, 'answer');
+    await expect.poll(() => page.evaluate(() => window.__spoken.length)).toBe(1);
+    const [[lang, text]] = await page.evaluate(() => window.__spoken);
+    expect(lang).toBe('en-GB');
+    expect(text).toContain('Yellow bin');
+
+    await page.getByRole('button', { name: 'Deutsch' }).click(); // no German voice here
+    await expect(page.locator('.bin-title')).toHaveText('Gelbe Tonne / Gelber Sack');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.__spoken.length)).toBe(1);
+});
+
+/* ---------- common things without camera and AI ---------- */
+
+test('offline, a tap on a common thing answers at once, without a request or a count', async ({ page, context }) => {
+    const { calls, errors } = await open(page);
+    await ready(page);
+    await context.setOffline(true);
+    await onScreen(page, 'offline');
+    await expect(page.locator('.choices button')).toHaveCount(12);
+    await shot(page, 'offline-choices');
+    const ms = await page.evaluate(() => new Promise(resolve => {
+        const start = performance.now();
+        new MutationObserver((changes, observer) => {
+            if (!document.querySelector('.panel.answer')) return;
+            observer.disconnect();
+            resolve(performance.now() - start);
+        }).observe(document.body, { childList: true, subtree: true });
+        document.querySelector('.choices [data-item="battery"]').click();
+    }));
+    expect(ms).toBeLessThan(200);
+    await onScreen(page, 'answer');
+    await expect(page.locator('.bin-title')).toHaveText('Battery collection box');
+    await page.getByRole('button', { name: 'Deutsch' }).click();
+    await expect(page.locator('.item-name')).toHaveText(/Batterie/i);
+    expect(calls).toHaveLength(0);
+    expect(await used(page)).toBe(0);
+    expect(errors).toEqual([]);
+});
+
+test('the common things are there when idle, at the limit and without a camera', async ({ page }) => {
+    const { calls } = await open(page, { used: 50 });
+    await onScreen(page, 'limit');
+    await page.locator('.choices [data-item="newspaper"]').click();
+    await onScreen(page, 'answer');
+    await expect(page.locator('.bin-title')).toHaveText('Paper bin (blue)');
+    await expect(page.locator('.bin.is-target')).toHaveAttribute('data-bin', 'de-paper');
+    await onScreen(page, 'limit', 16000);
+    expect(calls).toHaveLength(0);
+
+    await page.evaluate(() => localStorage.removeItem('easybin-daily-scans'));
+    await onScreen(page, 'idle');
+    await page.getByRole('button', { name: 'Choose by hand' }).click();
+    await onScreen(page, 'quick');
+    await show(page, 'bottle'); // a hand in front of the screen takes no picture
+    await page.waitForTimeout(3000);
+    await onScreen(page, 'quick');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await onScreen(page, 'idle');
+
+    await page.evaluate(() => window.__unplug());
+    await onScreen(page, 'noCamera');
+    await page.locator('.choices [data-item="pet-bottle"]').click();
+    await onScreen(page, 'answer');
+    expect(calls).toHaveLength(0);
+});
+
+/* ---------- language buttons and the setup link ---------- */
+
+test('language buttons: the country’s own and English, or those chosen in setup', async ({ page }) => {
+    await open(page);
+    await ready(page);
+    const buttons = page.locator('.languages button');
+    await expect(buttons).toHaveText(['English', 'Deutsch']);
+    await page.goto('/next/?mode=station&setup=1');
+    await setupDialog(page).locator('input[name="languages"][value="it"]').check();
+    await setupDialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(buttons).toHaveText(['English', 'Deutsch', 'Italiano']);
+});
+
+test('a setup link carries the bins to another screen, without PIN or camera', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, {
+        settings: { region: 'br', station: { cameraId: 'top', languages: ['pt', 'en'], bins: { br: [{ id: 'br-glass', enabled: true, name: 'Vidro aqui', color: '#003366' }] } } }
+    });
+    await ready(page);
+    await page.keyboard.press('F2');
+    await setupDialog(page).getByRole('button', { name: 'Copy setup as link' }).click();
+    await expect(setupDialog(page)).toContainText('Link copied');
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    const data = JSON.parse(Buffer.from(link.split('#setup=')[1], 'base64url').toString());
+    expect(Object.keys(data).sort()).toEqual(['autoCapture', 'bins', 'language', 'languages', 'region', 'sensitivity', 'speak']);
+    expect(JSON.stringify(data)).not.toContain('top'); // the camera stays with its screen
+
+    const other = await context.newPage();
+    await open(other, { settings: { region: 'de' } });
+    await other.evaluate(() => localStorage.setItem('easybin-next-settings', JSON.stringify({ language: 'en', region: 'de' })));
+    await other.goto(link);
+    await expect(other.getByRole('dialog')).toContainText('come from a link');
+    expect(await other.evaluate(() => window.EasyBin.store.settings().region)).toBe('de'); // nothing yet
+    await other.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(other.locator('.bin')).toHaveText(['Vidro aqui']);
+    await expect(other.locator('.languages button')).toHaveText(['English', 'Português']);
+    expect(await address(other)).toBe('?mode=station');
+});
+
+test('a bad setup link changes nothing', async ({ page }) => {
+    const evil = Buffer.from(JSON.stringify({ region: 'zz', bins: [] })).toString('base64url');
+    const { errors } = await open(page, { query: `&setup=1#setup=${evil}` });
+    await expect(setupDialog(page)).toContainText('could not be read');
+    await setupDialog(page).getByRole('button', { name: 'Cancel' }).click();
+    await onScreen(page, 'idle');
+    expect(errors).toEqual([]);
+});
+
+/* ---------- every public screen fits common monitors ---------- */
+
+for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080], [1080, 1920]]) {
+    test(`all screens fit ${width}x${height} in four languages`, async ({ page, context }) => {
+        test.setTimeout(120000);
+        await page.setViewportSize({ width, height });
+        const { errors } = await open(page, {
+            settings: { region: 'at', station: { ...ALL, autoCapture: false } },
+            answer: [item('Newspaper', 'paper'), item('Bleach bottle', 'plastic', { kind: 'cleaner' }), item('AA battery', 'battery'), item('Paint can', 'hazardous')]
+        });
+        const languages = async name => {
+            for (const code of ['en', 'de', 'it', 'pt']) {
+                await page.locator(`.languages [data-lang="${code}"]`).click();
+                await page.waitForTimeout(100);
+                await shot(page, `${name}-${code}`);
+                await noOverflow(page);
+            }
+        };
+        await onScreen(page, 'idle');
+        await languages('idle');
+        await page.locator('.second-button').click();
+        await onScreen(page, 'quick');
+        await languages('quick');
+        await page.locator('.choices [data-item="battery"]').click();
+        await onScreen(page, 'answer');
+        await languages('answer-one');
+        await onScreen(page, 'idle', 16000);
+        await page.locator('.check-button').click();
+        await onScreen(page, 'answer');
+        await languages('answer-many');
+        await context.setOffline(true);
+        await onScreen(page, 'offline', 16000);
+        await languages('offline');
+        await context.setOffline(false);
+        await page.evaluate(() => window.__unplug());
+        await onScreen(page, 'noCamera');
+        await languages('noCamera');
+        await page.evaluate(() => {
+            window.__cameraMissing = false;
+            const now = new Date();
+            localStorage.setItem('easybin-daily-scans', JSON.stringify({ day: `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`, used: 50 }));
+        });
+        await onScreen(page, 'limit');
+        await languages('limit');
+        expect(errors).toEqual([]);
+    });
+}

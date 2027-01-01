@@ -181,7 +181,29 @@
         };
     }
 
-    const api = { createPresence, changedShare, SENSITIVITY };
+    /**
+     * The part of the camera picture that lies inside the corner marks, plus a margin, in camera
+     * pixels: { x, y, width, height }. The video fills its view like `object-fit: cover` and may
+     * be mirrored. `guide` is the marked area in the view, measured from its top left corner;
+     * `margin` is a share of the guide's size on each side.
+     */
+    function cropRect({ videoWidth, videoHeight, viewWidth, viewHeight, guide, mirrored = true, margin = 0.05 }) {
+        const scale = Math.max(viewWidth / videoWidth, viewHeight / videoHeight);
+        const left = (viewWidth - videoWidth * scale) / 2;
+        const top = (viewHeight - videoHeight * scale) / 2;
+        const grownX = guide.width * margin;
+        const grownY = guide.height * margin;
+        // A mirrored view shows the right edge of the camera picture on the left.
+        const x = (mirrored ? viewWidth - guide.x - guide.width : guide.x) - grownX;
+        const within = (value, max) => Math.min(max, Math.max(0, Math.round(value)));
+        const x0 = within((x - left) / scale, videoWidth);
+        const x1 = within((x + guide.width + 2 * grownX - left) / scale, videoWidth);
+        const y0 = within((guide.y - grownY - top) / scale, videoHeight);
+        const y1 = within((guide.y + guide.height + grownY - top) / scale, videoHeight);
+        return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    }
+
+    const api = { createPresence, changedShare, cropRect, SENSITIVITY };
     if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).presence = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
