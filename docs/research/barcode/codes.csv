@@ -1,0 +1,235 @@
+set;country;code;parts_seen_on_the_photo;answer;verdict
+first;de;3272770015516;plastic;;no answer
+first;de;20202408;wrapper;metal > de-packaging;right
+first;de;4335619185227;plastic;;no answer
+first;de;4014400932959;cardboard + plastic + wrapper;;no answer
+first;de;4056489232872;cardboard + paper + wrapper;cardboard > de-paper;right
+first;de;20468583;glass;glass > de-glass;right
+first;de;8076809529433;cardboard;paper > de-paper;right
+first;de;5410041001204;wrapper;wrapper > de-packaging;right
+first;de;7394376616228;carton;;no answer
+first;de;8076809584548;glass;glass > de-glass;right
+first;de;4056489254676;metal;metal > de-packaging;right
+first;de;20177218;cardboard + metal + wrapper;paper > de-paper;right
+first;de;3245412542862;metal;metal > de-packaging;right
+first;de;20153229;metal;metal > de-packaging;right
+first;de;7311070019780;wrapper;wrapper > de-packaging;right
+first;de;3183280012875;cardboard unsure;cardboard > de-paper;right
+first;de;4056489920045;plastic;plastic > de-packaging;right
+first;de;6410500090014;cardboard + wrapper;;no answer
+first;de;3083681095296;metal;;no answer
+first;de;7394376623042;carton;;no answer
+first;fr;3421557502446;wrapper;wrapper > fr-jaune;right
+first;fr;3412290070385;plastic;;no answer
+first;fr;3281780893465;cardboard + plastic + wrapper;;no answer
+first;fr;3560070879762;wrapper;wrapper > fr-jaune;right
+first;fr;3154230817154;wrapper + cardboard + paper;wrapper > fr-jaune + cardboard > fr-jaune;right
+first;fr;6111266962187;carton;carton > fr-jaune;right
+first;fr;3330720244017;glass;glass > fr-verre;right
+first;fr;3272770016131;plastic;plastic > fr-jaune;right
+first;fr;3387390123210;cardboard + wrapper;;no answer
+first;fr;8052575090254;glass;glass > fr-verre;right
+first;fr;3329770077003;plastic;plastic > fr-jaune;right
+first;fr;3029330801924;wrapper;;no answer
+first;fr;4006985906203;cardboard + wrapper + paper;;no answer
+first;fr;5010477348678;cardboard + wrapper;cardboard > fr-jaune;right
+first;fr;3088542506508;plastic;plastic > fr-jaune;right
+first;fr;3268840001008;plastic;plastic > fr-jaune;right
+first;fr;3760049794298;wrapper;wrapper > fr-jaune;right
+first;fr;3661344688339;plastic;;no answer
+first;fr;3225350000501;glass;glass > fr-verre;right
+first;fr;5411188110835;carton;carton > fr-jaune;right
+first;it;20003234;wrapper;;no answer
+first;it;8076809512077;wrapper;;no answer
+first;it;4056489356042;wrapper;wrapper > it-packaging;right
+first;it;3560071407803;wrapper;wrapper > it-packaging;right
+first;it;3560071013035;cardboard + wrapper;cardboard > it-paper;right
+first;it;8710605030051;plastic;plastic > it-packaging;right
+first;it;3560071407629;wrapper;wrapper > it-packaging;right
+first;it;20001049;glass;plastic > it-packaging + glass > it-glass;wrong
+first;it;0898999000022;carton;carton > it-paper;right
+first;it;8076809582643;glass;glass > it-glass;right
+first;it;3560071407773;wrapper;wrapper > it-packaging;right
+first;it;8000500435670;cardboard + wrapper;cardboard > it-paper;right
+first;it;4056489216155;plastic;;no answer
+first;it;8715035110106;glass;glass > it-glass + wrapper > it-packaging;wrong
+first;it;3560071257187;carton;carton > it-paper;right
+first;it;3245412568749;wrapper;;no answer
+first;it;8410376026979;cardboard + wrapper;;no answer
+first;it;5449000131836;plastic;plastic > it-packaging;right
+first;it;3254381025887;plastic;plastic > it-packaging;right
+first;it;4335619267725;plastic;;no answer
+first;gb-eng;5000159541374;cardboard + wrapper;;no answer
+first;gb-eng;5900531000010;plastic;;no answer
+first;gb-eng;8076809573252;wrapper;;no answer
+first;gb-eng;3046920028004;cardboard + metal;cardboard > gb-eng-paper;right
+first;gb-eng;5053827101424;cardboard + wrapper;cardboard > gb-eng-paper + wrapper > gb-eng-ask;right
+first;gb-eng;75041670;glass;glass > gb-eng-dry;right
+first;gb-eng;5054781498063;wrapper;;no answer
+first;gb-eng;0612322000127;cardboard + wrapper;cardboard > gb-eng-paper + wrapper > gb-eng-ask;right
+first;gb-eng;3017620425035;glass;;no answer
+first;gb-eng;4056489104230;wrapper;;no answer
+first;gb-eng;4056489617181;plastic;;no answer
+first;gb-eng;5060198641251;wrapper;;no answer
+first;gb-eng;5013665114017;wrapper;;no answer
+first;gb-eng;8005110001673;metal;metal > gb-eng-dry;right
+first;gb-eng;5011986004505;wrapper;;no answer
+first;gb-eng;5012121004336;wrapper;;no answer
+first;gb-eng;5060088700822;cardboard + wrapper;;no answer
+first;gb-eng;8005110004674;glass;;no answer
+first;gb-eng;5060088700112;cardboard + wrapper;cardboard > gb-eng-paper + wrapper > gb-eng-ask;right
+first;gb-eng;8715035110304;glass;glass > gb-eng-dry;right
+first;us;3068110801235;paper;paper > us-recycling;right
+first;us;4061461855239;wrapper;;no answer
+first;us;0044000004637;cardboard + wrapper;;no answer
+first;us;0047495013054;wrapper;wrapper > us-trash;right
+first;us;01210806;plastic;;no answer
+first;us;6111242102002;plastic;;no answer
+first;us;0193908007292;cardboard + wrapper;;no answer
+first;us;4335619399235;wrapper;;no answer
+first;us;0075720481279;plastic;plastic > us-recycling;right
+first;us;5057545918791;wrapper;;no answer
+first;us;0048001265745;plastic;;no answer
+first;us;3033491451683;cardboard + plastic;;no answer
+first;us;0082657500638;plastic;plastic > us-recycling;right
+first;us;8715700407760;plastic;;no answer
+first;us;6111246721261;plastic;;no answer
+first;us;3451790988677;plastic;plastic > us-recycling;right
+first;us;0819562022791;wrapper;;no answer
+first;us;0012044038918; unsure;;no answer
+first;us;8402001052859;plastic;;no answer
+first;us;6111252421582;plastic;plastic > us-recycling;right
+first;es;4056489068198;cardboard + wrapper;cardboard > es-azul + wrapper > es-amarillo;right
+first;es;8480000823281;wrapper;;no answer
+first;es;3176571744289;wrapper + carton + cardboard;;no answer
+first;es;8412600029343;wrapper;;no answer
+first;es;3168930009078;cardboard + wrapper + paper;cardboard > es-azul;right
+first;es;8480000505453;plastic + wrapper;;no answer
+first;es;8410014478733;plastic;;no answer
+first;es;5600826202982;plastic;;no answer
+first;es;5411188118961;plastic;;no answer
+first;es;20173074;plastic;plastic > es-amarillo;right
+first;es;20006167;paper unsure;;no answer
+first;es;8410076472953;wrapper;;no answer
+first;es;3560070386352;wrapper;plastic > es-amarillo;right
+first;es;5411188112709;carton;carton > es-amarillo;right
+first;es;8410076901026;cardboard + wrapper;;no answer
+first;es;5900020036988;cardboard + wrapper;;no answer
+first;es;5411188137993;plastic;;no answer
+first;es;8076802085738;cardboard;paper > es-azul;right
+first;es;8008698002599;wrapper;;no answer
+first;es;5410041010800;cardboard + wrapper;cardboard > es-azul + wrapper > es-amarillo;right
+second;de;8076809572569;glass;glass > de-glass;right
+second;de;3229820019307;paper;wrapper > de-packaging;wrong
+second;de;20995744;wrapper;wrapper > de-packaging;right
+second;de;3019081238643;metal;metal > de-packaging;right
+second;de;8712100724572;wrapper + paper;wrapper > de-packaging + paper > de-paper;right
+second;de;6281006408647; unsure;;no answer
+second;de;5000112611762;plastic (deposit) + wrapper;;no answer
+second;de;3165957813015;metal;metal > de-packaging;right
+second;de;8001250120342;wrapper;wrapper > de-packaging;right
+second;de;5411188131380;plastic;;no answer
+second;de;20621483;cardboard + wrapper;;no answer
+second;de;4056489997511;carton;carton > de-packaging;right
+second;de;4056489472261;plastic;plastic > de-packaging + wrapper > de-packaging;right
+second;de;5411188125808;plastic;cardboard > de-paper + plastic > de-packaging;wrong
+second;de;4056489620938;plastic;plastic > de-packaging;right
+second;fr;5449000131805;metal;metal > fr-jaune;right
+second;fr;3251490320001;cardboard + wrapper;cardboard > fr-jaune + wrapper > fr-jaune;right
+second;fr;3770016162098;plastic + wrapper;plastic > fr-jaune + wrapper > fr-jaune;right
+second;fr;8715700423913;plastic;plastic > fr-jaune;right
+second;fr;3274080005003;plastic;plastic > fr-jaune;right
+second;fr;3023290095843;plastic;;no answer
+second;fr;3175681037854;cardboard + wrapper;cardboard > fr-jaune;right
+second;fr;3046920028721;cardboard + metal;;no answer
+second;fr;3229820794648;wrapper;wrapper > fr-jaune;right
+second;fr;3033491485756;plastic;plastic > fr-jaune;right
+second;fr;3760049798890;wrapper;wrapper > fr-jaune;right
+second;fr;6111032009665;carton;cardboard > fr-jaune;right
+second;fr;8410076610621;cardboard + wrapper;cardboard > fr-jaune + wrapper > fr-jaune;right
+second;fr;7622300685782;plastic;plastic > fr-jaune;right
+second;it;8076809580618;paper;;no answer
+second;it;7622210100917;wrapper + cardboard + plastic;;no answer
+second;it;8076809571487;paper;paper > it-paper;right
+second;it;80310891;plastic + wrapper + paper;;no answer
+second;it;8076809517966;wrapper;wrapper > it-packaging;right
+second;it;8076809572897;paper;;no answer
+second;it;5053827139229;wrapper;wrapper > it-packaging;right
+second;it;8034066307089;plastic;plastic > it-packaging;right
+second;it;5000159492737;wrapper;wrapper > it-packaging;right
+second;it;3560070379736;wrapper;;no answer
+second;it;20166090;metal;metal > it-packaging;right
+second;it;5202178040177;plastic;;no answer
+second;it;3270190007425;paper;paper > it-paper;right
+second;it;5425600102483;glass;glass > it-glass;right
+second;it;3560070930036;wrapper;wrapper > it-packaging;right
+second;gb-eng;5411188130055;carton;carton > gb-eng-dry;right
+second;gb-eng;5060088700099;cardboard + wrapper;;no answer
+second;gb-eng;5025125000006;wrapper;paper > gb-eng-paper + wrapper > gb-eng-ask;wrong
+second;gb-eng;5000373704289;plastic;;no answer
+second;gb-eng;5000184321064;glass;glass > gb-eng-dry;right
+second;gb-eng;5011038139766;wrapper;;no answer
+second;gb-eng;13356194; unsure;;no answer
+second;gb-eng;3073781091861;plastic;;no answer
+second;gb-eng;5010044000701;wrapper + cardboard;;no answer
+second;gb-eng;5000426171518;cardboard + wrapper + paper;cardboard > gb-eng-paper + paper > gb-eng-paper;right
+second;gb-eng;5060092030977;wrapper;;no answer
+second;gb-eng;80761761;wrapper;;no answer
+second;us;6111035000058;plastic;;no answer
+second;us;0851770008785;plastic;;no answer
+second;us;0813636023356;plastic;;no answer
+second;us;6111242103528;carton;;no answer
+second;us;0016000124790;cardboard + wrapper;cardboard > us-recycling + wrapper > us-trash;right
+second;us;5060198820052;cardboard + wrapper;;no answer
+second;us;6111032002208;plastic;;no answer
+second;us;0049508250302;wrapper;;no answer
+second;us;0850000429260;wrapper;;no answer
+second;us;7614500010617;cardboard + metal;cardboard > us-recycling;right
+second;us;3392780007001;cardboard + wrapper;;no answer
+second;us;3564700738009;metal;metal > us-recycling;right
+second;us;7622202225512;wrapper;;no answer
+second;es;8410376037883;wrapper + plastic;wrapper > es-amarillo;right
+second;es;7300400118101;paper;;no answer
+second;es;8410076470812;wrapper;;no answer
+second;es;8076800195057;cardboard;carton > es-amarillo;wrong
+second;es;3560071266257;cardboard + plastic + wrapper;cardboard > es-azul;right
+second;es;4056489216162;plastic;;no answer
+second;es;5411188128311;carton;carton > es-amarillo;right
+second;es;8480000512031;plastic;;no answer
+second;es;8480000125866;cardboard + metal + wrapper;metal > es-amarillo;wrong
+second;es;3560071469771;wrapper;;no answer
+second;es;8480000180186;cardboard + metal;metal > es-amarillo;wrong
+second;es;5060088700105;wrapper;wrapper > es-amarillo;right
+second;es;8480000205599;plastic;;no answer
+second;es;6111252860077;wrapper;;no answer
+second;es;20005825;wrapper;wrapper > es-amarillo;right
+german-drinks;de;5038862136174;carton unsure;;no answer
+german-drinks;de;5060337220415;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5449000267412;plastic (deposit);;no answer
+german-drinks;de;20103644;metal;metal > de-packaging;right
+german-drinks;de;3502110008329;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5449000004840;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5449000000286;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;4335619082106;carton;;no answer
+german-drinks;de;4056489406662;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5449000233295;metal (deposit);metal > de-deposit;right
+german-drinks;de;8720608005383;cardboard;cardboard > de-paper;right
+german-drinks;de;5400101076556;carton;carton > de-packaging;right
+german-drinks;de;8715035110809;plastic;plastic > de-packaging;right
+german-drinks;de;7394376616501;carton;carton > de-packaging;right
+german-drinks;de;3502110009357;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5411188134985;carton;carton > de-packaging;right
+german-drinks;de;5449000131843;plastic (deposit);plastic > de-deposit;right
+german-drinks;de;5411188122661;carton;;no answer
+german-drinks;de;4056489997511;carton;carton > de-packaging;right
+german-drinks;de;8480000156624;plastic (deposit);;no answer
+german-drinks;de;5411188128311;carton;carton > de-packaging;right
+german-drinks;de;8003753900438;metal;;no answer
+german-drinks;de;7613035676497;metal;metal > de-packaging;right
+german-drinks;de;4066600603405;glass (deposit);glass > de-deposit;right
+german-drinks;de;6111035000058;plastic (deposit);;no answer
+german-drinks;de;5411188124689;carton;carton > de-packaging;right
+german-drinks;de;3229820792132;carton;carton > de-packaging;right
+german-drinks;de;8445290133403;plastic;plastic > de-packaging;right
+german-drinks;de;5060337500401;metal (deposit);metal > de-deposit;right
+german-drinks;de;5411188116592;carton;carton > de-packaging;right
