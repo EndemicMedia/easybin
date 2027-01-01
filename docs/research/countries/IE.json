@@ -1,0 +1,231 @@
+{
+ "code": "IE",
+ "name_en": "Ireland",
+ "languages": [
+  "en",
+  "ga"
+ ],
+ "checked": "2027-01-01",
+ "varies_by_municipality": true,
+ "bins": [
+  {
+   "id": "recycling",
+   "name_local": "Recycling bin",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "bottlebank",
+   "name_local": "Bottle bank",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "brown",
+   "name_local": "Brown bin",
+   "name_local_seen_in_source": true,
+   "color": "brown",
+   "color_source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-waste/",
+   "kind": "bin"
+  },
+  {
+   "id": "general",
+   "name_local": "General waste bin",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "battery",
+   "name_local": null,
+   "name_local_seen_in_source": false,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "weee",
+   "name_local": "WEEE",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "hazardous",
+   "name_local": "Civic Amenity Site",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "clothing",
+   "name_local": "Clothing bank",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "return",
+   "name_local": "Re-turn",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/paper/",
+   "quote": "This should be placed in the household recycling bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/cardboard-packaging/",
+   "quote": "This should be placed in the household recycling bin",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "glass": {
+   "bin": "bottlebank",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/glass-bottles-jars/",
+   "quote": "All clear glass, green and brown glass should be placed into glass recycling containers at your local bring bank.",
+   "checked": "2027-01-01",
+   "note": "The A to Z list of the same site shows glass under \"General Waste Bin\"; the item page is the detailed one."
+  },
+  "plastic": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/plastic-tubs-trays/",
+   "quote": "This should be placed in the household recycling bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/crisp-packet/",
+   "quote": "This item is categorised as a soft plastic and can be placed in your recycle bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "metal": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-tins-drink-cans/",
+   "quote": "These should be placed in the household recycling bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "carton": {
+   "bin": "recycling",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/cartons-tetra-pak-or-similar/",
+   "quote": "Cartons [Tetra Pak or similar] should be placed in the household recycling bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "organic": {
+   "bin": "brown",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-waste/",
+   "quote": "This should be placed in the food waste recycling bin.",
+   "checked": "2027-01-01",
+   "note": "Same page: food-soiled napkins, paper towels and parts of pizza boxes go in the brown bin. https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/ says \"Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin.\" Liners and paper bags: item/compostable-liners/."
+  },
+  "battery": {
+   "bin": "battery",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/batteries/",
+   "quote": "Batteries should be brought to a Civic Amenity Site or lots of shops and supermarkets who sell batteries will have a collection point",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "weee",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/electrical-items/",
+   "quote": "This should be brought to a WEEE dropoff recycling point or Civic Amenity Site",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "hazardous",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/chemicals/",
+   "quote": "This material should not be placed in your household bins.",
+   "checked": "2027-01-01",
+   "note": "Same page: some civic amenity sites accept household hazardous waste, some councils hold collections."
+  },
+  "textile": {
+   "bin": "clothing",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/clothing-textiles/",
+   "quote": "Clothing and textiles should be placed in a clothing bank.",
+   "checked": "2027-01-01",
+   "note": "The page says textiles do not belong in the general bin, so there is no bin for dirty textiles."
+  },
+  "residual": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/nappies-disposable/",
+   "quote": "When soiled, disposable nappies should be placed in the general waste bin.",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "exceptions": {
+  "empty-spray-can": {
+   "bin": "hazardous",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/aerosols/",
+   "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "empty-cream-can": {
+   "bin": "hazardous",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/aerosols/",
+   "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "kinds": {
+  "aerosol": {
+   "bin": "hazardous",
+   "evidence": "official",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/aerosols/",
+   "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin",
+   "checked": "2027-01-01",
+   "note": "The page speaks of all aerosols and makes no exception for empty ones."
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "applies_to": [
+   "plastic",
+   "metal"
+  ],
+  "bin": "return",
+  "evidence": "official",
+  "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/plastic-bottles/",
+  "quote": "This should be returned through participating retail outlets.",
+  "checked": "2027-01-01",
+  "note": "Cans: same text on /item/cans/. Milk bottles and glass are not part of it."
+ }
+}

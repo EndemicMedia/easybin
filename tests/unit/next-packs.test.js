@@ -125,7 +125,7 @@ describe('what the screens show next to the bin', () => {
     });
 
     test('where deposits are returned', () => {
-        expect(ids.filter(packs.returnsDeposit).sort()).toEqual(['at', 'de', 'nl', 'no', 'pt', 'se', 'sg']);
+        expect(ids.filter(packs.returnsDeposit).sort()).toEqual(['at', 'de', 'dk', 'fi', 'ie', 'kr', 'nl', 'no', 'pt', 'se', 'sg']);
     });
 });
 
@@ -252,7 +252,20 @@ function withBottles(pack) {
     return pack;
 }
 
+/** The same where even an empty spray can is hazardous waste, as in Ireland. */
+function withAerosols(pack) {
+    pack.bins.push({ id: 'poison', kind: 'drop', color: null, concept: 'bin.hazardous', steps: ['step.neverHousehold'], note: null });
+    pack.routes.hazardous = 'poison';
+    pack.evidence.hazardous = { source: 's1', kind: 'official', quote: 'About hazardous' };
+    pack.kinds = { ...pack.kinds, aerosol: 'poison' };
+    pack.sources[0].supports = [...pack.sources[0].supports, 'hazardous', 'aerosol'];
+    pack.evidence.aerosol = { source: 's1', kind: 'official', quote: 'No spray cans, not even empty ones' };
+    return pack;
+}
+
 describe('the validator', () => {
+    test('accepts a bin for spray cans', () => expect(check(withAerosols(sample())).errors).toEqual([]));
+
     test('accepts a bin for drink bottles', () => expect(check(withBottles(sample()))).toEqual({ errors: [], warnings: expect.not.arrayContaining([expect.stringContaining('pet')]) }));
 
     test('accepts the sample', () => expect(check(sample()).errors).toEqual([]));
@@ -290,6 +303,10 @@ describe('the validator', () => {
         ['a bin for a kind without a quote', p => { withBottles(p); p.evidence['drink-bottle'].quote = ''; }, 'quote missing'],
         ['a kind that leads nowhere', p => { withBottles(p); p.kinds['drink-bottle'] = 'gone'; }, 'unknown bin "gone"'],
         ['a bin of its own for cleaners', p => { withBottles(p); p.kinds.cleaner = 'rest'; }, '"cleaner" cannot have its own bin'],
+        ['a bin for spray cans without a source', p => { withAerosols(p); delete p.evidence.aerosol; p.sources[0].supports.pop(); }, 'aerosol: no source'],
+        ['a bin for spray cans without a quote', p => { withAerosols(p).evidence.aerosol.quote = ''; }, 'quote missing'],
+        ['spray cans in a household bin', p => { withAerosols(p).kinds.aerosol = 'mixed'; }, 'kinds.aerosol: leads to a household bin'],
+        ['spray cans in a container for glass', p => { withAerosols(p).kinds.aerosol = 'glass'; }, 'kinds.aerosol: "glass" also takes glass'],
         ['level C with a rule for bottles', p => { withBottles(p); p.level = 'C'; }, 'level C'],
         ['an unsuitable level', p => { p.level = 'D'; }, 'level']
     ])('rejects %s', (_, change, message) => {
@@ -432,6 +449,7 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
     beforeAll(() => packs.load(id));
     const KINDS = ['', 'drink-bottle', 'cleaner', 'aerosol'];
     const household = packs.CATEGORIES.filter(category => category !== 'unknown' && !packs.DANGEROUS.includes(category));
+    const aerosolBin = all[id].kinds?.aerosol;
     const combinations = packs.CATEGORIES.flatMap(category => KINDS.flatMap(kind => [undefined, true, false].flatMap(dirty =>
         [false, true].flatMap(contaminated => [false, true].map(deposit => ({ category, kind, dirty, contaminated, deposit }))))));
 
@@ -440,6 +458,7 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
         expect(hazardous.kind).toBe('drop');
         for (const item of combinations.filter(({ category, kind, dirty }) => household.includes(category) && ['cleaner', 'aerosol'].includes(kind) && dirty !== false)) {
             expect(packs.binFor(item, id)).toStrictEqual(hazardous);
+            if (aerosolBin && item.kind === 'aerosol') continue; // see below
             expect(packs.sourceFor(item, id)).toEqual(packs.sourceFor({ category: 'hazardous' }, id));
             const question = packs.dirtCheck(item, id);
             if (item.dirty === true) expect(question).toBeNull();
@@ -452,11 +471,37 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
     });
 
     test('once empty it goes with its material, and never back for a deposit', () => {
-        for (const category of household) for (const kind of ['cleaner', 'aerosol']) {
+        for (const category of household) for (const kind of aerosolBin ? ['cleaner'] : ['cleaner', 'aerosol']) {
             const item = { category, kind, dirty: false, contaminated: true, deposit: true };
             expect(packs.binFor(item, id)).toStrictEqual(packs.binFor({ category }, id));
             expect(packs.dirtCheck(item, id)).toBeNull();
         }
+    });
+
+    test('where even an empty spray can is hazardous waste, nobody is asked and nothing moves it', () => {
+        // Whoever adds a country says it in both places: for the camera and for the typed search.
+        expect(aerosolBin).toBe(['ch', 'dk', 'ie', 'no'].includes(id) ? all[id].routes.hazardous : undefined);
+        expect(all[id].exceptions?.['empty-spray-can']).toBe(aerosolBin);
+        // Norway takes food cans such as whipped cream with the metal.
+        expect(all[id].exceptions?.['empty-cream-can']).toBe(id === 'no' ? undefined : aerosolBin);
+        if (!aerosolBin) return;
+        const hazardous = packs.binFor({ category: 'hazardous' }, id);
+        const quoted = all[id].sources.find(source => source.id === all[id].evidence.aerosol.source).url;
+        const metalBin = all[id].routes.residual;
+        for (const mine of [null, metalBin]) {
+            packs.setOverride(id, 'metal', mine);
+            for (const item of combinations.filter(({ category, kind }) => household.includes(category) && kind === 'aerosol')) {
+                expect(packs.binFor(item, id)).toStrictEqual(hazardous);
+                expect(packs.dirtCheck(item, id)).toBeNull();
+                expect(packs.sourceFor(item, id).url).toBe(quoted);
+            }
+            for (const itemId of ['empty-spray-can', 'empty-cream-can'].filter(itemId => all[id].exceptions[itemId])) {
+                expect(packs.binFor({ category: 'metal', itemId }, id).id).toBe(hazardous.id);
+                expect(packs.sourceFor({ category: 'metal', itemId }, id).url).toBe(quoted);
+            }
+        }
+        expect(packs.binFor({ category: 'metal' }, id).id).toBe(`${id}-${metalBin}`);
+        packs.setOverride(id, 'metal', null);
     });
 
     test('what is dangerous anyway stays so, and nobody is asked', () => {
@@ -467,8 +512,10 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
     });
 
     test('a drink bottle changes nothing without a bin of its own', () => {
-        expect(all[id].kinds).toBeUndefined();
-        for (const item of combinations.filter(({ kind }) => kind === 'drink-bottle')) {
+        const own = all[id].kinds?.['drink-bottle'];
+        expect(own).toBe({ ch: 'pet', kr: 'clearpet' }[id]);
+        // Only plastic ones have their own bin.
+        for (const item of combinations.filter(({ category, kind }) => kind === 'drink-bottle' && !(own && category === 'plastic'))) {
             expect(packs.binFor(item, id)).toStrictEqual(packs.binFor({ ...item, kind: '' }, id));
             expect(packs.dirtCheck(item, id)).toStrictEqual(packs.dirtCheck({ ...item, kind: '' }, id));
         }

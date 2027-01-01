@@ -6,205 +6,257 @@
   "fr",
   "it"
  ],
- "checked": "2026-12-31",
+ "checked": "2027-01-01",
  "varies_by_municipality": true,
- "varies_note": "Municipal calendars decide what is collected at the kerb vs at collection points, whether food waste goes in green waste, and whether plastic bags are offered. Refuse bag fees differ. Sources are German only; French/Italian names not collected.",
  "bins": [
   {
    "id": "papier",
-   "name_local": "Papiersammlung",
-   "name_en": "Paper collection",
+   "name_local": "Papier",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "karton",
-   "name_local": "Kartonsammlung",
-   "name_en": "Cardboard collection",
+   "name_local": "Karton",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "glas",
-   "name_local": "Glassammlung",
-   "name_en": "Glass container (sorted by colour)",
+   "name_local": "Glas",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "pet",
+   "name_local": "PET-Getränkeflaschen",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "sammelsack",
-   "name_local": "Sammelsack für Plastik-Verpackungen und Getränkekartons",
-   "name_en": "Paid plastic/carton recycling bag (where offered)",
+   "name_local": "Plastik-Verpackungen und Getränkekartons",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "metall",
-   "name_local": "Alu- und Stahlblechsammlung",
-   "name_en": "Aluminium and tinplate collection",
+   "name_local": "Aluminium / Weiss- und Stahlblech",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
-   "id": "gruen",
+   "id": "gruengut",
    "name_local": "Grüngut",
-   "name_en": "Green waste",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "kehricht",
+   "name_local": "Kehricht",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "batterie",
-   "name_local": "Verkaufsstelle / Sammelstelle",
-   "name_en": "Battery return (any shop selling batteries)",
+   "name_local": null,
+   "name_local_seen_in_source": false,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "elektro",
-   "name_local": "SENS-/Swico-Sammelstelle",
-   "name_en": "E-waste collection point or retailer",
+   "name_local": null,
+   "name_local_seen_in_source": false,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
-   "id": "sonder",
-   "name_local": "Sonderabfall-Sammelstelle",
-   "name_en": "Hazardous waste collection point",
+   "id": "sonderabfall",
+   "name_local": "Sonderabfall",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "textil",
-   "name_local": "Kleidercontainer",
-   "name_en": "Clothing container",
+   "name_local": "Textilien",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
-  },
-  {
-   "id": "kehricht",
-   "name_local": "Hauskehricht (Kehrichtsack)",
-   "name_en": "Household refuse",
-   "color": null,
-   "kind": "bin"
   }
  ],
  "routes": {
   "paper": {
    "bin": "papier",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/papier-und-karton",
-   "quote": "In die Papiersammlung gehören",
-   "checked": "2026-12-31",
+   "source": "https://www.bafu.admin.ch/de/papier-und-karton",
+   "quote": "Weit verbreitet ist die Sammlung am Strassenrand an vorgegebenen Tagen (Holsystem).",
+   "checked": "2027-01-01",
    "note": ""
   },
   "cardboard": {
    "bin": "karton",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/papier-und-karton",
-   "quote": "Couverts aus Karton oder Wellpappe",
-   "checked": "2026-12-31",
+   "source": "https://www.bafu.admin.ch/de/papier-und-karton",
+   "quote": "Die separate Sammlung von Altpapier/-karton wird in der Schweiz seit Jahrzehnten betrieben",
+   "checked": "2027-01-01",
    "note": ""
   },
   "glass": {
    "bin": "glas",
-   "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/glas",
-   "quote": "nach Farben getrennten Glascontainern Altglas entsorgen",
-   "checked": "2026-12-31",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/glas",
+   "quote": "Konsument:innen können in der Schweiz an über 22'000 nach Farben getrennten Glascontainern Altglas entsorgen.",
+   "checked": "2027-01-01",
    "note": ""
   },
   "plastic": {
    "bin": "sammelsack",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/plastik-verpackungen",
-   "quote": "In die Plastiksammlung (z.B. den RecyBag) gehören folgende Verpackungen aus Plastik",
-   "checked": "2026-12-31",
-   "note": "Regional and paid. Plastic bottles can also go back to many retailers. PET drink bottles have their own collection.",
-   "fallback": "kehricht"
+   "source": "https://www.bafu.admin.ch/de/kunststoffe",
+   "quote": "So besteht beispielsweise in vielen Regionen der Schweiz bereits die Möglichkeit, Haushaltsverpackungen aus Kunststoff separat zu sammeln.",
+   "checked": "2027-01-01",
+   "note": "Regional and paid. Without the bag: bottles go back to most large shops, the rest to refuse (swissrecycle.ch, PET page: \"Hauskehricht oder Plastiksammelsack\")."
   },
   "wrapper": {
-   "bin": "kehricht",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "National default not stated. Swiss Recycle lists chips bags for the RecyBag where offered; elsewhere refuse. Inference."
+   "bin": "sammelsack",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/plastik-verpackungen",
+   "quote": "Beutel: z.B. von Aufbackbrot, Flüssigseife, Kaffee, Nüssen, Pommes Chips, Reis, Teigwaren und Toast",
+   "checked": "2027-01-01",
+   "note": "First research left this open. The list of the bag names crisps; without the bag it is refuse, as the step says."
   },
   "metal": {
    "bin": "metall",
-   "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
    "quote": "Oft werden im gleichen Container neben Aluminium auch Stahlblechverpackungen wie zum Beispiel Konservendosen gesammelt.",
-   "checked": "2026-12-31",
+   "checked": "2027-01-01",
    "note": ""
   },
   "carton": {
    "bin": "sammelsack",
-   "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/getraenkekarton",
-   "quote": "Getränkekartons können in vielen Regionen gemeinsam mit Plastik-Verpackungen in Recyclingsäcken",
-   "checked": "2026-12-31",
-   "note": "Not available everywhere.",
-   "fallback": "kehricht"
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/getraenkekarton",
+   "quote": "Getränkekartons können in vielen Regionen gemeinsam mit Plastik-Verpackungen in Recyclingsäcken (z.B. dem RecyBag) gesammelt werden.",
+   "checked": "2027-01-01",
+   "note": ""
   },
   "organic": {
-   "bin": "gruen",
-   "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/gruengut",
-   "quote": "Ins Grüngut gehören: Gartenabraum Küchenabfälle und Speisereste",
-   "checked": "2026-12-31",
-   "note": "Food waste is not accepted by every municipal green-waste collection.",
-   "fallback": "kehricht"
+   "bin": "gruengut",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/gruengut",
+   "quote": "Der Grünabfall wird schweizweit gesammelt und abgeführt.",
+   "checked": "2027-01-01",
+   "note": "Kitchen scraps are not accepted everywhere (same page)."
   },
   "battery": {
    "bin": "batterie",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/batterien-und-akkus",
-   "quote": "Batterien und Akkus kann man überall dort gratis zurückgeben, wo man sie erwerben kann",
-   "checked": "2026-12-31",
+   "source": "https://www.bafu.admin.ch/de/batterien",
+   "quote": "Batterien kann man überall dort kostenlos zurückgeben, wo man sie erwerben kann – unabhängig von einem Kauf.",
+   "checked": "2027-01-01",
    "note": ""
   },
   "electronics": {
    "bin": "elektro",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/elektrische-und-elektronische-geraete",
-   "quote": "Konsument:innen können ausgediente elektrische oder elektronische Geräte kostenlos bei den SENS- und Swico-Sammelstellen zurückgeben.",
-   "checked": "2026-12-31",
-   "note": ""
+   "source": "https://www.bafu.admin.ch/de/elektrische-und-elektronische-geraete",
+   "quote": "Elektrische und elektronische Geräte gehören nicht in den Kehrichtsack.",
+   "checked": "2027-01-01",
+   "note": "Same page: dealers must take them back free of charge."
   },
   "hazardous": {
-   "bin": "sonder",
+   "bin": "sonderabfall",
    "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
-   "quote": "Sonderabfälle dürfen keinesfalls im Hauskehricht",
-   "checked": "2026-12-31",
-   "note": ""
+   "source": "https://www.bafu.admin.ch/de/pflichten-der-haushalte",
+   "quote": "Haushalte dürfen Sonderabfälle nur an folgende Stellen übergeben:",
+   "checked": "2027-01-01",
+   "note": "The list names municipal collection points and retail shops for what they sell."
   },
   "textile": {
    "bin": "textil",
-   "evidence": "official",
-   "source": "https://www.swissrecycling.ch/de/wertstoffe-wissen/wertstoffe/textilien",
-   "quote": "Bei vielen Gemeindesammelstellen oder bei grösseren Einkaufscentern stehen Kleidercontainer",
-   "checked": "2026-12-31",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/textilien",
+   "quote": "Gebrauchte Textilien werden in Containern oder Textilfachgeschäften gesammelt.",
+   "checked": "2027-01-01",
    "note": ""
   },
   "residual": {
    "bin": "kehricht",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "No page stating the general rule was read; Swiss Recycle pages repeatedly send non-recyclables to Hauskehricht."
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/papier-und-karton",
+   "quote": "Backpapier (⇒ Kehricht)",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "kinds": {
+  "drink-bottle": {
+   "bin": "pet",
+   "evidence": "official",
+   "source": "https://www.bafu.admin.ch/de/pet-getraenkeflaschen",
+   "quote": "Nur für PET-Getränkeflaschen gibt es ein Recycling-System.",
+   "checked": "2027-01-01",
+   "note": "Same page: every dealer selling them must take them back. swissrecycle.ch: \"Luft raus – Deckel drauf!\""
+  },
+  "aerosol": {
+   "bin": "sonderabfall",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
+   "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden.",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "exceptions": {
+  "empty-spray-can": {
+   "bin": "sonderabfall",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
+   "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "empty-cream-can": {
+   "bin": "sonderabfall",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
+   "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "pill-blister": {
+   "bin": "kehricht",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
+   "quote": "Verbundverpackungen, die nur teilweise Aluminium enthalten und meist eine kunststoffbeschichtete Aluminiumfolie aufweisen: Suppen- und Stockibeutel, Butterpapiere, Fertiggerichte, Tablettenverpackungen, etc. (⇒ Hauskehricht)",
+   "checked": "2027-01-01",
+   "note": ""
   }
  },
  "deposit": {
-  "exists": false,
-  "bin": null,
-  "applies_to": [],
-  "source": null,
-  "quote": null,
-  "evidence": "unverified",
-  "checked": "2026-12-31",
-  "note": "No national deposit on single-use drink containers as far as known; not verified from a source. PET is returned free at sales points."
+  "exists": false
  }
 }

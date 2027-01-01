@@ -94,6 +94,6 @@ describe('the rules for a country', () => {
     test('the first guess for en-GB is England, other languages as before', () => {
         window.EasyBin = { packs: { ids: () => ids } };
         const regions = ['en-GB', 'en-US', 'en', 'en-IE', 'de-AT', 'de-CH', 'pt-PT', 'pt'].map(locale => store.guess(locale).region);
-        expect(regions).toEqual(['gb-eng', 'us', 'us', 'us', 'at', 'de', 'pt', 'br']);
+        expect(regions).toEqual(['gb-eng', 'us', 'us', 'ie', 'at', 'ch', 'pt', 'br']);
     });
 });

@@ -10,7 +10,7 @@
  */
 const PREFIX = 'eb-next-';
 // A hash of all files below, written by tools/stamp-sw.js. Run it after every change to one of them.
-const VERSION = 'shell-2292e54e1284';
+const VERSION = 'shell-4f29360abcc7';
 const CACHE = PREFIX + VERSION;
 
 // Every file the page needs, relative to this one. tests/next-install.spec.js checks index.html against it.
@@ -41,12 +41,17 @@ const FILES = [
     'data/countries/au.json',
     'data/countries/be.json',
     'data/countries/br.json',
+    'data/countries/ch.json',
     'data/countries/co.json',
     'data/countries/de.json',
+    'data/countries/dk.json',
     'data/countries/es.json',
+    'data/countries/fi.json',
     'data/countries/fr.json',
     'data/countries/gb-eng.json',
+    'data/countries/ie.json',
     'data/countries/it.json',
+    'data/countries/kr.json',
     'data/countries/nl.json',
     'data/countries/no.json',
     'data/countries/pt.json',

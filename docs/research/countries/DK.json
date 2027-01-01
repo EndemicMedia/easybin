@@ -1,0 +1,295 @@
+{
+ "code": "DK",
+ "name_en": "Denmark",
+ "languages": [
+  "da"
+ ],
+ "checked": "2027-01-01",
+ "varies_by_municipality": true,
+ "bins": [
+  {
+   "id": "papir",
+   "name_local": "Papir",
+   "name_local_seen_in_source": true,
+   "color": "blue",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "pap",
+   "name_local": "Pap",
+   "name_local_seen_in_source": true,
+   "color": "brown",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "glas",
+   "name_local": "Glas",
+   "name_local_seen_in_source": true,
+   "color": "green",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "metal",
+   "name_local": "Metal",
+   "name_local_seen_in_source": true,
+   "color": "grey",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "plast",
+   "name_local": "Plast",
+   "name_local_seen_in_source": true,
+   "color": "purple",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "kartoner",
+   "name_local": "Mad- og drikkekartoner",
+   "name_local_seen_in_source": true,
+   "color": "brown",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "madaffald",
+   "name_local": "Madaffald",
+   "name_local_seen_in_source": true,
+   "color": "green",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "tekstil",
+   "name_local": "Tekstilaffald",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "rest",
+   "name_local": "Restaffald",
+   "name_local_seen_in_source": true,
+   "color": "black",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "bin"
+  },
+  {
+   "id": "batterier",
+   "name_local": "Batterier",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "elektronik",
+   "name_local": "Elektronik",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "farligt",
+   "name_local": "Farligt affald",
+   "name_local_seen_in_source": true,
+   "color": "red",
+   "color_source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "kind": "drop"
+  },
+  {
+   "id": "pant",
+   "name_local": "Pant",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "papir",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som papiraffald sorteres affald, der består af rent og tørt papir som f.eks. aviser, reklamer og kontorpapir",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "pap",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som papaffald sorteres rent og tørt pap som f.eks. papkasser",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som glasaffald sorteres glas, der er tømt og skrabet rent for mad- eller drikkevarer, f.eks. konservesglas og vinflasker mv.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "plast",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som plastaffald sorteres udtjente produkter, emballager og poser, der overvejende består af plast",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "wrapper": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Poser med metalfilm fx chipsposer, visse slikposer og bag-in-box vinposer mv (i restaffald med mindre andet er angivet)",
+   "checked": "2027-01-01",
+   "note": "Clear film and bags without metal go with plastic, as the step says."
+  },
+  "metal": {
+   "bin": "metal",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som metalaffald sorteres produkter og emballager som f.eks. konservesdåser, drikkevaredåser og mindre metalgenstande mv.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "carton": {
+   "bin": "kartoner",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som mad- og drikkekartonaffald sorteres emballagekartoner, som har indeholdt fødevarer f.eks. mælkekartoner, juicekartoner",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "organic": {
+   "bin": "madaffald",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som madaffald sorteres animalske og vegetabilske madrester, fødevarer der er blevet for gamle",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "battery": {
+   "bin": "batterier",
+   "evidence": "official",
+   "source": "https://www.borger.dk/miljoe-og-energi/Affald-og-genbrug/Farligt-affald",
+   "quote": "Du må derfor ikke smide batterier ud med almindeligt affald. I stedet skal du aflevere dine brugte batterier.",
+   "checked": "2027-01-01",
+   "note": "Next sentence: collection schemes and recycling centres of the town."
+  },
+  "electronics": {
+   "bin": "elektronik",
+   "evidence": "official",
+   "source": "https://www.borger.dk/miljoe-og-energi/Affald-og-genbrug/Farligt-affald",
+   "quote": "Du skal derfor aflevere elektronikaffald til kommunes indsamlingsordning i stedet for at smide det i skraldespanden.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "hazardous": {
+   "bin": "farligt",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Farligt affald kan f.eks. være klorholdige rengøringsmidler, maling og spraydåser mv.",
+   "checked": "2027-01-01",
+   "note": "§ 26 of the same order: every town must collect it separately. borger.dk: must not go out with household waste."
+  },
+  "textile": {
+   "bin": "tekstil",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Som tekstilaffald sorteres udtjente tekstiler som f.eks. tøj, håndklæder og gardiner, der er hullet, slidt, plettet eller på anden måde ødelagt.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "residual": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "Til restaffald sorteres affald, som ikke er omfattet af andre etablerede indsamlings- eller anvisningsordninger",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "exceptions": {
+  "empty-spray-can": {
+   "bin": "farligt",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Spraydåser (på genbrugsplads eller i farligt affald)",
+   "checked": "2027-01-01",
+   "note": "From the list of what must not go in metal."
+  },
+  "empty-cream-can": {
+   "bin": "farligt",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Spraydåser (på genbrugsplads eller i farligt affald)",
+   "checked": "2027-01-01",
+   "note": "From the list of what must not go in metal."
+  },
+  "pizza-box": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Pizzabakker (i restaffald)",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "pizza-box-clean": {
+   "bin": "rest",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Pizzabakker (i restaffald)",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "drinking-glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "samt almindelige drikkeglas",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "wine-glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "samt almindelige drikkeglas",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "kinds": {
+  "aerosol": {
+   "bin": "farligt",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Spraydåser (på genbrugsplads eller i farligt affald)",
+   "checked": "2027-01-01",
+   "note": "From the list of what must not go in metal, which is about emptied packaging; no exception for empty ones. Also named as hazardous waste in the waste order."
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "applies_to": [
+   "glass",
+   "plastic",
+   "metal"
+  ],
+  "bin": "pant",
+  "evidence": "official",
+  "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+  "quote": "Overordnet gælder dog, at pantmærket plast skal afleveres til genanvendelse via pantsystemet",
+  "checked": "2027-01-01",
+  "note": "The same sentence for glass and metal."
+ }
+}

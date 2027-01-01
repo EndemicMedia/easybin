@@ -1,0 +1,416 @@
+{
+  "id": "dk",
+  "version": 1,
+  "level": "B",
+  "checked": "2027-01-01",
+  "localLanguages": [
+    "da"
+  ],
+  "timeZones": [
+    "Europe/Copenhagen"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+      "publisher": "retsinformation.dk",
+      "supports": [
+        "paper",
+        "cardboard",
+        "glass",
+        "plastic",
+        "metal",
+        "carton",
+        "organic",
+        "hazardous",
+        "textile",
+        "residual",
+        "drinking-glass",
+        "color",
+        "wine-glass"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+      "publisher": "retsinformation.dk",
+      "supports": [
+        "wrapper",
+        "empty-spray-can",
+        "empty-cream-can",
+        "pizza-box",
+        "pizza-box-clean",
+        "deposit",
+        "aerosol"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.borger.dk/miljoe-og-energi/Affald-og-genbrug/Farligt-affald",
+      "publisher": "borger.dk",
+      "supports": [
+        "battery",
+        "electronics"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papir",
+      "kind": "bin",
+      "color": "blue",
+      "colorSource": "s1",
+      "concept": "bin.paper",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Papir"
+      }
+    },
+    {
+      "id": "pap",
+      "kind": "bin",
+      "color": "brown",
+      "colorSource": "s1",
+      "concept": "bin.cardboard",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Pap"
+      }
+    },
+    {
+      "id": "glas",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s1",
+      "concept": "bin.glass",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Glas"
+      }
+    },
+    {
+      "id": "metal",
+      "kind": "bin",
+      "color": "grey",
+      "colorSource": "s1",
+      "concept": "bin.metal",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Metal"
+      }
+    },
+    {
+      "id": "plast",
+      "kind": "bin",
+      "color": "purple",
+      "colorSource": "s1",
+      "concept": "bin.plastic",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Plast"
+      }
+    },
+    {
+      "id": "kartoner",
+      "kind": "bin",
+      "color": "brown",
+      "colorSource": "s1",
+      "concept": "bin.carton",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Mad- og drikkekartoner"
+      }
+    },
+    {
+      "id": "madaffald",
+      "kind": "bin",
+      "color": "green",
+      "colorSource": "s1",
+      "concept": "bin.organic",
+      "steps": [
+        "step.dk.food"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Madaffald"
+      }
+    },
+    {
+      "id": "tekstil",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.dk.textile",
+      "steps": [
+        "step.dk.textile"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Tekstilaffald"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "bin",
+      "color": "black",
+      "colorSource": "s1",
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Restaffald"
+      }
+    },
+    {
+      "id": "batterier",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.dk.collection",
+        "step.tapeTerminals"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Batterier"
+      }
+    },
+    {
+      "id": "elektronik",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.dk.collection",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Elektronik"
+      }
+    },
+    {
+      "id": "farligt",
+      "kind": "drop",
+      "color": "red",
+      "colorSource": "s1",
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.dk.collection",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Farligt affald"
+      }
+    },
+    {
+      "id": "pant",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "da": "Pant"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "papir",
+    "cardboard": "pap",
+    "glass": "glas",
+    "plastic": "plast",
+    "wrapper": "rest",
+    "metal": "metal",
+    "carton": "kartoner",
+    "organic": "madaffald",
+    "battery": "batterier",
+    "electronics": "elektronik",
+    "hazardous": "farligt",
+    "textile": "tekstil",
+    "residual": "rest"
+  },
+  "soiled": {
+    "paper": "rest",
+    "cardboard": "rest",
+    "glass": "rest",
+    "plastic": "rest",
+    "metal": "rest",
+    "carton": "rest",
+    "textile": "rest"
+  },
+  "deposit": {
+    "categories": [
+      "glass",
+      "plastic",
+      "metal"
+    ],
+    "bin": "pant"
+  },
+  "exceptions": {
+    "empty-spray-can": "farligt",
+    "empty-cream-can": "farligt",
+    "pizza-box": "rest",
+    "pizza-box-clean": "rest",
+    "drinking-glass": "glas",
+    "wine-glass": "glas"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "notes": [
+    {
+      "when": "metal",
+      "text": "step.noSprayCans"
+    },
+    {
+      "when": "wrapper",
+      "text": "step.dk.plasticFilm"
+    }
+  ],
+  "kinds": {
+    "aerosol": "farligt"
+  },
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som papiraffald sorteres affald, der består af rent og tørt papir som f.eks. aviser, reklamer og kontorpapir"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som papaffald sorteres rent og tørt pap som f.eks. papkasser"
+    },
+    "glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som glasaffald sorteres glas, der er tømt og skrabet rent for mad- eller drikkevarer, f.eks. konservesglas og vinflasker mv."
+    },
+    "plastic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som plastaffald sorteres udtjente produkter, emballager og poser, der overvejende består af plast"
+    },
+    "wrapper": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Poser med metalfilm fx chipsposer, visse slikposer og bag-in-box vinposer mv (i restaffald med mindre andet er angivet)"
+    },
+    "metal": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som metalaffald sorteres produkter og emballager som f.eks. konservesdåser, drikkevaredåser og mindre metalgenstande mv."
+    },
+    "carton": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som mad- og drikkekartonaffald sorteres emballagekartoner, som har indeholdt fødevarer f.eks. mælkekartoner, juicekartoner"
+    },
+    "organic": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som madaffald sorteres animalske og vegetabilske madrester, fødevarer der er blevet for gamle"
+    },
+    "battery": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Du må derfor ikke smide batterier ud med almindeligt affald. I stedet skal du aflevere dine brugte batterier."
+    },
+    "electronics": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Du skal derfor aflevere elektronikaffald til kommunes indsamlingsordning i stedet for at smide det i skraldespanden."
+    },
+    "hazardous": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Farligt affald kan f.eks. være klorholdige rengøringsmidler, maling og spraydåser mv."
+    },
+    "textile": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Som tekstilaffald sorteres udtjente tekstiler som f.eks. tøj, håndklæder og gardiner, der er hullet, slidt, plettet eller på anden måde ødelagt."
+    },
+    "residual": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Til restaffald sorteres affald, som ikke er omfattet af andre etablerede indsamlings- eller anvisningsordninger"
+    },
+    "empty-spray-can": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Spraydåser (på genbrugsplads eller i farligt affald)"
+    },
+    "empty-cream-can": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Spraydåser (på genbrugsplads eller i farligt affald)"
+    },
+    "pizza-box": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Pizzabakker (i restaffald)"
+    },
+    "pizza-box-clean": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Pizzabakker (i restaffald)"
+    },
+    "drinking-glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "samt almindelige drikkeglas"
+    },
+    "deposit": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Overordnet gælder dog, at pantmærket plast skal afleveres til genanvendelse via pantsystemet"
+    },
+    "aerosol": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Spraydåser (på genbrugsplads eller i farligt affald)"
+    },
+    "wine-glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "samt almindelige drikkeglas"
+    }
+  }
+}

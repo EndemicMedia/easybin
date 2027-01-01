@@ -75,6 +75,32 @@ for (const view of ['phone', 'desktop']) {
             await expect(page.locator('.binname')).toHaveText('Hazardous waste collection');
         });
 
+        test('Switzerland takes even an empty spray can as hazardous waste: no question, no household bin', async ({ page }) => {
+            await open(page, view, { region: 'ch', items: [item('Deodorant can', 'metal', { kind: 'aerosol', contaminated: true })] });
+            await scan(page);
+            await expect(page.locator('.binname')).toHaveText('Hazardous waste collection');
+            await expect(page.locator('.dirt')).toHaveCount(0);
+            await expect(page.locator('.source a')).toHaveAttribute('href', /swissrecycle.*sonderabfall/);
+            expect(await figures(page)).toMatchObject({ items: 1, co2Kg: 0 });
+            await button(page, 'No').click(); // "Is this right?"
+            await button(page, 'Can or metal').click();
+            await expect(page.locator('.binname')).toHaveText('Hazardous waste collection');
+            await expect(page.locator('.dirt')).toHaveCount(0);
+            expect(await figures(page)).toMatchObject({ co2Kg: 0 });
+        });
+
+        for (const [region, bin, condition] of [['ch', 'Hazardous waste collection', 0], ['de', 'Yellow bin / bag (packaging)', 1]]) {
+            test(`an empty spray can found by name in ${region}: "only if empty" shows only where that matters`, async ({ page }) => {
+                await open(page, view, { region });
+                await page.getByRole('button', { name: 'Search by name' }).click();
+                await page.getByRole('searchbox').fill('empty spray can');
+                await page.keyboard.press('Enter');
+                await expect(page.locator('.binname')).toHaveText(bin);
+                await expect(page.locator('.careful')).toHaveCount(condition);
+                await expect(page.getByText('Only if it is completely empty')).toHaveCount(condition);
+            });
+        }
+
         test('a greasy pizza box is recycled in the US, and a correction forgets that rule', async ({ page }) => {
             await open(page, view, { region: 'us', items: [PIZZA] });
             await scan(page);
@@ -89,7 +115,7 @@ for (const view of ['phone', 'desktop']) {
         test('a new country: chosen by hand, printed bin names, sources, and "ask locally" where there is no rule', async ({ page }) => {
             await open(page, view, { items: [item('Bottle', 'plastic'), item('Paint', 'hazardous'), item('Vase', 'residual')] });
             await page.locator('.chip.settings').click();
-            await expect(page.locator('input[name="region"]')).toHaveCount(16);
+            await expect(page.locator('input[name="region"]')).toHaveCount(21);
             await page.getByRole('radio', { name: 'Belgium' }).check();
             await expect(page.locator('.trust')).toContainText('Rules may differ by town. Checked');
             if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-countries.png` });

@@ -1,8 +1,8 @@
 {
   "id": "no",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "no"
   ],
@@ -47,7 +47,9 @@
       "url": "https://sortere.no/avfallstype/metallemballasje/80",
       "publisher": "sortere.no",
       "supports": [
-        "metal"
+        "metal",
+        "aerosol",
+        "empty-spray-can"
       ]
     },
     {
@@ -375,6 +377,22 @@
       "source": "s13",
       "kind": "secondary",
       "quote": "Pant alle bokser og flasker med pantemerke."
+    },
+    "aerosol": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Spraybokser i metall leveres som farlig avfall."
+    },
+    "empty-spray-can": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Spraybokser i metall leveres som farlig avfall."
     }
+  },
+  "kinds": {
+    "aerosol": "farlig"
+  },
+  "exceptions": {
+    "empty-spray-can": "farlig"
   }
 }
