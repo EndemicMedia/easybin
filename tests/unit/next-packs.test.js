@@ -26,9 +26,10 @@ beforeEach(() => {
 function withoutMisfits(bin, region, { category, dirty }) {
     const SHARP = 'Wrap anything sharp or broken before you throw it away.';
     const soiled = dirty === true && ['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'textile'].includes(category);
-    const gone = soiled ? [SHARP]
+    // Broken glass still needs wrapping, whatever bin it ends up in.
+    const gone = soiled && category !== 'glass' ? [SHARP]
         : region === 'us' && ['paper', 'cardboard'].includes(category) ? ['Empty and rinse it.']
-            : category === 'wrapper' || (region === 'br' && category === 'glass') ? [SHARP] : [];
+            : category === 'wrapper' ? [SHARP] : [];
     const steps = bin.steps.filter(step => !gone.includes(step.en));
     const nothing = Object.fromEntries(LANGUAGES.map(language => [language, phrases[language]['step.justPutIn']]));
     return { ...bin, steps: steps.length ? steps : [nothing] };
@@ -469,7 +470,7 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
         const packaging = ['glass', 'plastic', 'metal', 'carton', 'wrapper'];
         const FITS = {
             'step.flatten': ['paper', 'cardboard', 'carton'], 'step.empty': packaging, 'step.emptyNoWash': packaging, 'step.rinse': packaging,
-            'step.wrapSharp': ['residual'], 'step.wipeData': ['electronics'], 'step.keepClosed': ['hazardous'], 'step.tapeTerminals': ['battery', 'electronics']
+            'step.wrapSharp': ['residual', 'glass'], 'step.wipeData': ['electronics'], 'step.keepClosed': ['hazardous'], 'step.tapeTerminals': ['battery', 'electronics']
         };
         for (const item of combinations.filter(({ kind }) => kind === '')) {
             const steps = packs.binFor(item, id).steps.map(step => step.en);

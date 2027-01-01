@@ -596,9 +596,12 @@
             window.Impact.recordFeedback(false);
             if (choice === 'other') return change({ ...item, rated: 'no' });
             const deposit = choice === 'deposit';
+            // A spray can or cleaner stays one when its material is corrected: still ask whether it is empty.
+            const mayHoldDanger = item.kind === 'cleaner' || item.kind === 'aerosol';
             const right = {
-                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit, itemId: undefined, kind: '',
-                contaminated: false, dirty: false, confidence: 1, why: '', rated: 'corrected'
+                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit, itemId: undefined,
+                kind: mayHoldDanger ? item.kind : '', contaminated: false, dirty: mayHoldDanger ? item.dirty : false,
+                confidence: 1, why: '', rated: 'corrected'
             };
             figures.correct(item, right, result.counted || region);
             change(right);

@@ -63,6 +63,7 @@ const SHELL = [
     'phone/reminders.js',
     'modules/country-from-timezone.js',
     'phone/app.js',
+    'phone/mybins.js',
     'phone/style.css',
     'phone/desk.css',
     'station/presence.js',

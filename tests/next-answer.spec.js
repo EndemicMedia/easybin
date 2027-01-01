@@ -58,6 +58,23 @@ for (const view of ['phone', 'desktop']) {
             });
         }
 
+        test('correcting a spray can to metal still asks whether it is empty', async ({ page }) => {
+            await open(page, view, { items: [item('Spray can', 'metal', { kind: 'aerosol' })] });
+            await scan(page);
+            await expect(page.locator('.binname')).toHaveText('Hazardous waste collection');
+            await button(page, 'Yes').click(); // "Is it completely empty?"
+            await expect(page.locator('.binname')).toHaveText('Yellow bin / bag (packaging)');
+            await button(page, 'No').click(); // "Is this right?"
+            await button(page, 'Can or metal').click();
+            await expect(page.locator('.binname')).toHaveText('Yellow bin / bag (packaging)');
+            await open(page, view, { items: [item('Bleach', 'plastic', { kind: 'cleaner' })] });
+            await scan(page);
+            await button(page, 'No').click(); // not empty: stays hazardous, even after correcting the material
+            await button(page, 'No').click();
+            await button(page, 'Can or metal').click();
+            await expect(page.locator('.binname')).toHaveText('Hazardous waste collection');
+        });
+
         test('a greasy pizza box is recycled in the US, and a correction forgets that rule', async ({ page }) => {
             await open(page, view, { region: 'us', items: [PIZZA] });
             await scan(page);

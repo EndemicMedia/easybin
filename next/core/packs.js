@@ -30,7 +30,7 @@
         'step.empty': PACKAGING,
         'step.emptyNoWash': PACKAGING,
         'step.rinse': PACKAGING,
-        'step.wrapSharp': ['residual'],
+        'step.wrapSharp': ['residual', 'glass'],
         'step.tapeTerminals': ['battery', 'electronics'],
         'step.wipeData': ['electronics'],
         'step.keepClosed': ['hazardous']
