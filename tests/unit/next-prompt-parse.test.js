@@ -88,13 +88,23 @@ describe('kind', () => {
             'Botella de lejía', 'Limpiador multiusos', 'Limpiacristales', 'Limpiavidrios', 'Limpiahornos', 'Desinfectante', 'Desatascador', 'Destapador de cañerías', 'Desengrasante',
             'Antical', 'Producto de limpieza', 'Botella de límpido', 'Blanqueador', 'Pulverizador vacío',
             'Nettoyant multi-usages', 'Désinfectant', 'Déboucheur de canalisation', 'Dégraissant', 'Détartrant', 'Anticalcaire', 'Produit ménager', 'Produit d’entretien', 'Lave-vitres', 'Flacon vaporisateur',
-            'Schoonmaakmiddel', 'Allesreiniger', 'WC-reiniger', 'Fles bleekmiddel', 'Ontsmettingsmiddel', 'Gootsteenontstopper', 'Ontvetter', 'Ontkalker', 'Sproeiflacon', 'Sprayfles']],
+            'Schoonmaakmiddel', 'Allesreiniger', 'WC-reiniger', 'Fles bleekmiddel', 'Ontsmettingsmiddel', 'Gootsteenontstopper', 'Ontvetter', 'Ontkalker', 'Sproeiflacon', 'Sprayfles',
+            'Klorinflaska', 'Rengöringsspray', 'Toalettrengöring', 'WC-rent', 'Ugnsrengöring', 'Fönsterputs', 'Propplösare', 'Avloppsrens', 'Kalkborttagare', 'Desinfektionsmedel', 'Sprayflaska',
+            'Klorinflaske', 'Rengjøringsmiddel', 'Toalettrens', 'Ovnsrens', 'Vindusvask', 'Avløpsåpner', 'Avløpsrens', 'Avkalkingsmiddel', 'Desinfeksjonsmiddel',
+            'Rengøringsmiddel', 'Toiletrens', 'Ovnrens', 'Vinduesrens', 'Afløbsrens', 'Kalkfjerner', 'Blegemiddel',
+            'Wybielacz', 'Butelka po płynie do czyszczenia', 'Butelka płynu do szyb', 'Płyn do mycia podłóg', 'Środek czyszczący', 'Butelka po środku do czyszczenia', 'Odkamieniacz', 'Środek do udrażniania rur', 'Butelka ze spryskiwaczem',
+            'Çamaşır suyu şişesi', 'ÇAMAŞIR SUYU', 'Yüzey temizleyici', 'Lavabo açıcı', 'Kireç sökücü', 'Tuz ruhu', 'Yağ çözücü', 'Temizlik ürünü', 'Dezenfektan', 'Fısfıs şişesi',
+            'Відбілювач', 'Пляшка від засобу для чищення', 'Засіб для миття скла', 'Чистячий засіб', 'Миючий засіб', 'Засіб для унітаза', 'Засіб від накипу', 'Пляшка від білизни', 'Дезінфікуючий засіб', 'Пляшка з розпилювачем']],
         ['aerosol', 'metal', ['Deodorant spray', 'Deodorant can', 'Hairspray', 'Spray paint can', 'Aerosol can', 'Batiste dry shampoo', 'Air freshener',
             'Deospray', 'Deodose', 'Haarspray', 'Sprühdose', 'Spruehsahne', 'Trockenshampoo', 'Rasierschaum',
             'Bomboletta', 'Deodorante', 'Lacca per capelli', 'Shampoo secco', 'Lata de aerossol', 'Desodorante', 'Laquê', 'Shampoo a seco',
             'Bote de spray', 'Aerosol vacío', 'Champú seco', 'Laca para el pelo', 'Espuma de afeitar', 'Ambientador', 'Pintura en spray',
             'Bombe aérosol', 'Bombe de peinture', 'Bombe de chantilly', 'Laque pour cheveux', 'Déodorant', 'Mousse à raser', 'Désodorisant',
-            'Spuitbus', 'Lege spuitbussen', 'Droogshampoo', 'Haarlak', 'Scheerschuim', 'Luchtverfrisser', 'Spuitverf']]
+            'Spuitbus', 'Lege spuitbussen', 'Droogshampoo', 'Haarlak', 'Scheerschuim', 'Luchtverfrisser', 'Spuitverf',
+            'Sprejburk', 'Hårlack', 'Torrschampo', 'Raklödder', 'Rakskum', 'Luftfräschare', 'Sprayboks', 'Hårlakk', 'Tørrsjampo', 'Barberskum', 'Spraydåse', 'Hårlak', 'Tørshampoo', 'Luftfrisker',
+            'Puszka po aerozolu', 'Puszka po dezodorancie', 'Lakier do włosów', 'Puszka po lakierze do włosów', 'Pianka do golenia', 'Suchy szampon', 'Odświeżacz powietrza',
+            'Sprey kutusu', 'Tıraş köpüğü', 'TIRAŞ KÖPÜĞÜ', 'Saç spreyi', 'Kuru şampuan', 'Oda parfümü',
+            'Аерозольний балон', 'Балончик', 'Спрей', 'Дезодорант', 'Лак для волосся', 'Піна для гоління', 'Сухий шампунь', 'Освіжувач повітря']]
     ])('finds a missed %s by its name', (kind, category, names) => {
         for (const name of names) for (const given of [undefined, '', 'drink-bottle']) expect([name, read({ name, category, kind: given })]).toEqual([name, kind]);
     });
@@ -105,7 +115,10 @@ describe('kind', () => {
             ['Toilet cleaner box', 'cardboard'], ['Cleaning cloth', 'textile'], ['Vacuum cleaner', 'electronics'], ['Tomato tin', 'metal'], ['Video cassette', 'residual'],
             ['Botella de detergente', 'plastic'], ['Bote de champú', 'plastic'], ['Limpiador facial', 'plastic'], ['Esponja limpiadora', 'residual'], ['Lata de refresco', 'metal'], ['Botella de agua', 'plastic'],
             ['Bidon de lessive', 'plastic'], ['Gel nettoyant visage', 'plastic'], ['Flacon de shampooing', 'plastic'], ['Boîte de conserve', 'metal'], ['Lingette', 'residual'], ['Flacon de liquide vaisselle', 'plastic'],
-            ['Wasmiddelfles', 'plastic'], ['Gezichtsreiniger', 'plastic'], ['Shampoofles', 'plastic'], ['Conservenblik', 'metal'], ['Afwasmiddelfles', 'plastic'], ['Stofzuiger', 'electronics']]) {
+            ['Wasmiddelfles', 'plastic'], ['Gezichtsreiniger', 'plastic'], ['Shampoofles', 'plastic'], ['Conservenblik', 'metal'], ['Afwasmiddelfles', 'plastic'], ['Stofzuiger', 'electronics'],
+            ['Tvättmedelsflaska', 'plastic'], ['Ansiktsrengöring', 'plastic'], ['Rengöringssvamp', 'residual'], ['Diskmedelsflaska', 'plastic'], ['Ølboks', 'metal'], ['Rengjøringsklut', 'residual'], ['Vaskemiddelflaske', 'plastic'], ['Ansigtsrens', 'plastic'], ['Rengøringsklud', 'residual'], ['Konservesdåse', 'metal'],
+            ['Butelka po płynie do naczyń', 'plastic'], ['Butelka po płynie do prania', 'plastic'], ['Papier toaletowy', 'residual'], ['Puszka po napoju', 'metal'], ['Çamaşır deterjanı şişesi', 'plastic'], ['Yüz temizleyici', 'plastic'], ['Kola kutusu', 'metal'],
+            ['Пляшка від засобу для посуду', 'plastic'], ['Пляшка від кондиціонера для білизни', 'plastic'], ['Засіб для очищення обличчя', 'plastic'], ['Бляшанка від напою', 'metal'], ['Серветка', 'residual']]) {
             expect([name, read({ name, category })]).toEqual([name, '']);
         }
     });
