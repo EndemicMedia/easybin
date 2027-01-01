@@ -7,7 +7,8 @@
         const bin = binFor(item, region);
         const goesWith = category => bin.id === binFor({ category }, region).id;
         // A spray can or cleaner that is not known to be empty goes where hazardous waste goes.
-        if (['battery', 'electronics', 'hazardous'].includes(item.category) || goesWith('hazardous')) return { primaryBin: 'hazardous' };
+        const mayHoldDanger = ['cleaner', 'aerosol'].includes(item.kind) && item.dirty !== false;
+        if (['battery', 'electronics', 'hazardous'].includes(item.category) || mayHoldDanger) return { primaryBin: 'hazardous' };
         if (bin.ask || goesWith('unknown') || goesWith('residual')) return { primaryBin: 'general-waste' };
         if (goesWith('organic')) return { primaryBin: 'organic' };
         return { primaryBin: 'recyclable', material: item.category };
