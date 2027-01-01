@@ -254,3 +254,34 @@ test.describe('list of countries', () => {
         await shot(page, 'filter');
     });
 });
+
+test.describe('Spanish, French and Dutch', () => {
+    for (const [locale, timezoneId, region, question, note] of [
+        ['es-ES', 'Europe/Madrid', 'es', null, 'Traducción automática.'],
+        ['fr-FR', 'Europe/Paris', 'fr', null, 'Traduction automatique.'],
+        ['nl-BE', 'Europe/Brussels', 'be', null, 'Automatisch vertaald.'],
+        ['es-419', 'UTC', 'us', '¿En qué país estás?', 'Traducción automática.']
+    ]) {
+        test.describe(locale, () => {
+            test.use({ locale, timezoneId });
+
+            test('starts in the language, says it is machine translated and offers English', async ({ page }) => {
+                await open(page, 'phone', { settings: null });
+                expect(await page.evaluate(() => window.EasyBin.store.settings().region)).toBe(region);
+                if (question) await expect(page.locator('.suggest')).toContainText(question);
+                else await expect(page.locator('.suggest')).toHaveCount(0);
+                await openSettings(page);
+                await expect(page.locator('.machine')).toContainText(note);
+                await page.getByRole('button', { name: 'English', exact: true }).click();
+                await expect(page.locator('.machine')).toHaveCount(0);
+                await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+            });
+        });
+    }
+
+    test('the search says that it only knows English words', async ({ page }) => {
+        await open(page, 'phone', { settings: { language: 'fr', region: 'fr' } });
+        await page.getByRole('button', { name: 'Chercher par nom' }).first().click();
+        await expect(page.getByText('ne connaît pour l’instant que des mots anglais')).toBeVisible();
+    });
+});

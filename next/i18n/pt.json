@@ -277,5 +277,8 @@
   "phone.mineSaved": "Salvo neste aparelho.",
   "phone.mineGone": "De volta à lixeira de costume.",
   "phone.mineNoRule": "Pergunte no local",
-  "phone.mineUndo": "Restaurar"
+  "phone.mineUndo": "Restaurar",
+  "phone.machine": "Tradução automática. Se algo parecer errado, mude para inglês:",
+  "phone.searchEnglish": "Por enquanto, neste idioma a busca só conhece palavras em inglês.",
+  "phone.suggestAsk": "Em que país você está? Você vê as regras de: {region}."
 }

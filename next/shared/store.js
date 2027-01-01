@@ -2,7 +2,10 @@
 (function () {
     const KEY = 'easybin-next-settings';
     const { SHIPPED: LANGUAGES } = typeof module !== 'undefined' && module.exports ? require('../i18n/i18n.js') : window.EasyBin.i18n;
-    const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br' };
+    // Spanish is spoken in too many countries to pick one: see unsure().
+    const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br', es: 'us', fr: 'fr', nl: 'nl' };
+    // Countries the language tag can name that no language above stands for.
+    const NAMED_REGIONS = ['es', 'co', 'be'];
 
     const packIds = () => (typeof window !== 'undefined' && window.EasyBin?.packs?.ids()) || [];
 
@@ -18,11 +21,24 @@
     }
 
     // First guess from the browser locale, for example "pt-BR" or "de".
-    function guess(locale = (typeof navigator !== 'undefined' && navigator.language) || 'en') {
+    const deviceLocale = () => (typeof navigator !== 'undefined' && navigator.language) || 'en';
+
+    function fromLocale(locale) {
         const [lang, country = ''] = locale.toLowerCase().split('-');
         const language = LANGUAGES.includes(lang) ? lang : 'en';
-        const region = packFor(country, [...packIds(), ...Object.values(REGION_BY_LANGUAGE)])?.id || REGION_BY_LANGUAGE[language];
+        const named = packFor(country, [...packIds(), ...NAMED_REGIONS, ...Object.values(REGION_BY_LANGUAGE)])?.id;
+        return { language, region: named || REGION_BY_LANGUAGE[language], named: Boolean(named) };
+    }
+
+    function guess(locale = deviceLocale()) {
+        const { language, region } = fromLocale(locale);
         return { language, region };
+    }
+
+    /** True when the locale does not tell the country and the first guess says nothing: ask. */
+    function unsure(locale = deviceLocale()) {
+        const { language, named } = fromLocale(locale);
+        return language === 'es' && !named;
     }
 
     function read() {
@@ -48,7 +64,7 @@
         return settings();
     }
 
-    const store = { LANGUAGES, guess, packFor, settings, chosen, save };
+    const store = { LANGUAGES, guess, unsure, packFor, settings, chosen, save };
     if (typeof window !== 'undefined') (window.EasyBin = window.EasyBin || {}).store = store;
     if (typeof module !== 'undefined' && module.exports) module.exports = store;
 })();

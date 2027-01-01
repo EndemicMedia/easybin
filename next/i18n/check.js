@@ -44,11 +44,11 @@ function needed(language) {
     return [...found];
 }
 
-/** Whether a plural category stands for one whole number only, so "{n}" may be left out. */
-function singleNumber(language, category) {
+/** Whether a plural category stands for one whole number only (from `from` on), so "{n}" may be left out. */
+function singleNumber(language, category, from = 0) {
     const rules = new Intl.PluralRules(language);
     let count = 0;
-    for (let n = 0; n <= 1000; n++) if (rules.select(n) === category) count++;
+    for (let n = from; n <= 1000; n++) if (rules.select(n) === category) count++;
     return count === 1;
 }
 
@@ -126,7 +126,10 @@ function check(folder = __dirname) {
                     continue;
                 }
                 const used = placeholders(text);
-                const optional = name => name === 'n' && form && categories.includes(form) && singleNumber(language, form);
+                // Where English itself leaves {n} out ("Every week"), the count is never 0, which French
+                // and Portuguese put into "one" as well.
+                const optional = name => name === 'n' && form && categories.includes(form)
+                    && singleNumber(language, form, source[form] && !placeholders(source[form]).has('n') ? 1 : 0);
                 const lost = [...wanted].filter(name => !used.has(name) && !optional(name));
                 const added = [...used].filter(name => !wanted.has(name));
                 if (lost.length || added.length || /[{}]|%[sd]|\$\{/.test(text.replace(PLACEHOLDER, ''))) {

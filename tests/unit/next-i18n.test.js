@@ -117,7 +117,8 @@ describe('engine', () => {
     test('matches browser language tags', () => {
         expect(['pt-BR', 'no', 'in-ID', 'zh-CN', 'zh-TW', 'zh-Hans-HK', 'zh_Hant', 'xx', '', 'constructor'].map(i18n.match))
             .toEqual(['pt', 'nb', 'id', 'zh-Hans', 'zh-Hant', 'zh-Hans', 'zh-Hant', null, null, null]);
-        expect(i18n.detect(['fr-FR', 'it-CH'])).toBe('it'); // no French catalogue yet
+        expect(i18n.detect(['pl-PL', 'it-CH'])).toBe('it'); // no Polish catalogue yet
+        expect(i18n.detect(['fr-BE', 'de'])).toBe('fr');
         expect(i18n.detect([])).toBe('en');
     });
 
@@ -233,5 +234,50 @@ describe('the screens and the catalogues', () => {
             return ![word, stem].some(name => everything.includes(`'${name}`) || everything.includes(`${name}:`) || everything.includes(`${name},`));
         });
         expect(unused).toEqual([]);
+    });
+});
+
+describe('the machine translations', () => {
+    const { checkTranslations, SAFETY, STRICT } = require('../../tools/check-translations.js');
+    const real = file => JSON.parse(fs.readFileSync(path.join(NEXT, file), 'utf8'));
+    const changed = (file, key, value) => name => (name === file ? { ...real(name), [key]: value } : real(name));
+    const types = load => checkTranslations({ load }).errors.map(e => `${e.language} ${e.key} ${e.type}`);
+
+    test('pass the automated check', () => {
+        expect(checkTranslations().errors).toEqual([]);
+    });
+
+    test('every safety text has words for Spanish, French and Dutch', () => {
+        for (const rules of Object.values(SAFETY)) for (const language of STRICT) expect(rules[language].length).toBeGreaterThan(0);
+    });
+
+    test.each([
+        ['data/phrases/es.json', 'step.neverHousehold', 'Tíralo en un contenedor.', 'es step.neverHousehold safety'],
+        ['data/phrases/fr.json', 'ask.onlyEmpty', 'Quand c’est vide :', 'fr ask.onlyEmpty safety'],
+        ['data/phrases/nl.json', 'step.keepClosed', 'Houd het gesloten. Giet het in de afvoer.', 'nl step.keepClosed safety'],
+        ['data/phrases/nl.json', 'step.empty', 'Empty it completely.', 'nl step.empty english'],
+        ['i18n/es.json', 'station.sub', 'Muestre usted un objeto.', 'es station.sub address'],
+        ['i18n/fr.json', 'phone.hint', 'Montre ton objet', 'fr phone.hint address'],
+        ['i18n/nl.json', 'phone.close', 'Dit venster nu sluiten', 'nl phone.close long-button']
+    ])('%s: a bad %s is found', (file, key, value, error) => {
+        expect(types(changed(file, key, value))).toContain(error);
+    });
+});
+
+describe('Spanish, French and Dutch', () => {
+    const store = require('../../next/shared/store.js');
+    const { buildPrompt } = require('../../next/core/prompt.js');
+
+    test.each([
+        ['es-ES', 'es', 'es', false], ['es-CO', 'es', 'co', false], ['es-MX', 'es', 'us', true], ['es', 'es', 'us', true],
+        ['es-US', 'es', 'us', false], ['fr', 'fr', 'fr', false], ['fr-BE', 'fr', 'be', false], ['nl', 'nl', 'nl', false],
+        ['nl-BE', 'nl', 'be', false], ['de', 'de', 'de', false]
+    ])('%s starts in %s with the rules of %s', (locale, language, region, asked) => {
+        expect(store.guess(locale)).toEqual({ language, region });
+        expect(store.unsure(locale)).toBe(asked);
+    });
+
+    test.each([['es', 'Spanish'], ['fr', 'French'], ['nl', 'Dutch']])('the model answers in %s, with English keys', (language, name) => {
+        expect(buildPrompt(language)).toContain(`Write name and why in ${name}. Keep the keys, category and kind in English.`);
     });
 });

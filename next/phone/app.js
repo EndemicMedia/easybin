@@ -170,7 +170,9 @@
         // On the first start the time zone may know better than the browser's language. It only asks.
         const [suggestion, setSuggestion] = useState(() => {
             if (store.chosen('region')) return null;
-            const code = window.EasyBin.suggestFromDevice()?.code.toLowerCase() || settings.region;
+            const device = window.EasyBin.suggestFromDevice()?.code.toLowerCase();
+            if (!device && store.unsure()) return { ask: true }; // neither the language nor the time zone tells
+            const code = device || settings.region;
             const pack = store.packFor(code);
             if (pack?.part) return { code: pack.id, known: true, part: true }; // asked even when it was guessed
             return code === settings.region ? null : { code, known: Boolean(pack) };
@@ -838,6 +840,8 @@
                     <div class="choices">${store.LANGUAGES.map(code => html`<label class="choice" lang=${code}>
                         <input type="radio" name="language" value=${code} checked=${code === language} onChange=${() => choose({ language: code })} />
                         <span>${i18n.LANGUAGES[code]}</span></label>`)}</div>
+                    ${i18n.status(language) === 'machine' && html`<p class="fine machine">${t('machine')}</p>
+                        <button type="button" class="secondary in-english" lang="en" onClick=${() => choose({ language: 'en' })}>${i18n.LANGUAGES.en}</button>`}
                 </fieldset>
                 <fieldset>
                     <legend>${t('region')}</legend>
@@ -957,9 +961,9 @@
         const partText = id => i18n.t(`country.${id}.only`, {}, language);
 
         function countryQuestion() {
-            const names = { country: country(suggestion.code), region: country(region) };
+            const names = { country: suggestion.code && country(suggestion.code), region: country(region) };
             return html`<section class="suggest" aria-labelledby="suggest-title">
-                <p id="suggest-title">${suggestion.part ? partText(suggestion.code) : t(suggestion.known ? 'suggestUse' : 'suggestOther', names)}</p>
+                <p id="suggest-title">${suggestion.ask ? t('suggestAsk', names) : suggestion.part ? partText(suggestion.code) : t(suggestion.known ? 'suggestUse' : 'suggestOther', names)}</p>
                 ${loadFailed && html`<p role="alert">${t('loadFailed')}</p>`}
                 <div class="pair">
                     ${suggestion.known
@@ -1080,6 +1084,8 @@
                 <${window.EasyBin.CollectionReminders} language=${language} t=${t} bins=${binsFor(region).filter(bin => bin.kind === 'bin').map(bin => bin.name[language])} />
             </${Dialog}>`}
             ${sheet === 'search' && html`<${Dialog} title=${t('search')} look="at-top" closeLabel=${t('close')} onClose=${() => setSheet(null)}>
+                ${language !== 'en' && window.EasyBin.searchItems?.('battery', { lang: language })[0]?.name === 'battery'
+                    && html`<p class="note">${t('searchEnglish')}</p>`}
                 ${window.EasyBin.ItemSearch
                     ? html`<${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />`
                     : html`<p class="note" role="alert">${t('loadFailed')}</p>`}

@@ -1,6 +1,6 @@
 /** The system instruction: the model says what a thing is, never which bin. */
 (function () {
-    const LANGUAGE_NAMES = { en: 'English', de: 'German', it: 'Italian', pt: 'Brazilian Portuguese' };
+    const LANGUAGE_NAMES = { en: 'English', de: 'German', it: 'Italian', pt: 'Brazilian Portuguese', es: 'Spanish', fr: 'French', nl: 'Dutch' };
 
     function buildPrompt(language) {
         const name = Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language) ? LANGUAGE_NAMES[language] : LANGUAGE_NAMES.en;

@@ -277,5 +277,8 @@
   "phone.mineSaved": "Saved on this device.",
   "phone.mineGone": "Back to the usual bin.",
   "phone.mineNoRule": "Ask locally",
-  "phone.mineUndo": "Reset"
+  "phone.mineUndo": "Reset",
+  "phone.machine": "Machine translated. If something seems wrong, switch to English:",
+  "phone.searchEnglish": "Search only knows English words in this language so far.",
+  "phone.suggestAsk": "Which country are you in? You see these rules: {region}."
 }
