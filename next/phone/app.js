@@ -696,8 +696,11 @@
                 setSheet(name);
             };
             // The item list is large, so it is read the first time someone searches.
-            if (name !== 'search' || window.EasyBin.ItemSearch) return show(false);
-            window.EasyBin.load(SEARCH_FILES).then(() => show(false), () => show(true));
+            if (name !== 'search' || (window.EasyBin.ItemSearch && window.EasyBin.hasSearchNames(language))) return show(false);
+            window.EasyBin.load(SEARCH_FILES)
+                // Without the names of this language the search still works in English.
+                .then(() => window.EasyBin.loadSearchNames(language).catch(() => {}))
+                .then(() => show(false), () => show(true));
         };
 
         const openMine = (of, category) => loadMyBins().then(() => {
