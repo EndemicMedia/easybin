@@ -268,7 +268,7 @@
             <ul class="choices">
                 ${entries.map(entry => html`<li key=${entry.id}>
                     <button type="button" data-item=${entry.id} onClick=${() => onPick(entry)}>
-                        <${Icon} name=${QUICK_ICONS[entry.category] || entry.category}/><span>${entry.names[language][0]}</span>
+                        <${Icon} name=${QUICK_ICONS[entry.category] || entry.category}/><span>${EasyBin.itemWords(entry.id, language).name}</span>
                     </button>
                 </li>`)}
             </ul>
@@ -334,10 +334,10 @@
         const binName = item => (at(item) ? at(item).name : item.bin.ask ? item.bin.name[language] : `${item.bin.name[language]} (${t('notHere')})`);
         const advice = item => {
             const dirt = EasyBin.dirtCheck(item, region);
-            const note = item.note && EasyBin.ITEM_NOTES[item.note];
-            return [dirt && dirt.advice[language], note && note[language]].filter(Boolean);
+            const note = item.names && item.note && EasyBin.itemWords(item.itemId, language).note;
+            return [dirt && dirt.advice[language], note].filter(Boolean);
         };
-        const named = items.map(item => (item.names ? { ...item, name: item.names[language][0] } : item));
+        const named = items.map(item => (item.names ? { ...item, name: EasyBin.itemWords(item.itemId, language).name } : item));
         const [item, ...rest] = named.sort((a, b) => dangerous(b) - dangerous(a));
         const here = at(item);
         const others = rest.filter(dangerous);
@@ -590,6 +590,9 @@
         const limitReached = () => !window.Upgrade.activeKey() && window.DailyLimit.reached(appConfig.FREE_SCANS_PER_DAY);
         const [config, setConfig] = useState(readConfig);
         const [language, setLanguage] = useState(config.language);
+        // The names of the common things in this language; English ones show until they are here, and if they never come.
+        const [, setNamesRead] = useState(0);
+        useEffect(() => { EasyBin.loadSearchNames(language).then(() => setNamesRead(n => n + 1), () => {}); }, [language]);
         const [phase, setPhase] = useState({ name: 'idle' });
         const [hold, setHold] = useState(0);
         // ?setup=1 and a setup link open the operator screen, behind the PIN if there is one.

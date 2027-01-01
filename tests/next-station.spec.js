@@ -1136,3 +1136,13 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080], [1080, 19
         expect(errors).toEqual([]);
     });
 }
+
+test('the common things to tap are named, and warned about, in a language whose names are in search/names', async ({ page }) => {
+    const { errors } = await open(page, { settings: { language: 'es', region: 'es' } });
+    await page.getByRole('button', { name: 'Elegir a mano' }).click();
+    await expect(page.locator('.choices [data-item="battery"]')).toContainText('pila');
+    await page.locator('.choices [data-item="battery"]').click();
+    await expect(station(page)).toContainText('pila');
+    await expect(station(page)).toContainText('Nunca lo deposites en un contenedor doméstico');
+    expect(errors).toEqual([]);
+});

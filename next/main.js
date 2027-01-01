@@ -9,7 +9,7 @@
             'modules/voice.js',
             'modules/collection-reminders.js', 'phone/reminders.js', 'modules/country-from-timezone.js', 'phone/app.js'
         ],
-        station: ['search/items.js', 'modules/voice.js', 'station/quick.js', 'station/presence.js', 'station/app.js']
+        station: ['search/items.js', 'search/search.js', 'modules/voice.js', 'station/quick.js', 'station/presence.js', 'station/app.js']
     };
     const root = document.getElementById('app');
     const now = mode.current();
