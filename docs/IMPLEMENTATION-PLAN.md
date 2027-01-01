@@ -1,83 +1,85 @@
-# EasyBin: implementation plan
+# EasyBin: where the new app stands
 
-## Goal
+State of 1 January 2027, after the last check. The new app is in `next/` and published as a preview at
+<https://endemicmedia.github.io/easybin/next/>. The old app at `/easybin/` is unchanged and stays until the owner decides.
 
-One product, two layouts, one core.
+## What it is
 
-| | **Phone** (Viewfinder) | **Station** (kiosk or desktop at a recycling point) |
+One app, three layouts, one core. Static files, no build step, no CDN (Preact and htm are in `next/vendor/`).
+
+- **Phone and desktop:** one picture, one answer. Search by name works without AI and offline.
+- **Station:** a screen at a recycling point, set up once by an operator. It takes the picture by itself when an item is held still.
+- The layout comes from `?mode=phone|desktop|station`, a saved choice or the device. It never changes silently.
+
+**The AI only says what a thing is; fixed rules per country say which bin.** It answers with
+`{"items":[{name, category, kind, confidence, contaminated, deposit, why}]}`. The 14 categories are in `next/core/packs.js`.
+`kind` is `drink-bottle`, `cleaner`, `aerosol` or empty: cleaner bottles and spray cans count as hazardous waste until somebody says they are empty.
+Rules and their sources are in `next/data/countries/`, the format in `tools/validate-packs.js`.
+
+## Done
+
+- 21 countries. A dangerous thing never gets a household bin unless an official source says so; where no source was found, the answer is "Ask locally".
+- 13 languages for interface, rules and search.
+- "My bins": own rules per town. Batteries, electronics and hazardous waste cannot be moved.
+- With several things in one picture the dangerous one comes first on every screen.
+- History (each answer keeps its country), correction, deposit, sharing, collection reminders, reading aloud, installing.
+- Station: PIN, sends only the part inside the corner marks, buttons for common things without AI, setup link for more screens.
+- Opens from the saved copy in about 0.1 s, also offline or with 3 s delay per request. Content-Security-Policy in the page.
+- Automatic accessibility checks (axe), keyboard tests, 200% and 400% zoom, forced colours, reduced motion.
+- No CO2 figure in the new app: there is no official source per item.
+- Barcode: measured and **not built** (92.6% right, 95% was needed), see `research/barcode-go-no-go.md`.
+- All 17 bugs of the big test round are fixed, except B12 (below).
+
+## Recognition
+
+Final prompt, `deepseek-v4.1-flash`, two runs on the same 59 photos, 118 requests, no errors.
+
+| | Gold set, 33 photos (prompt was tuned on it) | Held-out set, 26 photos (never tuned on) |
 |---|---|---|
-| User | One person, own device | Passers-by; an operator sets it up once |
-| Start | Camera full screen, one shutter button | Idle screen with three-step instructions and live camera |
-| Capture | Tap | Automatic when an item is held still; big button as backup |
-| Answer | Sheet slides up: bin, one or two steps | Whole screen in the bin colour, very large bin name, arrow to the bin; resets after 8 s |
-| Language | Settings, default from the device | Large language buttons always visible |
-| Region and bins | Settings or location | Operator setup: region, which bins exist, their names, colours and left-to-right order |
-| Personal data | History and impact on the device | No history; notice that the picture is sent to an AI service |
-| Extras | Install, history, upgrade | Fullscreen, screen stays on, recovers by itself when offline |
+| Right category | 31 and 32 | 24 and 25 |
+| Right bin, worst to best country | 30 to 33, and 32 to 33 | 25 to 26, both runs |
+| Dangerous thing in a household bin without a question | 0 and 0 | 0 and 0 |
+| Median time | 4.8 s and 4.5 s | 4.9 s and 5.0 s |
 
-The layout is chosen by `?mode=station` or `?mode=phone`; otherwise wide landscape screens are offered station mode in settings. It is never switched silently.
+- 7 gold photos were left out to stay within 120 requests. 18 held-out photos (TACO) were left out because they are not in the repository.
+  An earlier single run with all of them: 42 of 44.
+- One battery was called a fuse in both runs: it is sent to the electronics collection, not to a household bin.
+- **Small numbers.** 0 of 21 dangerous photos per run is not proof of 0%. There are no photos of medicines, vapes, syringes or gas cartridges, and
+  none of the gold photos for food, clothes or "nothing to see" is in the repository.
 
-## Language and region
+## Open
 
-- Language: from the browser, changeable in settings (phone) or on screen (station). en, de, it, pt.
-- Region: guessed from the browser locale; changeable in settings. "Use my location" asks for GPS only when tapped, and finds the country **on the device** from simplified borders, so coordinates are never sent anywhere.
-- The IP lookup (ipapi.co) is removed: it sends the visitor's IP to a third party and is often rate-limited.
+- **Empty cleaner bottles and spray cans.** After "Yes, it is empty" the app names the packaging or recycling bin. The pages quoted in
+  `research/safety-notes.md` do not fully agree: France wants empty chemical containers at the collection point, Belgium keeps those with a hazard
+  symbol out of the PMD bag, the US EPA warns about empty ones. Only Switzerland, Denmark, Ireland and Norway have their own rule, and only for
+  spray cans. Needs a rule per country with a source.
+- **B12:** hazardous waste is "Ask locally" in Belgium, Brazil, England and Singapore. No national source was found.
+- Other "Ask locally" gaps: organic (Australia, Belgium, Spain, Portugal, Singapore), textiles (Belgium, Colombia, Spain, England), wrappers (England, Norway, Portugal).
+- Routes without a source: US wrapper; Brazil carton, textile, wrapper. The app says so in the answer.
+- Scotland, Wales and Northern Ireland have no rules of their own; the app says so and asks. People in other countries without rules see the US rules, also with a notice.
+- The app finds the country by position only where it has borders (US, DE, IT, BR) or the time zone agrees. A phone still set to another time zone must choose by hand.
+- Portuguese is Brazilian, also in Portugal.
+- 50 scans a day per browser is little for a busy station, and all users share one Relay subscription (about 500 requests per 5 hours).
 
-## AI contract (new)
+## Not verified
 
-Today the model picks the bin and writes a free-text material, and the app guesses from that text. New: the model only says **what the thing is**; fixed rules per region say **which bin**.
+- **Real devices:** everything ran in Chromium with a fake camera. No real phone, no Safari or Firefox, no real station camera or light; the automatic picture may need tuning.
+- **People with disabilities:** no test with a screen reader or its users.
+- **Languages:** all except English are machine translations, reviewed by AI only. This includes the safety texts.
+- **Country rules:** read and checked by AI against the pages named, never by a waste authority.
+- **Safety notes of the search:** some rest on a source from one country only (`research/safety-notes.md`).
 
-```json
-{"items":[{"name":"Wine bottle","category":"glass","confidence":0.96,
-           "contaminated":false,"deposit":false,"tip":"Remove the cap."}]}
-```
+## For the owner
 
-`category` is one of: `paper`, `cardboard`, `glass`, `plastic`, `wrapper` (snack bags, foil, film), `metal`, `carton` (drink carton), `organic`, `battery`, `electronics`, `hazardous`, `textile`, `residual`, `unknown`. `name` and `tip` are written in the UI language. An empty hand, a face or a blurred picture is `unknown`.
+1. Try the preview on a real iPhone and a real Android phone, and the station on its real camera.
+2. Have a native speaker read each language, safety texts first, and one screen-reader user try the app.
+3. Decide when the preview replaces the old app.
+4. The AI service can be used by anyone with a script; only Relay or `proxy/` can stop that. A paid plan for stations needs it too.
+5. Choose a licence: the repository has no LICENSE file. 26 test photos stay under CC BY-SA 3.0.
+6. At a station people can be in the picture that is sent. Check whether local law asks for a sign.
 
-Core interface (`next/core/`, plain scripts that also load in Node):
+## Tests
 
-```
-prompt.js    buildPrompt(language) -> string
-parse.js     parseScan(text) -> {items:[{name,category,confidence,contaminated,deposit,tip}]}   // throws on bad input
-packs.js     load(id), list(), CATEGORIES                              // rules from data/countries/<id>.json
-             binFor(item, region) -> {id, name:{en,de,it,pt}, color, textColor, kind:'bin'|'drop', steps:{en,de,it,pt}[], note}
-             binsFor(region) -> [bin]                                  // for station setup
-scan.js      scan(dataUrl, {region, language, endpoint, model, fetchImpl}) -> {items:[item + {bin}]}
-             // errors: ScanError code 'limit'|'busy'|'offline'|'failed'
-geo.js       countryAt(lat, lon) -> 'us'|'de'|'it'|'br'|null
-```
-
-Rules follow official national guidance, with the source URL next to each region. Where towns differ, the answer says so.
-
-## Stack
-
-Preact + htm, vendored into `next/vendor/` (no build step, no CDN). The new app lives in `next/` and is published at `/easybin/next/`. The current app stays at `/easybin/` until the owner approves the swap. Both share the daily-scan counter.
-
-## Quality gates
-
-1. **Unit tests**: every category in every region maps to the expected bin; parser; request shape; error codes; location lookup.
-2. **Gold set**: at least 60 openly licensed photos in `tests/gold/` with source, licence and expected category, checked by eye. `npm run eval` sends them through the real prompt and records each response.
-   - Pass: right **bin** for at least 90% in every region, 100% for batteries (never a household bin), valid JSON for 100%, median answer under 10 s.
-   - A run costs one Relay request per photo. The subscription allows about 500 per 5 hours for everything.
-3. **Browser tests** with a fake camera and mocked AI, phone and station sizes, including auto-capture, reset, offline and limit.
-4. **Visual check**: screenshots of every state, both layouts, light and dark, reviewed one by one.
-5. **Accessibility**: contrast, 44 px targets, keyboard, dialogs close with Escape, no axe violations.
-
-## Phases
-
-| # | Work | Agent |
-|---|---|---|
-| 0 | Fix the live app: hidden start button on phones, footer and status overlap, dark mode, dead buttons, dialogs, limit message, German glass | Sonnet |
-| 1 | Core: rules, prompt, parser, scan client, location | Sonnet |
-| 1 | Gold photo set and labels | Haiku |
-| 2 | Gold-set evaluation, prompt and rule tuning | Sonnet |
-| 3 | Phone layout | Sonnet |
-| 3 | Station layout, auto-capture, operator setup | Sonnet |
-| 4 | Visual and accessibility review, fixes | Sonnet, Haiku |
-| 5 | Preview at `/easybin/next/`; owner tries it on a phone and a monitor; then swap | |
-
-## Open points
-
-- **Station limit.** 50 scans a day per browser is too few for a busy station, and the shared Relay subscription (about 500 per 5 hours) is the real ceiling. A paid station plan needs the Whop check, which is not solved yet.
-- **Real hardware.** Tests use a fake camera. Auto-capture thresholds need tuning on the actual station camera and lighting.
-- **Privacy at a station.** People in front of the camera can be in the picture that is sent. The screen says so; the operator may need a sign, depending on local law.
+`npm test` (rules, parser, words), `npx playwright test` (browser, mocked AI), `npm run eval` (real photos, one request each),
+`node tools/validate-packs.js`, `node next/i18n/check.js`, `node tools/check-translations.js`.
+After a change under `next/` or `src/js/` run `node tools/stamp-sw.js`, or users keep the old files.

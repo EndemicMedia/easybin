@@ -27,3 +27,6 @@ so only the label, id and source are kept (`"committed": false`).
 `results.json`, 2027-01-01, all 44 photos, one request each: right bin 42/44 in us, de, it and br; kind 8/8;
 no dangerous item in a household bin without a question; median 4.2 s.
 The same prompt called the toilet cleaner "plastic" in 4 of 4 tries; `kind` is what kept it out of the household bin.
+
+Two later runs with the final prompt (2027-01-01, only the 26 photos that are here): right category 24 and 25, right bin 25 or 26 of 26
+in each of 21 countries, no dangerous item in a household bin without a question. `opf-batt-2` was called a fuse both times.

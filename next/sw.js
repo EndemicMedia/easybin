@@ -10,7 +10,7 @@
  */
 const PREFIX = 'eb-next-';
 // A hash of all files below, written by tools/stamp-sw.js. Run it after every change to one of them.
-const VERSION = 'shell-132ffb33f3e8';
+const VERSION = 'shell-403cb2d73ea9';
 const CACHE = PREFIX + VERSION;
 
 // Every file the page needs, relative to this one. tests/next-install.spec.js checks index.html against it.

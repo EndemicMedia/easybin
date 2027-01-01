@@ -121,6 +121,7 @@ for (const view of ['phone', 'desktop']) {
             if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-countries.png` });
             await page.keyboard.press('Escape');
             await scan(page);
+            await page.locator('.several .pill', { hasText: 'Bottle' }).click(); // the paint comes first
             await expect(page.locator('.printed')).toHaveText('On the bin: PMD');
             await expect(page.locator('.source a')).toHaveAttribute('href', /^https:/);
             if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-belgium.png` });

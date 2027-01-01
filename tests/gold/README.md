@@ -63,3 +63,5 @@ Downloads were made one batch at a time, slowly, with a generic user agent. Tras
   corrected, so expect less on new photos. `heldout/` has photos it was not
   tuned on: 42/44 in the same four countries.
 - `cardboard-02` shows clear film on cardboard, so its label accepts both.
+- Two later runs (also 2027-01-01, 33 of the 40 photos, to save requests): right category 31 and 32, right bin 30 to 33
+  and 32 to 33 depending on the country. `glass-02` misses in both where bottles have a deposit; its label is a guess.

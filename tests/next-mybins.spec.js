@@ -190,6 +190,7 @@ for (const language of ['en', 'de', 'it', 'pt']) {
             await page.locator('.shutter, .check').click();
             await expect(binName(page)).toBeVisible();
             await look('answer');
+            await page.locator('.several .pill').nth(1).click(); // the battery comes first, and it cannot be moved
             await page.locator('.differs').click();
             await expect(page.locator('.mybins select').first()).toBeVisible();
             await look('mine');

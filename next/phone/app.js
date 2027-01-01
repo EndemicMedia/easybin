@@ -364,7 +364,9 @@
                 const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL, licenseKey: window.Upgrade.activeKey() || undefined });
                 limit.record(); // the service has answered, so a cancelled scan counts too
                 if (settings.cappedUntil) update({ cappedUntil: undefined });
-                const items = answer.items.map(({ bin, ...item }) => item);
+                // Dangerous things first, as at the station and in the history: a battery must not hide behind a milk carton.
+                const risky = ({ bin, ...item }) => isDangerous(item, bin, { region });
+                const items = [...answer.items].sort((a, b) => risky(b) - risky(a)).map(({ bin, ...item }) => item);
                 const known = items.filter(isKnown);
                 let entry = null;
                 const thumb = known.length ? await thumbnail(picture) : '';

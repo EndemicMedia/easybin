@@ -285,11 +285,23 @@ test.describe('answers', () => {
         await open(page);
         await scanOnce(page);
         await expect(page.locator('.several')).toContainText('3 things in this picture');
+        // The dangerous one comes first, wherever the AI has put it; the others keep their order.
+        await expect(page.locator('.several .pill').first()).toHaveText('AA battery');
+        await expect(binName(page)).toHaveText('Battery collection box');
+        await page.locator('.several .pill').nth(1).click();
         await expect(binName(page)).toHaveText('Glass container');
         await page.getByRole('button', { name: 'AA battery' }).click();
         await expect(binName(page)).toHaveText('Battery collection box');
         await expect(page.getByRole('button', { name: 'AA battery' })).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('.answer')).toContainText('Never put it in a household bin.');
+    });
+
+    test('a cleaner bottle or spray can that may not be empty comes before a harmless thing', async ({ page }) => {
+        await mockAI(page, { items: [PLASTIC, item('Deodorant spray', 'metal')] });
+        await open(page);
+        await scanOnce(page);
+        await expect(page.locator('.several .pill').first()).toHaveText('Deodorant spray');
+        await expect(binName(page)).toHaveText('Hazardous waste collection');
     });
 
     test('changing region and language re-renders the shown answer without a new request', async ({ page }) => {
