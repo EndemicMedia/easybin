@@ -125,7 +125,7 @@ describe('what the screens show next to the bin', () => {
     });
 
     test('where deposits are returned', () => {
-        expect(ids.filter(packs.returnsDeposit).sort()).toEqual(['at', 'de', 'nl', 'no', 'pt', 'se', 'sg']);
+        expect(ids.filter(packs.returnsDeposit).sort()).toEqual(['at', 'de', 'dk', 'fi', 'ie', 'kr', 'nl', 'no', 'pt', 'se', 'sg']);
     });
 });
 
@@ -467,8 +467,10 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
     });
 
     test('a drink bottle changes nothing without a bin of its own', () => {
-        expect(all[id].kinds).toBeUndefined();
-        for (const item of combinations.filter(({ kind }) => kind === 'drink-bottle')) {
+        const own = all[id].kinds?.['drink-bottle'];
+        expect(own).toBe({ ch: 'pet', kr: 'clearpet' }[id]);
+        // Only plastic ones have their own bin.
+        for (const item of combinations.filter(({ category, kind }) => kind === 'drink-bottle' && !(own && category === 'plastic'))) {
             expect(packs.binFor(item, id)).toStrictEqual(packs.binFor({ ...item, kind: '' }, id));
             expect(packs.dirtCheck(item, id)).toStrictEqual(packs.dirtCheck({ ...item, kind: '' }, id));
         }

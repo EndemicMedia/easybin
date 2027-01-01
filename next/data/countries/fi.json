@@ -1,0 +1,400 @@
+{
+  "id": "fi",
+  "version": 1,
+  "level": "B",
+  "checked": "2027-01-01",
+  "localLanguages": [
+    "fi",
+    "sv"
+  ],
+  "timeZones": [
+    "Europe/Helsinki"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://kierratys.info/paperi",
+      "publisher": "kierratys.info",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/kartonkipakkausten-lajitteluohjeet/",
+      "publisher": "Suomen Pakkauskierrätys RINKI Oy",
+      "supports": [
+        "cardboard",
+        "carton"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/lasipakkausten-lajitteluohjeet/",
+      "publisher": "Suomen Pakkauskierrätys RINKI Oy",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/muovipakkausten-lajitteluohjeet/",
+      "publisher": "Suomen Pakkauskierrätys RINKI Oy",
+      "supports": [
+        "plastic",
+        "wrapper",
+        "deposit"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/metallin-lajitteluohjeet/",
+      "publisher": "Suomen Pakkauskierrätys RINKI Oy",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://kierratys.info/biojaete",
+      "publisher": "kierratys.info",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://kierratys.info/paristot",
+      "publisher": "kierratys.info",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://www.suomi.fi/kansalaiselle/asuminen-ja-rakentaminen/rakentaminen-ja-kiinteistot/opas/rakentaminen-ja-jatehuolto/jatehuolto1",
+      "publisher": "suomi.fi",
+      "supports": [
+        "electronics",
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://kierratys.info/tekstiili",
+      "publisher": "kierratys.info",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://kierratys.info/sekajate",
+      "publisher": "kierratys.info",
+      "supports": [
+        "residual",
+        "chip-bag"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "paperi",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paper",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Paperi"
+      }
+    },
+    {
+      "id": "kartonki",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.cardboard",
+      "steps": [
+        "step.empty",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Kartonkipakkaukset",
+        "sv": "Kartongförpackningar"
+      }
+    },
+    {
+      "id": "lasi",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.glass",
+      "steps": [
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Lasipakkaukset",
+        "sv": "Glasförpackningar"
+      }
+    },
+    {
+      "id": "muovi",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.plastic",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Muovipakkaukset",
+        "sv": "Plastförpackningar"
+      }
+    },
+    {
+      "id": "metalli",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.metal",
+      "steps": [
+        "step.empty"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Metalli",
+        "sv": "Metall"
+      }
+    },
+    {
+      "id": "bio",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.organic",
+      "steps": [
+        "step.fi.bioBag"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Biojäte"
+      }
+    },
+    {
+      "id": "seka",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Sekajäte"
+      }
+    },
+    {
+      "id": "paristo",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryShop",
+        "step.tapeTerminals"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Paristot ja akut"
+      }
+    },
+    {
+      "id": "sahko",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Sähkölaitteet"
+      }
+    },
+    {
+      "id": "vaarallinen",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Vaarallinen jäte"
+      }
+    },
+    {
+      "id": "tekstiili",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Tekstiili"
+      }
+    },
+    {
+      "id": "pantti",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "fi": "Pantti"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "paperi",
+    "cardboard": "kartonki",
+    "glass": "lasi",
+    "plastic": "muovi",
+    "wrapper": "muovi",
+    "metal": "metalli",
+    "carton": "kartonki",
+    "organic": "bio",
+    "battery": "paristo",
+    "electronics": "sahko",
+    "hazardous": "vaarallinen",
+    "textile": "tekstiili",
+    "residual": "seka"
+  },
+  "soiled": {
+    "paper": "seka",
+    "cardboard": "seka",
+    "glass": "seka",
+    "plastic": "seka",
+    "metal": "seka",
+    "carton": "seka",
+    "textile": "seka"
+  },
+  "deposit": {
+    "categories": [
+      "glass",
+      "plastic",
+      "metal"
+    ],
+    "bin": "pantti"
+  },
+  "exceptions": {
+    "chip-bag": "seka"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "notes": [
+    {
+      "when": "wrapper",
+      "text": "step.fi.foilBags"
+    }
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "secondary",
+      "quote": "Keräyspaperia kerätään yleisesti suuremmilla kiinteistöillä."
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "pahvilaatikot"
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "kotitalouden tyhjät lasipakkaukset, joista on poistettu korkit ja kannet"
+    },
+    "plastic": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "muut kotitalouden muovipakkaukset, -pullot ja -purkit"
+    },
+    "wrapper": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "muovikassit, -pussit ja -kääreet"
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "kotitalouden tyhjät metallipakkaukset sekä pienmetallin"
+    },
+    "carton": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "kartonkiset nestepakkaukset"
+    },
+    "organic": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "Biojätteet lajitellaan lämpöeristettyyn ja haittaeläimiltä suojattuun kompostoriin tai kiinteistön biojäteastiaan."
+    },
+    "battery": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "Pääsääntöisesti paristot ja pienakut voi palauttaa maksutta ja ilman uuden tuotteen ostopakkoa paristoja ja akkuja myyviin kauppoihin ja kioskeihin."
+    },
+    "electronics": {
+      "source": "s8",
+      "kind": "official",
+      "quote": "Pieniä sähkölaitteita voi viedä niitä myyviin liikkeisiin"
+    },
+    "hazardous": {
+      "source": "s8",
+      "kind": "official",
+      "quote": "Maalit, liimat, lakat yms. vaaralliset kemikaalit voit viedä kuntasi vastaanottopisteisiin."
+    },
+    "textile": {
+      "source": "s9",
+      "kind": "secondary",
+      "quote": "Tuo käyttökelpoiset, ehjät ja siistit vaatteet, jalkineet ja asusteet puhtaina pussiin pakattuna."
+    },
+    "residual": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "Sekajätettä kerätään yleensä kiinteistökohtaisesti."
+    },
+    "chip-bag": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "alumiinipinnoitetut muovit, kuten sipsipussit, kahvipaketit"
+    },
+    "deposit": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Palauta pantilliset muovipullot kaupan palautusautomaattiin."
+    }
+  }
+}

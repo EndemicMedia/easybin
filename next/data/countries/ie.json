@@ -1,0 +1,414 @@
+{
+  "id": "ie",
+  "version": 1,
+  "level": "B",
+  "checked": "2027-01-01",
+  "localLanguages": [
+    "en",
+    "ga"
+  ],
+  "timeZones": [
+    "Europe/Dublin"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/paper/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "paper"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/cardboard-packaging/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/glass-bottles-jars/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/plastic-tubs-trays/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/crisp-packet/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-tins-drink-cans/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/cartons-tetra-pak-or-similar/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-waste/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "organic",
+        "color"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/batteries/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/electrical-items/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/chemicals/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s12",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/clothing-textiles/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s13",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/nappies-disposable/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "residual"
+      ]
+    },
+    {
+      "id": "s14",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/aerosols/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "empty-spray-can",
+        "empty-cream-can"
+      ]
+    },
+    {
+      "id": "s15",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "pizza-box",
+        "greasy-pizza-box"
+      ]
+    },
+    {
+      "id": "s16",
+      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/plastic-bottles/",
+      "publisher": "MyWaste (Irish waste authorities)",
+      "supports": [
+        "deposit"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "recycling",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.recycling",
+      "steps": [
+        "step.ie.loose",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Recycling bin"
+      }
+    },
+    {
+      "id": "bottlebank",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.ie.bottleBank",
+      "steps": [
+        "step.bottlesOnly",
+        "step.glassColours"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Bottle bank"
+      }
+    },
+    {
+      "id": "brown",
+      "kind": "bin",
+      "color": "brown",
+      "colorSource": "s8",
+      "concept": "bin.ie.brown",
+      "steps": [
+        "step.ie.brown"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Brown bin"
+      }
+    },
+    {
+      "id": "general",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.ie.general",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "en": "General waste bin"
+      }
+    },
+    {
+      "id": "battery",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "weee",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "en": "WEEE"
+      }
+    },
+    {
+      "id": "hazardous",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.ie.civic",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Civic Amenity Site"
+      }
+    },
+    {
+      "id": "clothing",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Clothing bank"
+      }
+    },
+    {
+      "id": "return",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop",
+        "step.doNotCrush"
+      ],
+      "note": null,
+      "printed": {
+        "en": "Re-turn"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "recycling",
+    "cardboard": "recycling",
+    "glass": "bottlebank",
+    "plastic": "recycling",
+    "wrapper": "recycling",
+    "metal": "recycling",
+    "carton": "recycling",
+    "organic": "brown",
+    "battery": "battery",
+    "electronics": "weee",
+    "hazardous": "hazardous",
+    "textile": "clothing",
+    "residual": "general"
+  },
+  "soiled": {
+    "paper": "general",
+    "cardboard": "general",
+    "glass": "general",
+    "plastic": "general",
+    "metal": "general",
+    "carton": "general"
+  },
+  "deposit": {
+    "categories": [
+      "plastic",
+      "metal"
+    ],
+    "bin": "return"
+  },
+  "exceptions": {
+    "empty-spray-can": "hazardous",
+    "empty-cream-can": "hazardous",
+    "pizza-box": "recycling",
+    "greasy-pizza-box": "brown"
+  },
+  "varies": [
+    "glass",
+    "organic"
+  ],
+  "notes": [
+    {
+      "when": "metal",
+      "text": "step.noSprayCans"
+    },
+    {
+      "when": "pizza-box",
+      "text": "step.ie.pizzaBox"
+    }
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "This should be placed in the household recycling bin."
+    },
+    "cardboard": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "This should be placed in the household recycling bin"
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "All clear glass, green and brown glass should be placed into glass recycling containers at your local bring bank."
+    },
+    "plastic": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "This should be placed in the household recycling bin."
+    },
+    "wrapper": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "This item is categorised as a soft plastic and can be placed in your recycle bin."
+    },
+    "metal": {
+      "source": "s6",
+      "kind": "official",
+      "quote": "These should be placed in the household recycling bin."
+    },
+    "carton": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "Cartons [Tetra Pak or similar] should be placed in the household recycling bin."
+    },
+    "organic": {
+      "source": "s8",
+      "kind": "official",
+      "quote": "This should be placed in the food waste recycling bin."
+    },
+    "battery": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "Batteries should be brought to a Civic Amenity Site or lots of shops and supermarkets who sell batteries will have a collection point"
+    },
+    "electronics": {
+      "source": "s10",
+      "kind": "official",
+      "quote": "This should be brought to a WEEE dropoff recycling point or Civic Amenity Site"
+    },
+    "hazardous": {
+      "source": "s11",
+      "kind": "official",
+      "quote": "This material should not be placed in your household bins."
+    },
+    "textile": {
+      "source": "s12",
+      "kind": "official",
+      "quote": "Clothing and textiles should be placed in a clothing bank."
+    },
+    "residual": {
+      "source": "s13",
+      "kind": "official",
+      "quote": "When soiled, disposable nappies should be placed in the general waste bin."
+    },
+    "empty-spray-can": {
+      "source": "s14",
+      "kind": "official",
+      "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin"
+    },
+    "empty-cream-can": {
+      "source": "s14",
+      "kind": "official",
+      "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin"
+    },
+    "pizza-box": {
+      "source": "s15",
+      "kind": "official",
+      "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin."
+    },
+    "greasy-pizza-box": {
+      "source": "s15",
+      "kind": "official",
+      "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin."
+    },
+    "deposit": {
+      "source": "s16",
+      "kind": "official",
+      "quote": "This should be returned through participating retail outlets."
+    }
+  }
+}

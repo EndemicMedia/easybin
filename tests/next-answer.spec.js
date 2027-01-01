@@ -89,7 +89,7 @@ for (const view of ['phone', 'desktop']) {
         test('a new country: chosen by hand, printed bin names, sources, and "ask locally" where there is no rule', async ({ page }) => {
             await open(page, view, { items: [item('Bottle', 'plastic'), item('Paint', 'hazardous'), item('Vase', 'residual')] });
             await page.locator('.chip.settings').click();
-            await expect(page.locator('input[name="region"]')).toHaveCount(16);
+            await expect(page.locator('input[name="region"]')).toHaveCount(21);
             await page.getByRole('radio', { name: 'Belgium' }).check();
             await expect(page.locator('.trust')).toContainText('Rules may differ by town. Checked');
             if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-countries.png` });

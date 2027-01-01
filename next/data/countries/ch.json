@@ -1,0 +1,438 @@
+{
+  "id": "ch",
+  "version": 1,
+  "level": "B",
+  "checked": "2027-01-01",
+  "localLanguages": [
+    "de",
+    "fr",
+    "it"
+  ],
+  "timeZones": [
+    "Europe/Zurich"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://www.bafu.admin.ch/de/papier-und-karton",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "paper",
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/glas",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "glass"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.bafu.admin.ch/de/kunststoffe",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/plastik-verpackungen",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/getraenkekarton",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/gruengut",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://www.bafu.admin.ch/de/batterien",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.bafu.admin.ch/de/elektrische-und-elektronische-geraete",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://www.bafu.admin.ch/de/pflichten-der-haushalte",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/textilien",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s12",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/papier-und-karton",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "residual"
+      ]
+    },
+    {
+      "id": "s13",
+      "url": "https://www.bafu.admin.ch/de/pet-getraenkeflaschen",
+      "publisher": "Bundesamt für Umwelt BAFU",
+      "supports": [
+        "drink-bottle"
+      ]
+    },
+    {
+      "id": "s14",
+      "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
+      "publisher": "Swiss Recycle",
+      "supports": [
+        "empty-spray-can",
+        "empty-cream-can"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "papier",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paper",
+      "steps": [
+        "step.flatten",
+        "step.ch.bundle"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Papier",
+        "fr": "Papier",
+        "it": "Carta"
+      }
+    },
+    {
+      "id": "karton",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.cardboard",
+      "steps": [
+        "step.flatten",
+        "step.ch.bundle"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Karton",
+        "fr": "Carton",
+        "it": "Cartone"
+      }
+    },
+    {
+      "id": "glas",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.glassContainer",
+      "steps": [
+        "step.glassColours",
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Glas",
+        "fr": "Verre",
+        "it": "Vetro"
+      }
+    },
+    {
+      "id": "pet",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.petBottles",
+      "steps": [
+        "step.squashCap",
+        "step.ch.petOnly"
+      ],
+      "note": null,
+      "printed": {
+        "de": "PET-Getränkeflaschen",
+        "fr": "Bouteilles à boissons en PET",
+        "it": "Bottiglie per bevande in PET"
+      }
+    },
+    {
+      "id": "sammelsack",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.ch.plasticBag",
+      "steps": [
+        "step.ch.plasticBag",
+        "step.emptyNoWash"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Plastik-Verpackungen und Getränkekartons"
+      }
+    },
+    {
+      "id": "metall",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.metal",
+      "steps": [
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Aluminium / Weiss- und Stahlblech"
+      }
+    },
+    {
+      "id": "gruengut",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.organic",
+      "steps": [
+        "step.ch.organic"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Grüngut"
+      }
+    },
+    {
+      "id": "kehricht",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.residual",
+      "steps": [
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Kehricht",
+        "fr": "Ordures ménagères",
+        "it": "Rifiuti domestici"
+      }
+    },
+    {
+      "id": "batterie",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryShop",
+        "step.tapeTerminals"
+      ],
+      "note": null
+    },
+    {
+      "id": "elektro",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.electronicsPoint",
+        "step.wipeData"
+      ],
+      "note": null
+    },
+    {
+      "id": "sonderabfall",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Sonderabfall",
+        "fr": "Déchets spéciaux",
+        "it": "Rifiuti speciali"
+      }
+    },
+    {
+      "id": "textil",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "de": "Textilien",
+        "fr": "Textiles et chaussures",
+        "it": "Tessili e scarpe"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "papier",
+    "cardboard": "karton",
+    "glass": "glas",
+    "plastic": "sammelsack",
+    "wrapper": "sammelsack",
+    "metal": "metall",
+    "carton": "sammelsack",
+    "organic": "gruengut",
+    "battery": "batterie",
+    "electronics": "elektro",
+    "hazardous": "sonderabfall",
+    "textile": "textil",
+    "residual": "kehricht"
+  },
+  "soiled": {
+    "paper": "kehricht",
+    "cardboard": "kehricht",
+    "glass": "kehricht",
+    "plastic": "kehricht",
+    "metal": "kehricht",
+    "carton": "kehricht",
+    "textile": "kehricht"
+  },
+  "exceptions": {
+    "empty-spray-can": "sonderabfall",
+    "empty-cream-can": "sonderabfall"
+  },
+  "kinds": {
+    "drink-bottle": "pet"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "notes": [
+    {
+      "when": "metal",
+      "text": "step.noSprayCans"
+    }
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Weit verbreitet ist die Sammlung am Strassenrand an vorgegebenen Tagen (Holsystem)."
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Die separate Sammlung von Altpapier/-karton wird in der Schweiz seit Jahrzehnten betrieben"
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "secondary",
+      "quote": "Konsument:innen können in der Schweiz an über 22'000 nach Farben getrennten Glascontainern Altglas entsorgen."
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "So besteht beispielsweise in vielen Regionen der Schweiz bereits die Möglichkeit, Haushaltsverpackungen aus Kunststoff separat zu sammeln."
+    },
+    "wrapper": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "Beutel: z.B. von Aufbackbrot, Flüssigseife, Kaffee, Nüssen, Pommes Chips, Reis, Teigwaren und Toast"
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Oft werden im gleichen Container neben Aluminium auch Stahlblechverpackungen wie zum Beispiel Konservendosen gesammelt."
+    },
+    "carton": {
+      "source": "s6",
+      "kind": "secondary",
+      "quote": "Getränkekartons können in vielen Regionen gemeinsam mit Plastik-Verpackungen in Recyclingsäcken (z.B. dem RecyBag) gesammelt werden."
+    },
+    "organic": {
+      "source": "s7",
+      "kind": "secondary",
+      "quote": "Der Grünabfall wird schweizweit gesammelt und abgeführt."
+    },
+    "battery": {
+      "source": "s8",
+      "kind": "official",
+      "quote": "Batterien kann man überall dort kostenlos zurückgeben, wo man sie erwerben kann – unabhängig von einem Kauf."
+    },
+    "electronics": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "Elektrische und elektronische Geräte gehören nicht in den Kehrichtsack."
+    },
+    "hazardous": {
+      "source": "s10",
+      "kind": "official",
+      "quote": "Haushalte dürfen Sonderabfälle nur an folgende Stellen übergeben:"
+    },
+    "textile": {
+      "source": "s11",
+      "kind": "secondary",
+      "quote": "Gebrauchte Textilien werden in Containern oder Textilfachgeschäften gesammelt."
+    },
+    "residual": {
+      "source": "s12",
+      "kind": "secondary",
+      "quote": "Backpapier (⇒ Kehricht)"
+    },
+    "drink-bottle": {
+      "source": "s13",
+      "kind": "official",
+      "quote": "Nur für PET-Getränkeflaschen gibt es ein Recycling-System."
+    },
+    "empty-spray-can": {
+      "source": "s14",
+      "kind": "secondary",
+      "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden."
+    },
+    "empty-cream-can": {
+      "source": "s14",
+      "kind": "secondary",
+      "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden."
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "id": "kr",
+  "version": 1,
+  "level": "B",
+  "checked": "2027-01-01",
+  "localLanguages": [
+    "ko"
+  ],
+  "timeZones": [
+    "Asia/Seoul"
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110101",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "paper",
+        "cardboard"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110107",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "glass",
+        "deposit"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110104",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "plastic"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110105",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "wrapper"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110108",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "metal"
+      ]
+    },
+    {
+      "id": "s6",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110102",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "carton"
+      ]
+    },
+    {
+      "id": "s7",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "organic"
+      ]
+    },
+    {
+      "id": "s8",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110110",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "battery"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110112",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "s10",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1107",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "hazardous"
+      ]
+    },
+    {
+      "id": "s11",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110109",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "textile"
+      ]
+    },
+    {
+      "id": "s12",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1103",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "residual"
+      ]
+    },
+    {
+      "id": "s13",
+      "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110103",
+      "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
+      "supports": [
+        "drink-bottle"
+      ]
+    }
+  ],
+  "bins": [
+    {
+      "id": "paper",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.paper",
+      "steps": [
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "종이"
+      }
+    },
+    {
+      "id": "cardboard",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.cardboard",
+      "steps": [
+        "step.removeTape",
+        "step.flatten"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "골판지"
+      }
+    },
+    {
+      "id": "carton",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.carton",
+      "steps": [
+        "step.rinse",
+        "step.kr.carton"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "종이팩"
+      }
+    },
+    {
+      "id": "glass",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.glass",
+      "steps": [
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "유리병"
+      }
+    },
+    {
+      "id": "clearpet",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.kr.clearPet",
+      "steps": [
+        "step.kr.clearOnly",
+        "step.rinse",
+        "step.squashCap"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "무색페트병"
+      }
+    },
+    {
+      "id": "plastic",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.plastic",
+      "steps": [
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "플라스틱"
+      }
+    },
+    {
+      "id": "vinyl",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.wrapper",
+      "steps": [
+        "step.kr.clearBag"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "비닐"
+      }
+    },
+    {
+      "id": "metal",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.metal",
+      "steps": [
+        "step.rinse"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "금속캔"
+      }
+    },
+    {
+      "id": "food",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.kr.food",
+      "steps": [
+        "step.kr.food"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "음식물류폐기물"
+      }
+    },
+    {
+      "id": "general",
+      "kind": "bin",
+      "color": null,
+      "concept": "bin.kr.general",
+      "steps": [
+        "step.kr.paidBag",
+        "step.wrapSharp"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "종량제봉투"
+      }
+    },
+    {
+      "id": "battery",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.battery",
+      "steps": [
+        "step.neverHousehold",
+        "step.batteryPoint",
+        "step.tapeTerminals"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "전지 전용수거함"
+      }
+    },
+    {
+      "id": "electronics",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.kr.electronics",
+        "step.wipeData"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "폐가전 전용수거함"
+      }
+    },
+    {
+      "id": "hazardous",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.kr.hazardous",
+        "step.keepClosed"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "생활계 유해폐기물 전용수거함"
+      }
+    },
+    {
+      "id": "clothes",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.textile",
+      "steps": [
+        "step.donateClean"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "의류수거함"
+      }
+    },
+    {
+      "id": "deposit",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.deposit",
+      "steps": [
+        "step.returnToShop"
+      ],
+      "note": null,
+      "printed": {
+        "ko": "빈용기 반환수집소"
+      }
+    }
+  ],
+  "routes": {
+    "paper": "paper",
+    "cardboard": "cardboard",
+    "glass": "glass",
+    "plastic": "plastic",
+    "wrapper": "vinyl",
+    "metal": "metal",
+    "carton": "carton",
+    "organic": "food",
+    "battery": "battery",
+    "electronics": "electronics",
+    "hazardous": "hazardous",
+    "textile": "clothes",
+    "residual": "general"
+  },
+  "soiled": {
+    "paper": "general",
+    "cardboard": "general",
+    "glass": "general",
+    "plastic": "general",
+    "metal": "general",
+    "carton": "general",
+    "textile": "general"
+  },
+  "deposit": {
+    "categories": [
+      "glass"
+    ],
+    "bin": "deposit"
+  },
+  "kinds": {
+    "drink-bottle": "clearpet"
+  },
+  "varies": [
+    "paper",
+    "cardboard",
+    "glass",
+    "plastic",
+    "wrapper",
+    "metal",
+    "carton",
+    "organic",
+    "textile",
+    "residual"
+  ],
+  "evidence": {
+    "paper": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "종이는 골판지, 기타 종이로 구분하여 배출"
+    },
+    "cardboard": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "테이프, 송장, 철핀, 알루미늄박을 제거하고 접어서 배출"
+    },
+    "glass": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "유리병 수거함에 배출하고 수거함이 없는 경우 재활용폐기물로 통합배출"
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "PET, PP, PE, PS 등 재질 구분 없이 배출(선별업체에서 선별)"
+    },
+    "wrapper": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "이물질과 내용물을 제거하고 흩날리지 않도록 투명비닐봉투에 모아서 배출"
+    },
+    "metal": {
+      "source": "s5",
+      "kind": "official",
+      "quote": "금속캔, 기타캔류, 고철은 모두 금속캔 또는 고철 수거함에 함께 배출"
+    },
+    "carton": {
+      "source": "s6",
+      "kind": "official",
+      "quote": "일반팩과 멸균팩은 구분 없이 배출(재활용업체에서 선별 분리)"
+    },
+    "organic": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "수분을 줄이고 이물질을 제거한 후 음식물종량제 방식으로 배출"
+    },
+    "battery": {
+      "source": "s8",
+      "kind": "official",
+      "quote": "전지는 전용수거함에 배출하거나 전자제품 대리점 등 역회수루트를 통하여 배출"
+    },
+    "electronics": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "소형전기전자제품은 전용수거함에 배출하는 등 지자체에서 정하는 방법에 따라 배출"
+    },
+    "hazardous": {
+      "source": "s10",
+      "kind": "official",
+      "quote": "생활계 유해폐기물 전용수거함에 배출"
+    },
+    "textile": {
+      "source": "s11",
+      "kind": "official",
+      "quote": "의류는 다른 사람이 다시 재사용하기 때문에 깨끗한 상태로 의류수거함에 배출"
+    },
+    "residual": {
+      "source": "s12",
+      "kind": "official",
+      "quote": "재활용가능한 것을 최대한 분리한 후 일반가연성종량제봉투에 담아 배출"
+    },
+    "drink-bottle": {
+      "source": "s13",
+      "kind": "official",
+      "quote": "라벨과 내용물을 제거하고 물로 헹군 후 압착하여 뚜껑을 닫아 배출"
+    },
+    "deposit": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "빈용기반환 수집소 또는 무인회수기에 반환하여 보증금 환급"
+    }
+  }
+}

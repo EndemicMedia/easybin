@@ -227,7 +227,7 @@ test.describe('list of countries', () => {
         await openSettings(page);
         const before = await shown(page);
         expect(before.slice(0, 2)).toEqual(['se', 'au']);
-        expect(before).toHaveLength(16);
+        expect(before).toHaveLength(21);
         await page.getByRole('radio', { name: 'Sweden' }).focus();
         await page.keyboard.press('ArrowDown');
         await expect(page.getByRole('radio', { name: 'Australia' })).toBeChecked();

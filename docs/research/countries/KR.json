@@ -1,241 +1,259 @@
 {
-  "code": "KR",
-  "name_en": "South Korea",
-  "languages": [
-    "ko"
-  ],
-  "checked": "2026-12-31",
-  "varies_by_municipality": true,
-  "bins": [
-    {
-      "id": "paper",
-      "name_local": "종이류",
-      "name_en": "Paper",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "cardboard",
-      "name_local": "골판지류",
-      "name_en": "Corrugated cardboard",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "carton",
-      "name_local": "종이팩 전용수거함",
-      "name_en": "Carton collection box",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": true
-    },
-    {
-      "id": "glass",
-      "name_local": "유리병",
-      "name_en": "Glass bottles",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "clearpet",
-      "name_local": "무색페트병",
-      "name_en": "Clear PET bottles",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "plastic",
-      "name_local": "플라스틱 용기·트레이류",
-      "name_en": "Plastic containers and trays",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "vinyl",
-      "name_local": "비닐류",
-      "name_en": "Vinyl (film) packaging",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "can",
-      "name_local": "금속캔",
-      "name_en": "Metal cans",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "food",
-      "name_local": "음식물류 폐기물",
-      "name_en": "Food waste",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": false
-    },
-    {
-      "id": "general",
-      "name_local": "종량제봉투",
-      "name_en": "Volume-rate general waste bag",
-      "color": null,
-      "kind": "bin",
-      "name_local_seen_in_source": true
-    },
-    {
-      "id": "battery",
-      "name_local": "전지수거함",
-      "name_en": "Battery collection box",
-      "color": null,
-      "kind": "drop",
-      "name_local_seen_in_source": true
-    },
-    {
-      "id": "electronics",
-      "name_local": "소형 전기·전자제품 전용수거함",
-      "name_en": "Small electronics collection box",
-      "color": null,
-      "kind": "drop",
-      "name_local_seen_in_source": true
-    },
-    {
-      "id": "hazardous",
-      "name_local": "생활계 유해폐기물 전용수거함",
-      "name_en": "Household hazardous waste box",
-      "color": null,
-      "kind": "drop",
-      "name_local_seen_in_source": true
-    },
-    {
-      "id": "clothes",
-      "name_local": "폐의류 전용수거함",
-      "name_en": "Used clothing box",
-      "color": null,
-      "kind": "drop",
-      "name_local_seen_in_source": true
-    }
-  ],
-  "routes": {
-    "paper": {
-      "bin": "paper",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Receipts, photo paper, parchment and foil composites are not paper.",
-      "quote": "물기에 젖지 않도록 하고, 크기별로 반듯하게 펴서 차곡차곡 쌓은 후 묶어서 배출",
-      "checked": "2026-12-31"
-    },
-    "cardboard": {
-      "bin": "cardboard",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Remove tape and staples, fold; keep separate from other paper. Foil/vinyl-lined boxes excluded.",
-      "quote": "비닐코팅 부분, 상자에 붙어있는 테이프·철핀, 알루미늄박 등을 제거하고 접어서 배출",
-      "checked": "2026-12-31"
-    },
-    "glass": {
-      "bin": "glass",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Empty and rinse. Broken glass: wrap, general bag. Heat-resistant glass and ceramics are not accepted.",
-      "quote": "내용물을 비우고 물로 헹구는 등 이물질을 제거하여 배출 유리병이 깨지지 않도록 주의하여 배출",
-      "checked": "2026-12-31"
-    },
-    "plastic": {
-      "bin": "plastic",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Clear PET water/drink bottles are separate (bin \"clearpet\"): remove label, crush, close cap.",
-      "quote": "·PVC, PE, PP, PS, PSP 재질 등의 용기·트레이류",
-      "checked": "2026-12-31"
-    },
-    "wrapper": {
-      "bin": "vinyl",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "All vinyl packaging, including small film too small to carry a mark. Must be clean; foil-lined film is not mentioned explicitly.",
-      "quote": "·비닐포장재, 1회용비닐봉투",
-      "checked": "2026-12-31"
-    },
-    "metal": {
-      "bin": "can",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Empty and rinse. Aluminium foil goes by local rule, usually the general bag.",
-      "quote": "·음료·주류캔, 식료품캔",
-      "checked": "2026-12-31"
-    },
-    "carton": {
-      "bin": "carton",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Without a carton box, bundle and put with paper. From 1 Jan 2027 large apartment complexes must collect cartons separately (seen only in a news search result).",
-      "quote": "다른 종이류와 혼합되지 않게 종이팩 전용수거함에 배출",
-      "checked": "2026-12-31"
-    },
-    "organic": {
-      "bin": "food",
-      "evidence": "official",
-      "source": "https://www.mcst.go.kr/english/policy/kocis/newsView.jsp?pSeq=265",
-      "note": "Government (KOCIS) article: separation is mandatory. Container or bag type and what counts as food waste vary by municipality.",
-      "quote": "Two decades ago, Korea banned food waste in landfills and mandated its separation from other recyclables.",
-      "checked": "2026-12-31"
-    },
-    "battery": {
-      "bin": "battery",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Insulate exposed terminals. Built-in batteries: hand in the whole device.",
-      "quote": "전지수거함에 배출하거나 전자제품 대리점 및 시계점 등 역회수 경로를 통하여 배출",
-      "checked": "2026-12-31"
-    },
-    "electronics": {
-      "bin": "electronics",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Small items only; large appliances use free doorstep collection or retailer take-back.",
-      "quote": "소형전기·전자제품은 전용수거함에 배출하고",
-      "checked": "2026-12-31"
-    },
-    "hazardous": {
-      "bin": "hazardous",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Page says this for cans with paint/polish/adhesive residue; municipal method may apply. Medicines not covered here.",
-      "quote": "생활계 유해폐기물 전용수거함에 배출하거나 지자체가 정하는 방법에 따라 배출",
-      "checked": "2026-12-31"
-    },
-    "textile": {
-      "bin": "clothes",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "Reusable clothes only; bedding, dolls, worn-out or soiled items go in the general bag or bulky waste.",
-      "quote": "지자체 또는 민간 재활용사업자가 비치한 폐의류 전용수거함에 배출하거나",
-      "checked": "2026-12-31"
-    },
-    "residual": {
-      "bin": "general",
-      "evidence": "official",
-      "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-      "note": "The quote shows non-recyclables going in the volume-rate bag per local ordinance.",
-      "quote": "종량제봉투, 특수규격마대 또는 대형폐기물 처리 등 지자체 조례에 따라 배출",
-      "checked": "2026-12-31"
-    }
+ "code": "KR",
+ "name_en": "South Korea",
+ "languages": [
+  "ko"
+ ],
+ "checked": "2027-01-01",
+ "varies_by_municipality": true,
+ "bins": [
+  {
+   "id": "paper",
+   "name_local": "종이",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
   },
-  "deposit": {
-    "exists": true,
-    "bin": null,
-    "applies_to": [
-      "glass"
-    ],
-    "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1452/2-1-2-9/parsed/content.view.html",
-    "note": "Return marked soju/beer bottles to shops.",
-    "quote": "소주, 맥주 등 빈용기보증금 대상 유리병은 소매점 등으로 반납하여 보증금 환급",
-    "evidence": "official"
+  {
+   "id": "cardboard",
+   "name_local": "골판지",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
   },
-  "varies_note": "Categories follow a national guideline, but containers, bag designs, collection days, food-waste method and what goes in volume-rate bags are set by local ordinance."
+  {
+   "id": "carton",
+   "name_local": "종이팩",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "glass",
+   "name_local": "유리병",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "clearpet",
+   "name_local": "무색페트병",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "plastic",
+   "name_local": "플라스틱",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "vinyl",
+   "name_local": "비닐",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "metal",
+   "name_local": "금속캔",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "food",
+   "name_local": "음식물류폐기물",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "general",
+   "name_local": "종량제봉투",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
+  {
+   "id": "battery",
+   "name_local": "전지 전용수거함",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "electronics",
+   "name_local": "폐가전 전용수거함",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "hazardous",
+   "name_local": "생활계 유해폐기물 전용수거함",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "clothes",
+   "name_local": "의류수거함",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  },
+  {
+   "id": "deposit",
+   "name_local": "빈용기 반환수집소",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "drop"
+  }
+ ],
+ "routes": {
+  "paper": {
+   "bin": "paper",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110101",
+   "quote": "종이는 골판지, 기타 종이로 구분하여 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "cardboard": {
+   "bin": "cardboard",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110101",
+   "quote": "테이프, 송장, 철핀, 알루미늄박을 제거하고 접어서 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "glass": {
+   "bin": "glass",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110107",
+   "quote": "유리병 수거함에 배출하고 수거함이 없는 경우 재활용폐기물로 통합배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "plastic": {
+   "bin": "plastic",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110104",
+   "quote": "PET, PP, PE, PS 등 재질 구분 없이 배출(선별업체에서 선별)",
+   "checked": "2027-01-01",
+   "note": "Coloured PET bottles and PET food containers go here too (same page)."
+  },
+  "wrapper": {
+   "bin": "vinyl",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110105",
+   "quote": "이물질과 내용물을 제거하고 흩날리지 않도록 투명비닐봉투에 모아서 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "metal": {
+   "bin": "metal",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110108",
+   "quote": "금속캔, 기타캔류, 고철은 모두 금속캔 또는 고철 수거함에 함께 배출",
+   "checked": "2027-01-01",
+   "note": "Spray and gas cans are accepted once the gas is out; pesticide, lacquer and polish cans are hazardous waste (same page)."
+  },
+  "carton": {
+   "bin": "carton",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110102",
+   "quote": "일반팩과 멸균팩은 구분 없이 배출(재활용업체에서 선별 분리)",
+   "checked": "2027-01-01",
+   "note": "Separate collection is a duty of large apartment blocks from 2027-01-01: guideline 기후에너지환경부훈령 제63호 of 2026-11-17, in force 2027-01-01 (law.go.kr, title and dates opened, annex 1 could not be opened); ministry card news mcee.go.kr boardId=1896800. Without a box: tied together, with paper (easylaw.go.kr)."
+  },
+  "organic": {
+   "bin": "food",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "수분을 줄이고 이물질을 제거한 후 음식물종량제 방식으로 배출",
+   "checked": "2027-01-01",
+   "note": "Bag, chip, sticker or RFID bin depends on the town."
+  },
+  "battery": {
+   "bin": "battery",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110110",
+   "quote": "전지는 전용수거함에 배출하거나 전자제품 대리점 등 역회수루트를 통하여 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "electronics": {
+   "bin": "electronics",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110112",
+   "quote": "소형전기전자제품은 전용수거함에 배출하는 등 지자체에서 정하는 방법에 따라 배출",
+   "checked": "2027-01-01",
+   "note": "Large ones: free pick-up 1599-0903 (same page)."
+  },
+  "hazardous": {
+   "bin": "hazardous",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1107",
+   "quote": "생활계 유해폐기물 전용수거함에 배출",
+   "checked": "2027-01-01",
+   "note": "The page also allows sealed disposal in the general waste bag where there is no box. NOT taken over: the app says ask the local office."
+  },
+  "textile": {
+   "bin": "clothes",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110109",
+   "quote": "의류는 다른 사람이 다시 재사용하기 때문에 깨끗한 상태로 의류수거함에 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "residual": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1103",
+   "quote": "재활용가능한 것을 최대한 분리한 후 일반가연성종량제봉투에 담아 배출",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "kinds": {
+  "drink-bottle": {
+   "bin": "clearpet",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110103",
+   "quote": "라벨과 내용물을 제거하고 물로 헹군 후 압착하여 뚜껑을 닫아 배출",
+   "checked": "2027-01-01",
+   "note": "Clear bottles only; the app cannot see the colour, so the first step says it."
+  }
+ },
+ "deposit": {
+  "exists": true,
+  "applies_to": [
+   "glass"
+  ],
+  "bin": "deposit",
+  "evidence": "official",
+  "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=110107",
+  "quote": "빈용기반환 수집소 또는 무인회수기에 반환하여 보증금 환급",
+  "checked": "2027-01-01",
+  "note": "Soju, beer and soft drink bottles of glass."
+ }
 }

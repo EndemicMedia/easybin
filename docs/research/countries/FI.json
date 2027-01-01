@@ -5,213 +5,234 @@
   "fi",
   "sv"
  ],
- "checked": "2026-12-31",
+ "checked": "2027-01-01",
  "varies_by_municipality": true,
- "varies_note": "Which fractions are collected at the property vs at Rinki eco points depends on municipality and housing size.",
  "bins": [
+  {
+   "id": "paperi",
+   "name_local": "Paperi",
+   "name_local_seen_in_source": true,
+   "color": null,
+   "color_source": null,
+   "kind": "bin"
+  },
   {
    "id": "kartonki",
    "name_local": "Kartonkipakkaukset",
-   "name_en": "Carton packaging collection",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "lasi",
    "name_local": "Lasipakkaukset",
-   "name_en": "Glass packaging collection",
+   "name_local_seen_in_source": true,
    "color": null,
-   "kind": "bin"
-  },
-  {
-   "id": "metalli",
-   "name_local": "Metalli",
-   "name_en": "Metal collection",
-   "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "muovi",
    "name_local": "Muovipakkaukset",
-   "name_en": "Plastic packaging collection",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
-   "id": "paperi",
-   "name_local": "Paperinkeräys",
-   "name_en": "Paper collection",
+   "id": "metalli",
+   "name_local": "Metalli",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "bio",
    "name_local": "Biojäte",
-   "name_en": "Bio-waste",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "seka",
    "name_local": "Sekajäte",
-   "name_en": "Mixed waste",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "bin"
   },
   {
    "id": "paristo",
-   "name_local": "Paristonkeräys",
-   "name_en": "Battery collection",
+   "name_local": "Paristot ja akut",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
-   "id": "ser",
-   "name_local": "SER-keräys",
-   "name_en": "E-waste collection",
+   "id": "sahko",
+   "name_local": "Sähkölaitteet",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "vaarallinen",
-   "name_local": "Vaarallisten jätteiden vastaanottopiste",
-   "name_en": "Hazardous waste reception point",
+   "name_local": "Vaarallinen jäte",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "tekstiili",
-   "name_local": "Tekstiilinkeräys",
-   "name_en": "Textile collection",
+   "name_local": "Tekstiili",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   },
   {
    "id": "pantti",
-   "name_local": "Kaupan palautusautomaatti",
-   "name_en": "Shop return machine",
+   "name_local": "Pantti",
+   "name_local_seen_in_source": true,
    "color": null,
+   "color_source": null,
    "kind": "drop"
   }
  ],
  "routes": {
   "paper": {
    "bin": "paperi",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "Rinki covers packaging only; newsprint collection not read. (Paper bags and wrapping paper go to carton per Rinki.)"
+   "evidence": "secondary",
+   "source": "https://kierratys.info/paperi",
+   "quote": "Keräyspaperia kerätään yleisesti suuremmilla kiinteistöillä.",
+   "checked": "2027-01-01",
+   "note": "suomi.fi also names paper among the wastes producers must take back."
   },
   "cardboard": {
    "bin": "kartonki",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/kartonkipakkausten-lajitteluohjeet/",
    "quote": "pahvilaatikot",
-   "checked": "2026-12-31",
+   "checked": "2027-01-01",
    "note": ""
   },
   "glass": {
    "bin": "lasi",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/lasipakkausten-lajitteluohjeet/",
-   "quote": "lasipullot lasipurkit",
-   "checked": "2026-12-31",
+   "quote": "kotitalouden tyhjät lasipakkaukset, joista on poistettu korkit ja kannet",
+   "checked": "2027-01-01",
    "note": ""
   },
   "plastic": {
    "bin": "muovi",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/muovipakkausten-lajitteluohjeet/",
-   "quote": "elintarvikepakkaukset pesuainepakkaukset",
-   "checked": "2026-12-31",
+   "quote": "muut kotitalouden muovipakkaukset, -pullot ja -purkit",
+   "checked": "2027-01-01",
    "note": ""
   },
   "wrapper": {
    "bin": "muovi",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/muovipakkausten-lajitteluohjeet/",
    "quote": "muovikassit, -pussit ja -kääreet",
-   "checked": "2026-12-31",
-   "note": ""
+   "checked": "2027-01-01",
+   "note": "Aluminium-lined bags go to mixed waste (kierratys.info), see chip-bag and the step."
   },
   "metal": {
    "bin": "metalli",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/metallin-lajitteluohjeet/",
-   "quote": "säilyketölkit",
-   "checked": "2026-12-31",
-   "note": ""
+   "quote": "kotitalouden tyhjät metallipakkaukset sekä pienmetallin",
+   "checked": "2027-01-01",
+   "note": "Empty spray cans are allowed here (both sites)."
   },
   "carton": {
    "bin": "kartonki",
-   "evidence": "official",
+   "evidence": "secondary",
    "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/kartonkipakkausten-lajitteluohjeet/",
    "quote": "kartonkiset nestepakkaukset",
-   "checked": "2026-12-31",
+   "checked": "2027-01-01",
    "note": ""
   },
   "organic": {
    "bin": "bio",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "No source read."
+   "evidence": "secondary",
+   "source": "https://kierratys.info/biojaete",
+   "quote": "Biojätteet lajitellaan lämpöeristettyyn ja haittaeläimiltä suojattuun kompostoriin tai kiinteistön biojäteastiaan.",
+   "checked": "2027-01-01",
+   "note": ""
   },
   "battery": {
    "bin": "paristo",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "Rinki only warns not to put batteries in packaging collection; destination not read."
+   "evidence": "secondary",
+   "source": "https://kierratys.info/paristot",
+   "quote": "Pääsääntöisesti paristot ja pienakut voi palauttaa maksutta ja ilman uuden tuotteen ostopakkoa paristoja ja akkuja myyviin kauppoihin ja kioskeihin.",
+   "checked": "2027-01-01",
+   "note": "suomi.fi (official) confirms: producers take back batteries free of charge at their collection points."
   },
   "electronics": {
-   "bin": "ser",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "No source read for destination."
+   "bin": "sahko",
+   "evidence": "official",
+   "source": "https://www.suomi.fi/kansalaiselle/asuminen-ja-rakentaminen/rakentaminen-ja-kiinteistot/opas/rakentaminen-ja-jatehuolto/jatehuolto1",
+   "quote": "Pieniä sähkölaitteita voi viedä niitä myyviin liikkeisiin",
+   "checked": "2027-01-01",
+   "note": ""
   },
   "hazardous": {
    "bin": "vaarallinen",
    "evidence": "official",
-   "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/metallin-lajitteluohjeet/",
-   "quote": "vie pakkaus paikkakuntasi vaarallisten jätteiden vastaanottopisteeseen",
-   "checked": "2026-12-31",
-   "note": "Quote is about packaging with hazardous residue."
+   "source": "https://www.suomi.fi/kansalaiselle/asuminen-ja-rakentaminen/rakentaminen-ja-kiinteistot/opas/rakentaminen-ja-jatehuolto/jatehuolto1",
+   "quote": "Maalit, liimat, lakat yms. vaaralliset kemikaalit voit viedä kuntasi vastaanottopisteisiin.",
+   "checked": "2027-01-01",
+   "note": ""
   },
   "textile": {
    "bin": "tekstiili",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "No source read."
+   "evidence": "secondary",
+   "source": "https://kierratys.info/tekstiili",
+   "quote": "Tuo käyttökelpoiset, ehjät ja siistit vaatteet, jalkineet ja asusteet puhtaina pussiin pakattuna.",
+   "checked": "2027-01-01",
+   "note": ""
   },
   "residual": {
    "bin": "seka",
-   "evidence": "unverified",
-   "source": null,
-   "quote": null,
-   "checked": "2026-12-31",
-   "note": "No source read."
+   "evidence": "secondary",
+   "source": "https://kierratys.info/sekajate",
+   "quote": "Sekajätettä kerätään yleensä kiinteistökohtaisesti.",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "exceptions": {
+  "chip-bag": {
+   "bin": "seka",
+   "evidence": "secondary",
+   "source": "https://kierratys.info/sekajate",
+   "quote": "alumiinipinnoitetut muovit, kuten sipsipussit, kahvipaketit",
+   "checked": "2027-01-01",
+   "note": ""
   }
  },
  "deposit": {
   "exists": true,
-  "bin": "pantti",
   "applies_to": [
    "glass",
    "plastic",
    "metal"
   ],
+  "bin": "pantti",
+  "evidence": "secondary",
   "source": "https://rinkiin.fi/lajittelu-kotona/lajitteluohjeet/muovipakkausten-lajitteluohjeet/",
   "quote": "Palauta pantilliset muovipullot kaupan palautusautomaattiin.",
-  "evidence": "official",
-  "checked": "2026-12-31",
-  "note": "Rinki metal and glass pages say the same for deposit cans and glass bottles."
+  "checked": "2027-01-01",
+  "note": "The glass and metal pages say the same."
  }
 }
