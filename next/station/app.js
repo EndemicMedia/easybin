@@ -246,7 +246,7 @@
 
     function Message({ icon, title, text, button }) {
         const { html } = window.htmPreact;
-        return html`<${Panel} kind="message" fitKey=${title + text} role="status">
+        return html`<${Panel} kind="message" fitKey=${title + text}>
             <${Icon} name=${icon} className="icon state-icon"/>
             <h1>${title}</h1>
             <p>${text}</p>
@@ -261,10 +261,8 @@
         const { html } = window.htmPreact;
         const entries = EasyBin.quick.choices(region).map(id => EasyBin.ITEMS.find(entry => entry.id === id)).filter(Boolean);
         return html`<${Panel} kind="quick" fitKey=${`${language} ${title} ${Boolean(button)}`}>
-            <div role="status">
-                <h1>${title}</h1>
-                ${text && html`<p class="sub">${text}</p>`}
-            </div>
+            <h1>${title}</h1>
+            ${text && html`<p class="sub">${text}</p>`}
             <ul class="choices">
                 ${entries.map(entry => html`<li key=${entry.id}>
                     <button type="button" data-item=${entry.id} onClick=${() => onPick(entry)}>
@@ -302,7 +300,7 @@
         const { item, here, name, steps, tips, printed, danger, others } = result;
         const longest = Math.max(...name.split(/[\s-]+/).map(word => word.length));
         const look = here || { color: item.bin.color, textColor: item.bin.textColor };
-        return html`<${Panel} kind=${here ? 'answer' : 'answer elsewhere'} role="status" fitKey=${`${language} ${name} ${item.name}`}
+        return html`<${Panel} kind=${here ? 'answer' : 'answer elsewhere'} fitKey=${`${language} ${name} ${item.name}`}
                 look=${`--answer:${look.color};--answer-text:${look.textColor};--longest:${longest}`}>
             ${!here && !item.bin.ask && html`<p class="not-here">${t('notHere')}</p>`}
             <div class="where">
@@ -739,7 +737,9 @@
             const lift = () => setTouched(false);
             window.addEventListener('pointerup', lift);
             window.addEventListener('pointercancel', lift);
+            window.addEventListener('keyup', lift);
             return () => {
+                window.removeEventListener('keyup', lift);
                 window.removeEventListener('pointerup', lift);
                 window.removeEventListener('pointercancel', lift);
             };
@@ -788,7 +788,9 @@
                 if ((event.key !== ' ' && event.key !== 'Enter') || event.repeat) return;
                 if (event.target.closest && event.target.closest('button, input, select, form')) return;
                 event.preventDefault();
-                live.current.capture();
+                // Holding the key keeps an answer on screen, like a finger on it.
+                if (['answer', 'busy', 'offline'].includes(live.current.screen)) setTouched(true);
+                else live.current.capture();
             };
             let lock = null;
             const awake = () => {
@@ -903,7 +905,7 @@
                         onKeyDown=${holdKey} onKeyUp=${releaseLogo} onBlur=${releaseLogo}>
                     <${Logo}/><span>EasyBin</span>
                 </button>
-                <nav class="languages" aria-label="Language">
+                <nav class="languages" aria-label=${EasyBin.i18n.t('phone.language', {}, language)}>
                     ${languages.map(code => html`<button type="button" lang=${code} data-lang=${code}
                         aria-pressed=${code === language ? 'true' : 'false'}
                         onClick=${event => { setLanguage(code); event.currentTarget.blur(); }}>${EasyBin.i18n.LANGUAGES[code]}</button>`)}
@@ -934,6 +936,8 @@
                     button=${button} onBack=${screen === 'quick' ? () => setPhase({ name: 'idle' }) : null}/>`}
                 ${messages[screen] && !grid && html`<${Message} key=${screen} icon=${screen} title=${messages[screen][0]} text=${messages[screen][1]} button=${button}/>`}
             </main>
+            <p class="sr" role="status">${result ? speech : screen === 'looking' ? t('taken') : screen === 'quick' ? t('quickTitle')
+                : messages[screen] ? messages[screen].join('. ') : ''}</p>
             ${screen !== 'setup' && html`<footer class="bottom">
                 <p class="notice">${canCheck || screen === 'looking' ? t('notice') : ''}</p>
                 <${Bins} bins=${bins} target=${result && result.here ? result.here.id : null}/>

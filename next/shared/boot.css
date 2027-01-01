@@ -1,2 +1,2 @@
 /* The message when the app cannot start. Neither layout exists then. */
-.boot-error { padding: 24px; font: 18px/1.5 system-ui; }
+.boot-error { padding: 24px; font: 1.125rem/1.5 system-ui; }

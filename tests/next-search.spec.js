@@ -102,9 +102,11 @@ for (const view of ['phone', 'desktop']) {
     });
 }
 
-test('the slash key opens the search on a desktop', async ({ page }) => {
+test('Ctrl+K opens the search on a desktop, a single slash does not', async ({ page }) => {
     await open(page, 'desktop');
     await page.keyboard.press('/');
+    await expect(page.locator('dialog')).toHaveCount(0);
+    await page.keyboard.press('Control+k');
     await expect(box(page)).toBeFocused();
     await expect(box(page)).toHaveValue('');
 });

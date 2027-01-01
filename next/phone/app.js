@@ -469,7 +469,8 @@
             const dialog = sheet || privacy || guide || upgrade || mine;
             const key = event => {
                 if (dialog) return;
-                if (event.key === '/' && desktop && phase !== 'scanning' && !event.target.closest?.('input')) {
+                // With Ctrl or Cmd: a single character alone could be typed or spoken by accident.
+                if (event.key === 'k' && (event.ctrlKey || event.metaKey) && desktop && phase !== 'scanning') {
                     event.preventDefault();
                     return openSheet('search');
                 }
@@ -731,14 +732,14 @@
             const binName = bin.name[language];
             const longest = Math.max(...binName.split(/\s+|(?<=-)/).map(word => word.length));
             const steps = bin.steps.map(step => step[language]);
-            return html`<section class="card answer" role="dialog" aria-label=${t('answer')} tabindex="-1" ref=${card}>
+            return html`<section class="card answer" role="dialog" aria-label=${t('answer')} aria-describedby="answer-lead answer-bin answer-item" tabindex="-1" ref=${card}>
                 <div class="scroll">
                     <div class="binhead" style=${{ background: bin.color, color: bin.textColor }}>
-                        <div class="lead">
+                        <div class="lead" id="answer-lead">
                             <${Glyph} kind=${bin.kind} unknown=${unknown || bin.ask} />
                             ${!unknown && !bin.ask && html`<span>${t(bin.kind === 'drop' ? 'takeTo' : 'goesIn')}</span>`}
                         </div>
-                        <h2 class="binname" style=${{ '--chars': Math.max(longest, 8) }}>${binName}</h2>
+                        <h2 class="binname" id="answer-bin" aria-live="polite" aria-atomic="true" style=${{ '--chars': Math.max(longest, 8) }}>${binName}</h2>
                         ${printed.length > 0 && html`<p class="printed">${t('printed', { name: '' })}${printed.map(([code, text], i) => html`${i ? ' / ' : ''}<bdi lang=${code}>${text}</bdi>`)}</p>`}
                         ${canSpeak && html`<button type="button" class="iconbtn speak" aria-label=${t('readAloud')} onClick=${() => (voice.isSpeaking() ? voice.stop() : say(spoken))}><${Icon} name="sound" /></button>`}
                         <button type="button" class="iconbtn close" aria-label=${t('close')} onClick=${back}><${Icon} name="x" /></button>
@@ -751,7 +752,7 @@
                                     <i style=${{ background: binFor(other, shownRegion).color }}></i>${name(other)}</button>`)}
                             </div>
                         </div>`}
-                        <p class="what">
+                        <p class="what" id="answer-item">
                             <b>${unknown && !item.name ? t('unnamed') : name(item)}</b>
                             ${!unknown && !item.typed && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
@@ -894,7 +895,7 @@
             const all = entries.flatMap(({ things, elsewhere }) => things.filter(thing => thing.bin).map(({ bin }) => ({ bin, elsewhere })));
             const perBin = new Map();
             for (const { bin, elsewhere } of all) perBin.set(bin.id, { bin, elsewhere, count: (perBin.get(bin.id)?.count || 0) + 1 });
-            const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+            const number = new Intl.NumberFormat(language);
             const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
             return html`<${Dialog} title=${t('history')} closeLabel=${t('close')} onClose=${() => setSheet(null)}>
                 ${loadFailed && html`<p class="note" role="alert">${t('loadFailed')}</p>`}
@@ -902,7 +903,6 @@
                     <h3 id="impact-title">${t('impact')}</h3>
                     <dl>
                         <div><dt>${t('sorted')}</dt><dd data-stat="sorted">${number.format(stats.items)}</dd></div>
-                        <div><dt>${t('co2')}</dt><dd data-stat="co2">${number.format(stats.co2Kg)}</dd></div>
                         <div><dt>${t('streak')}</dt><dd data-stat="streak">${number.format(stats.streak)}</dd></div>
                     </dl>
                     <ul class="milestones" aria-label=${t('milestones')}>${figures.milestones(stats).map(({ key, reached }) => html`<li class=${reached ? 'reached' : ''}>
@@ -1020,7 +1020,7 @@
         }
 
         const settingsChip = html`<button type="button" class="chip settings" aria-haspopup="dialog" onClick=${() => openSheet('settings')}
-            aria-label=${t('openSettings', { region: country(region), language: i18n.LANGUAGES[language] })}>
+            aria-label=${`${t('openSettings', { region: country(region), language: i18n.LANGUAGES[language] })} . ${country(region)} · ${language.toUpperCase()}`}>
             <${Icon} name="gear" /><span>${country(region)} · ${language.toUpperCase()}</span></button>`;
         const quotaChip = html`<span class=${'chip quota' + (left ? '' : ' warn')} title=${unlimited ? '' : t('leftLong', { n: left })}>${unlimited ? t('unlimited')
             : html`<span aria-hidden="true">${t('left', { n: left })}</span><span class="sr">${t('leftLong', { n: left })}</span>`}</span>`;
