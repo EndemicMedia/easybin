@@ -111,9 +111,13 @@
                     }
                     stream = next;
                     stream.getVideoTracks()[0].addEventListener('ended', fail);
-                    videoRef.current.srcObject = stream;
-                    videoRef.current.play().catch(() => {});
-                    setCamera({ status: 'ready', stream });
+                    const video = videoRef.current;
+                    // Ready only once there is a picture to check.
+                    const ready = () => { if (!stopped && stream === next) setCamera({ status: 'ready', stream: next }); };
+                    video.addEventListener('loadeddata', ready, { once: true });
+                    video.srcObject = stream;
+                    video.play().catch(() => {});
+                    if (videoReady(video)) ready();
                 } catch (error) {
                     fail();
                 } finally {
