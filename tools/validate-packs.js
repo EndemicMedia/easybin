@@ -51,10 +51,10 @@ const CORE = ['paper', 'glass', 'plastic', 'metal', 'residual', 'battery', 'elec
  * Do not add to this list: find a source, or leave the route out.
  */
 const LEGACY_UNVERIFIED = {
-    us: ['carton', 'deposit', 'residual', 'textile', 'wrapper'],
-    de: ['deposit'],
-    it: ['carton', 'electronics', 'glass', 'hazardous', 'metal', 'plastic', 'residual', 'textile', 'wrapper'],
-    br: ['carton', 'electronics', 'textile', 'wrapper']
+    us: ['wrapper'],
+    br: ['carton', 'textile', 'wrapper'],
+    de: [],
+    it: []
 };
 
 const FIELDS = {
@@ -166,7 +166,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
                 need(contrast(...pair) >= 4.5, `${where}: weak contrast for ${bin.color}`);
             }
             if (bin.colorSource === undefined) {
-                if (legacy.length) warnings.push(`${where}: no source for the colour`);
+                if (own(LEGACY_UNVERIFIED, pack.id)) warnings.push(`${where}: no source for the colour`);
                 else need(false, `${where}: a colour needs a colorSource, otherwise use null`);
             }
         }

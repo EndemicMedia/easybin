@@ -13,10 +13,10 @@
     const t = (en, de, it, pt) => Object.freeze({ en, de, it, pt });
 
     const NOTES = Object.freeze({
-        empty: t('Only if it is completely empty. If anything is left, take it to hazardous waste.',
-            'Nur wenn ganz leer. Mit Resten zur Schadstoffsammlung.',
-            'Solo se è completamente vuoto. Se resta qualcosa, portalo tra i rifiuti pericolosi.',
-            'Só se estiver totalmente vazio. Se sobrar algo, leve aos resíduos perigosos.'),
+        empty: t('Only if it is completely empty. If anything is left, take it to hazardous waste. Some places want empty chemical containers there too: check the label.',
+            'Nur wenn ganz leer. Mit Resten zur Schadstoffsammlung. Manchmal gehören auch leere Chemikalienbehälter dorthin: Etikett prüfen.',
+            'Solo se è completamente vuoto. Se resta qualcosa, portalo tra i rifiuti pericolosi. In alcuni posti anche i contenitori vuoti di prodotti chimici vanno lì: controlla l’etichetta.',
+            'Só se estiver totalmente vazio. Se sobrar algo, leve aos resíduos perigosos. Em alguns lugares, embalagens vazias de produtos químicos também vão para lá: veja o rótulo.'),
         bulky: t('Too big for a bin: use bulky waste collection or a recycling centre.',
             'Zu groß für die Tonne: Sperrmüll oder Wertstoffhof.',
             'Troppo grande per il bidone: ritiro ingombranti o isola ecologica.',
@@ -27,27 +27,29 @@
             'Se ha il simbolo della cauzione, riportalo in negozio.', 'Se tiver símbolo de depósito, devolva na loja.'),
         sharp: t('Put it in a hard closed container first.', 'Vorher in ein festes, verschlossenes Gefäß geben.',
             'Mettilo prima in un contenitore rigido e chiuso.', 'Coloque antes num recipiente rígido e fechado.'),
-        bigBattery: t('Not for the small battery box: take it to a shop that sells this kind or to a recycling centre. If it is swollen or damaged, keep it outside and away from anything that burns.',
-            'Nicht in die kleine Sammelbox: beim Händler für solche Akkus oder am Wertstoffhof abgeben. Aufgebläht oder beschädigt: draußen lagern, fern von Brennbarem.',
-            'Non nel piccolo contenitore per pile: portala a un negozio che vende questo tipo o all’isola ecologica. Se è gonfia o rovinata, tienila all’aperto e lontano da ciò che brucia.',
-            'Não na caixinha de pilhas: leve a uma loja que venda esse tipo ou a um ecoponto. Se estiver estufada ou danificada, deixe ao ar livre, longe de materiais inflamáveis.'),
+        bigBattery: t('Not for the small battery box: take it to a shop that sells this kind or to a recycling centre. If it is swollen or damaged, do not charge it: put it in a fireproof container away from anything that burns and ask your waste service.',
+            'Nicht in die kleine Sammelbox: beim Händler für solche Akkus oder am Wertstoffhof abgeben. Aufgebläht oder beschädigt: nicht laden, in ein feuerfestes Gefäß legen, fern von Brennbarem, und bei der Abfallberatung nachfragen.',
+            'Non nel piccolo contenitore per pile: portala a un negozio che vende questo tipo o all’isola ecologica. Se è gonfia o rovinata non ricaricarla: mettila in un contenitore ignifugo, lontano da ciò che brucia, e chiedi al servizio rifiuti.',
+            'Não na caixinha de pilhas: leve a uma loja que venda esse tipo ou a um ecoponto. Se estiver estufada ou danificada, não carregue: coloque num recipiente à prova de fogo, longe de materiais inflamáveis, e consulte o serviço de resíduos.'),
         appliance: t('Too big to carry? Ask the shop to take the old one when a new one is delivered, or ask your town about collection.',
             'Zu groß zum Tragen? Der Handel nimmt das alte Gerät oft bei Lieferung eines neuen mit, oder frag deine Gemeinde nach einer Abholung.',
             'Troppo grande da portare? Chiedi al negozio di ritirarlo alla consegna del nuovo, oppure chiedi il ritiro al comune.',
             'Grande demais para levar? Pergunte à loja se retira o antigo ao entregar o novo, ou peça a coleta ao município.'),
         mercury: t('Contains mercury: do not break it.', 'Enthält Quecksilber: nicht zerbrechen.', 'Contiene mercurio: non romperlo.', 'Contém mercúrio: não quebre.'),
-        askFirst: t('Not every collection point takes this. Ask before you go; often the seller takes it back.',
-            'Nicht jede Sammelstelle nimmt das an. Vorher fragen; oft nimmt es der Händler zurück.',
-            'Non tutti i centri lo accettano. Chiedi prima; spesso lo ritira il venditore.',
-            'Nem todo ponto de coleta aceita. Pergunte antes; muitas vezes o vendedor recebe de volta.'),
+        askFirst: t('Not every collection point takes this. Ask before you go; some things the seller or supplier takes back.',
+            'Nicht jede Sammelstelle nimmt das an. Vorher fragen; manches nimmt der Händler oder Lieferant zurück.',
+            'Non tutti i centri lo accettano. Chiedi prima; alcune cose le ritira il venditore o il fornitore.',
+            'Nem todo ponto de coleta aceita. Pergunte antes; algumas coisas o vendedor ou fornecedor recebe de volta.'),
         oil: t('Let it cool and fill it into a bottle that closes. Never pour it down the drain.',
             'Abkühlen lassen und in eine verschließbare Flasche füllen. Nie in den Abfluss gießen.',
             'Lascialo raffreddare e mettilo in una bottiglia chiusa. Mai nello scarico.',
             'Deixe esfriar e coloque numa garrafa fechada. Nunca jogue no ralo.'),
         builtIn: t('It has a lithium battery inside: never put it in any bin.', 'Darin steckt ein Lithium-Akku: nie in eine Tonne werfen.',
             'Contiene una batteria al litio: mai in nessun bidone.', 'Tem uma bateria de lítio dentro: nunca jogue em nenhuma lixeira.'),
-        pharmacy: t('Many pharmacies take back old medicines.', 'Viele Apotheken nehmen Altmedikamente zurück.',
-            'Molte farmacie ritirano i farmaci scaduti.', 'Muitas farmácias recebem remédios vencidos.'),
+        pharmacy: t('Do not flush them unless the package says so. Some pharmacies or collection points take back old medicines; rules differ between countries.',
+            'Nicht in die Toilette, außer die Packung sagt es. Manche Apotheken oder Sammelstellen nehmen Altmedikamente zurück; die Regeln sind je nach Land verschieden.',
+            'Non buttarli nel WC, a meno che la confezione non lo indichi. Alcune farmacie o centri di raccolta ritirano i farmaci scaduti; le regole cambiano da paese a paese.',
+            'Não jogue no vaso sanitário, a não ser que a embalagem indique. Algumas farmácias ou pontos de coleta recebem remédios vencidos; as regras variam de país para país.'),
         reuse: t('If it still works or fits, give it away.', 'Was noch gut ist, lieber weitergeben.',
             'Se è ancora buono, regalalo.', 'Se ainda estiver bom, doe.')
     });
@@ -106,7 +108,7 @@ wine-carton|carton|wine carton|Weinkarton Tetra|vino in brick;cartone del vino|v
 wine-bottle|glass|wine bottle|Weinflasche|bottiglia di vino|garrafa de vinho
 champagne-bottle|glass|champagne bottle;sparkling wine bottle;prosecco bottle|Sektflasche;Champagnerflasche|bottiglia di spumante;bottiglia di prosecco|garrafa de espumante;garrafa de champanhe
 spirit-bottle|glass|spirit bottle;liquor bottle;vodka bottle;whisky bottle|Schnapsflasche;Spirituosenflasche;Wodkaflasche|bottiglia di liquore;bottiglia di grappa;bottiglia di vodka|garrafa de cachaça;garrafa de bebida;garrafa de vodka
-beer-bottle|glass$|beer bottle|Bierflasche|bottiglia di birra|garrafa de cerveja|deposit
+beer-bottle|glass$|beer bottle|Bierflasche;Pfandflasche Glas|bottiglia di birra|garrafa de cerveja|deposit
 glass-water-bottle|glass$|glass water bottle|Glas Wasserflasche;Mineralwasserflasche Glas|bottiglia di vetro dell'acqua|garrafa de água de vidro|deposit
 glass-soda-bottle|glass$|glass soda bottle;glass lemonade bottle|Glas Limoflasche;Limonadenflasche Glas|bottiglia di vetro di bibita|garrafa de refrigerante de vidro|deposit
 glass-juice-bottle|glass|glass juice bottle|Saftflasche Glas;Saftflasche|bottiglia di succo di vetro|garrafa de suco de vidro|deposit
@@ -134,7 +136,7 @@ flower-pot-clay|residual|clay flower pot;terracotta pot|Tontopf;Blumentopf aus T
 flower-pot-plastic|plastic|plastic flower pot;plant pot|Plastikblumentopf;Pflanztopf|vaso di plastica per piante;portavaso|vaso de planta de plástico
 vase|residual|vase|Vase|vaso di vetro;vaso da fiori|vaso de flores
 plastic-bottle|plastic|plastic bottle;bottle|Plastikflasche;Kunststoffflasche;Flasche|bottiglia di plastica;bottiglia|garrafa de plástico;garrafa|deposit
-pet-bottle|plastic$|PET bottle;drink bottle;water bottle;disposable water bottle|PET-Flasche;Wasserflasche;Einwegflasche;Getränkeflasche|bottiglia PET;bottiglia d'acqua;bottiglietta|garrafa PET;garrafa de água
+pet-bottle|plastic$|PET bottle;drink bottle;water bottle;disposable water bottle|PET-Flasche;Wasserflasche;Einwegflasche;Getränkeflasche;Pfandflasche|bottiglia PET;bottiglia d'acqua;bottiglietta|garrafa PET;garrafa de água
 soda-bottle|plastic$|soda bottle;soft drink bottle;cola bottle|Colaflasche;Limoflasche;Limonadenflasche|bottiglia di bibita;bottiglia di coca|garrafa de refrigerante
 juice-bottle|plastic$|juice bottle;plastic juice bottle|Saftflasche Plastik|bottiglia di succo di plastica|garrafa de suco
 energy-bottle|plastic$|sports drink bottle;energy drink bottle|Sportgetränk Flasche;Isodrink Flasche|bottiglia di bevanda sportiva|garrafa de isotônico
@@ -185,7 +187,7 @@ food-can|metal|tin can;food can;can;tin|Konservendose;Blechdose;Dose|barattolo d
 tomato-can|metal|tomato tin;tomato can|Tomatendose|barattolo dei pelati|lata de tomate
 tuna-can|metal|tuna can;fish tin|Thunfischdose;Fischdose|scatoletta di tonno;latta del tonno|lata de atum;lata de sardinha
 pet-food-can|metal|pet food can|Tierfutterdose;Katzenfutterdose|scatoletta del cibo per gatti|lata de ração
-drink-can|metal$|drink can;aluminium can;aluminum can|Getränkedose;Aludose|lattina;lattina di alluminio|lata de bebida;lata de alumínio
+drink-can|metal$|drink can;aluminium can;aluminum can|Getränkedose;Aludose;Pfanddose;Dosenpfand|lattina;lattina di alluminio|lata de bebida;lata de alumínio
 beer-can|metal$|beer can|Bierdose|lattina di birra|lata de cerveja
 soda-can|metal$|soda can;cola can;pop can|Coladose;Limodose|lattina di bibita;lattina di coca|lata de refrigerante
 energy-can|metal$|energy drink can|Energydrink Dose|lattina di energy drink|lata de energético
@@ -201,7 +203,7 @@ empty-spray-can|metal|empty spray can;empty aerosol can;empty deodorant can|leer
 empty-cream-can|metal|empty whipped cream can|leere Sprühsahne Dose|bomboletta di panna spray vuota|lata de chantilly vazia|empty
 frying-pan|residual|frying pan;pan|Bratpfanne;Pfanne|padella|frigideira|scrap
 cooking-pot|residual|cooking pot;saucepan|Kochtopf;Topf|pentola;casseruola|panela|scrap
-cutlery|residual|cutlery;knife;fork;spoon|Besteck;Messer;Gabel;Löffel|posate;coltello;forchetta;cucchiaio|talheres;faca;garfo;colher|sharp
+cutlery|residual|cutlery;knife;fork;spoon|Besteck;Messer;Gabel;Löffel|posate;coltello;forchetta;cucchiaio|talheres;faca;garfo;colher|scrap
 hanger|residual|coat hanger;wire hanger|Kleiderbügel|gruccia;appendiabiti|cabide|scrap
 keys|residual|old keys;key|Schlüssel|chiavi vecchie;chiave|chave velha;chaves|scrap
 nails|residual|nails and screws;nails;screws|Nägel;Schrauben|chiodi;viti|pregos;parafusos|scrap
@@ -338,7 +340,7 @@ printer|electronics|printer;scanner|Drucker;Scanner|stampante;scanner|impressora
 router|electronics|router;modem|Router;Modem|router;modem|roteador;modem
 cable|electronics|cable;charging cable;USB cable;extension cord|Kabel;Ladekabel;USB Kabel;Verlängerungskabel|cavo;cavetto di ricarica;prolunga|cabo;fio;cabo USB;extensão elétrica
 charger|electronics|charger;phone charger;power adapter|Ladegerät;Netzteil|caricabatterie;alimentatore|carregador;fonte de energia
-headphones|electronics|headphones;earphones;earbuds|Kopfhörer;Ohrhörer|cuffie;auricolari|fones de ouvido;fone de ouvido
+headphones|electronics|headphones;earphones;earbuds;airpods|Kopfhörer;Ohrhörer;AirPods|cuffie;auricolari;airpods|fones de ouvido;fone de ouvido;airpods
 speaker|electronics|loudspeaker;bluetooth speaker|Lautsprecher;Bluetooth Box|altoparlante;cassa bluetooth|caixa de som;alto-falante
 radio|electronics|radio|Radio|radio|rádio
 camera|electronics|camera;digital camera|Kamera;Digitalkamera|fotocamera;macchina fotografica|câmera;máquina fotográfica
@@ -375,8 +377,8 @@ energy-bulb|electronics|energy saving bulb;compact fluorescent bulb|Energiesparl
 light-bulb|electronics|light bulb;bulb;lamp bulb|Glühbirne;Leuchtmittel;Birne;Lampenbirne|lampadina|lâmpada
 lamp|electronics|lamp;desk lamp;torch;flashlight|Lampe;Schreibtischlampe;Taschenlampe|lampada;abat-jour;torcia|luminária;abajur;lanterna
 fairy-lights|electronics|fairy lights;christmas lights;LED strip|Lichterkette;LED Streifen|lucine di natale;catena di luci;striscia LED|pisca-pisca;fita de LED
-incandescent-bulb|residual|incandescent bulb;filament bulb|klassische Glühlampe;Glühfadenlampe|lampadina a incandescenza|lâmpada incandescente|sharp
-halogen-bulb|residual|halogen bulb|Halogenlampe;Halogenbirne|lampadina alogena|lâmpada halógena|sharp
+incandescent-bulb|residual|incandescent bulb;filament bulb|klassische Glühlampe;Glühfadenlampe|lampadina a incandescenza|lâmpada incandescente
+halogen-bulb|residual|halogen bulb|Halogenlampe;Halogenbirne|lampadina alogena|lâmpada halógena
 fluorescent-tube|hazardous|fluorescent tube;neon tube;fluorescent lamp|Leuchtstoffröhre;Neonröhre|tubo al neon;neon;tubo fluorescente|lâmpada fluorescente tubular;lâmpada fluorescente;lâmpada de tubo|mercury
 paint|hazardous|paint;paint can;tin of paint;leftover paint;wall paint|Farbe;Farbeimer;Farbdose;Wandfarbe;Farbreste|vernice;pittura;barattolo di vernice;latta di vernice;tinta murale|tinta;lata de tinta;balde de tinta;sobra de tinta
 varnish|hazardous|varnish;lacquer;wood stain|Lack;Lasur;Holzschutzmittel|smalto;lacca per legno;impregnante|verniz;esmalte sintético
@@ -406,7 +408,7 @@ cleaner|hazardous|cleaning chemicals;cleaner;household cleaner|Reinigungsmittel;
 toilet-cleaner|hazardous|toilet cleaner|WC Reiniger|disincrostante per WC;detergente WC|limpador de vaso sanitário
 disinfectant|hazardous|disinfectant|Desinfektionsmittel|disinfettante|desinfetante
 descaler|hazardous|descaler;acid|Entkalker;Säure|anticalcare;acido|removedor de calcário;ácido
-pool-chlorine|hazardous|pool chemicals;pool chlorine|Poolchemie;Poolchlor|cloro per piscina|cloro de piscina
+pool-chlorine|hazardous|pool chemicals;pool chlorine|Poolchemie;Poolchlor;Chlor|cloro per piscina|cloro de piscina
 chemicals|hazardous|chemicals;unknown chemical;poison|Chemikalien;Gift|sostanze chimiche;prodotto chimico;veleno|químicos;produto químico;veneno
 pesticide|hazardous|pesticide;insecticide;bug spray|Pflanzenschutzmittel;Insektizid;Insektenspray|pesticida;insetticida|pesticida;inseticida
 weed-killer|hazardous|weed killer;herbicide|Unkrautvernichter;Herbizid|diserbante;erbicida|herbicida;mata-mato
@@ -419,10 +421,11 @@ cough-syrup|hazardous|cough syrup;liquid medicine|Hustensaft;flüssige Medizin|s
 ointment|hazardous|medical ointment;eye drops|Salbe;Augentropfen|pomata;collirio|pomada;colírio|pharmacy
 syringe|hazardous|syringe;needle;lancet|Spritze;Nadel;Kanüle;Lanzette|siringa;ago|seringa;agulha|sharp
 mercury-thermometer|hazardous|mercury thermometer;mercury|Quecksilberthermometer;Quecksilber|termometro a mercurio;mercurio|termômetro de mercúrio;mercúrio|mercury
-toner|hazardous|toner cartridge;ink cartridge;printer cartridge|Tonerkartusche;Druckerpatrone;Tintenpatrone|cartuccia della stampante;toner|cartucho de tinta;toner
+toner|hazardous|toner cartridge;ink cartridge;printer cartridge;printer ink;printer toner|Tonerkartusche;Druckerpatrone;Tintenpatrone;Druckertinte|cartuccia della stampante;toner;inchiostro per stampante;inchiostro stampante|cartucho de tinta;toner;tinta de impressora
 asbestos|hazardous|asbestos;fibre cement|Asbest;Eternit|amianto;eternit|amianto|askFirst
 spray-can|hazardous|spray can;aerosol;aerosol can;spray|Spraydose;Sprühdose;Spray|bomboletta spray;bomboletta;spray|spray;lata de aerossol;aerossol
 deodorant-spray|hazardous|deodorant spray;deodorant can|Deospray;Deodorant|deodorante spray|desodorante spray;desodorante aerossol
+hair-dye|hazardous|hair dye;hair colour;hair color|Haarfarbe;Haarfärbemittel|tinta per capelli;tintura per capelli|tintura de cabelo;tinta de cabelo
 hair-spray|hazardous|hair spray|Haarspray|lacca per capelli;lacca|laquê;spray de cabelo
 gas-cylinder|hazardous|gas cylinder;gas bottle;propane bottle;butane bottle;gas canister|Gasflasche;Gaskartusche;Propanflasche;Gasbehälter|bombola del gas;bombola di gas;bombola GPL|botijão de gás;cilindro de gás;bujão de gás|askFirst
 camping-gas|hazardous|camping gas cartridge;gas cartridge|Campinggas Kartusche|cartuccia di gas da campeggio;bomboletta di gas|cartucho de gás de camping;refil de gás|askFirst

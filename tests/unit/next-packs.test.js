@@ -36,6 +36,9 @@ function withoutMisfits(bin, region, { category, dirty }) {
 }
 
 describe('the four countries answer as before the packs, without the steps that do not fit', () => {
+    // One answer was withdrawn since: no source says where Brazilian households take hazardous waste.
+    const withdrawn = (region, category) => region === 'br' && category === 'hazardous';
+
     // dirty is what a person said; undefined means nobody was asked.
     const cases = rules.REGIONS.flatMap(region => rules.CATEGORIES.flatMap(category => [false, true].flatMap(contaminated =>
         [undefined, false, true].flatMap(dirty => [false, true].map(deposit => [region, category, contaminated, dirty, deposit])))));
@@ -48,6 +51,11 @@ describe('the four countries answer as before the packs, without the steps that 
     test.each(cases)('%s %s, soiled %s, dirty %s, deposit %s', (region, category, contaminated, dirty, deposit) => {
         const item = { category, contaminated, dirty, deposit };
         const bin = packs.binFor(item, region);
+        if (withdrawn(region, category)) {
+            expect(bin).toMatchObject({ id: 'br-ask', kind: 'drop', ask: true });
+            expect(bin.steps[0].en).toBe('Never put it in a household bin.');
+            return;
+        }
         // toStrictEqual: no extra field either, and every text in all four languages.
         expect(bin).toStrictEqual(withoutMisfits(rules.binFor(item, region), region, item));
         for (const text of [bin.name, ...bin.steps]) expect(Object.keys(text)).toEqual(LANGUAGES);
@@ -55,7 +63,7 @@ describe('the four countries answer as before the packs, without the steps that 
     });
 
     test.each(rules.REGIONS)('%s lists the same bins in the same order', region => {
-        expect(packs.binsFor(region)).toStrictEqual(rules.binsFor(region));
+        expect(packs.binsFor(region)).toStrictEqual(rules.binsFor(region).filter(bin => bin.id !== 'br-hazardous'));
     });
 
     test('odd items are "not sure", as before', () => {
@@ -97,10 +105,10 @@ describe('what the screens show next to the bin', () => {
     test('the source, whether it is official, or that there is none', () => {
         expect(packs.sourceFor({ category: 'paper' }, 'fr')).toMatchObject({ official: true, url: expect.stringMatching(/^https:/) });
         expect(packs.sourceFor({ category: 'plastic' }, 'nl').official).toBe(false);
-        expect(packs.sourceFor({ category: 'textile' }, 'us')).toEqual({ url: null });
-        expect(packs.sourceFor({ category: 'plastic', deposit: true }, 'de')).toEqual({ url: null });
+        expect(packs.sourceFor({ category: 'wrapper' }, 'us')).toEqual({ url: null });
+        expect(packs.sourceFor({ category: 'plastic', deposit: true }, 'de')).toMatchObject({ official: true, publisher: 'Umweltbundesamt' });
         expect(packs.sourceFor({ category: 'cardboard', itemId: 'pizza-box' }, 'us').publisher).toBe('US EPA');
-        expect(packs.sourceFor({ category: 'hazardous' }, 'fr')).toBeNull(); // ask locally
+        expect(packs.sourceFor({ category: 'hazardous' }, 'gb-eng')).toBeNull(); // ask locally
         expect(packs.sourceFor({ category: 'unknown' }, 'fr')).toBeNull();
         packs.setOverride('fr', 'metal', 'gris');
         expect(packs.sourceFor({ category: 'metal' }, 'fr')).toBeNull();

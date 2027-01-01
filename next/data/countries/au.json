@@ -1,8 +1,8 @@
 {
   "id": "au",
-  "version": 1,
+  "version": 3,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "en"
   ],
@@ -80,8 +80,8 @@
     },
     {
       "id": "s8",
-      "url": "https://recyclingnearyou.com.au/material/home/batteries-single-use",
-      "publisher": "recyclingnearyou.com.au",
+      "url": "https://bcycle.com.au/resources/faqs/",
+      "publisher": "B-cycle (Battery Stewardship Council)",
       "supports": [
         "battery"
       ]
@@ -184,7 +184,7 @@
         "step.takeBack",
         "step.keepClosed"
       ],
-      "note": null
+      "note": "note.town"
     },
     {
       "id": "donate",
@@ -279,7 +279,7 @@
     "battery": {
       "source": "s8",
       "kind": "secondary",
-      "quote": "Australia has a national recycling scheme for common household batteries, with thousands of drop-off locations across the country."
+      "quote": "B-cycle offers convenient Drop off points for all Australians and businesses to recycle their used batteries."
     },
     "electronics": {
       "source": "s9",

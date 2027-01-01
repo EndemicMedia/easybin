@@ -1,8 +1,8 @@
 {
   "id": "br",
-  "version": 1,
+  "version": 3,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": ["pt"],
   "timeZones": [
     "America/Noronha",
@@ -27,13 +27,19 @@
       "id": "s1",
       "url": "https://conama.mma.gov.br/?option=com_sisconama&task=arquivo.download&id=273",
       "publisher": "CONAMA",
-      "supports": ["paper", "cardboard", "plastic", "glass", "metal", "organic", "hazardous", "residual", "color"]
+      "supports": ["paper", "cardboard", "plastic", "glass", "metal", "organic", "residual", "color"]
     },
     {
       "id": "s2",
       "url": "https://www.gov.br/ibama/pt-br/assuntos/emissoes-e-residuos/residuos/pilhas-e-baterias",
       "publisher": "Ibama",
       "supports": ["battery"]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/decreto/d10240.htm",
+      "publisher": "Planalto (Decreto 10.240/2020)",
+      "supports": ["electronics"]
     }
   ],
   "bins": [
@@ -108,15 +114,6 @@
       "note": null
     },
     {
-      "id": "hazardous",
-      "kind": "drop",
-      "color": "orange",
-      "colorSource": "s1",
-      "concept": "bin.br.hazardous",
-      "steps": ["step.neverHousehold", "step.keepClosed"],
-      "note": "note.town"
-    },
-    {
       "id": "textile",
       "kind": "drop",
       "color": "white",
@@ -136,7 +133,6 @@
     "organic": "organic",
     "battery": "battery",
     "electronics": "electronics",
-    "hazardous": "hazardous",
     "textile": "textile",
     "residual": "residual"
   },
@@ -183,18 +179,18 @@
     "battery": {
       "source": "s2",
       "kind": "official",
-      "quote": "mediante retorno dos produtos após o uso pelo consumidor"
-    },
-    "hazardous": {
-      "source": "s1",
-      "kind": "official",
-      "quote": "LARANJA: resíduos perigosos"
+      "quote": "São obrigados a estruturar e implementar sistemas de logística reversa, mediante retorno dos produtos após o uso pelo consumidor, de forma independente do serviço público de limpeza urbana e de manejo dos resíduos sólidos, os fabricantes, importadores, distribuidores e comerciantes de (...) pilhas e baterias"
     },
     "residual": {
       "source": "s1",
       "kind": "official",
       "quote": "CINZA: resíduo geral não reciclável ou misturado"
+    },
+    "electronics": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "III - descartar os produtos eletroeletrônicos de forma adequada e desligados, nos pontos de recebimento específicos do sistema de logística reversa"
     }
   },
-  "unverified": ["carton", "electronics", "textile", "wrapper"]
+  "unverified": ["carton", "textile", "wrapper"]
 }

@@ -1,8 +1,8 @@
 {
   "id": "fr",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "fr"
   ],
@@ -57,6 +57,14 @@
       "supports": [
         "residual",
         "color"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.ecologie.gouv.fr/je-veux-savoir-faire-mes-dechets-chimiques",
+      "publisher": "ecologie.gouv.fr",
+      "supports": [
+        "hazardous"
       ]
     }
   ],
@@ -135,6 +143,18 @@
       "note": null
     },
     {
+      "id": "chimiques",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.takeBack",
+        "step.keepClosed"
+      ],
+      "note": null
+    },
+    {
       "id": "textile",
       "kind": "drop",
       "color": null,
@@ -156,6 +176,7 @@
     "organic": "bio",
     "battery": "piles",
     "electronics": "deee",
+    "hazardous": "chimiques",
     "textile": "textile",
     "residual": "gris"
   },
@@ -240,6 +261,11 @@
       "source": "s5",
       "kind": "official",
       "quote": "doivent être jetés dans la poubelle grise ou poubelle du"
+    },
+    "hazardous": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "Qu’ils soient vides, souillés ou avec un reste de contenu, vos déchets chimiques doivent être déposés en déchèterie ou dans un point de collecte"
     }
   }
 }

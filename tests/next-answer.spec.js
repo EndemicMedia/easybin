@@ -90,14 +90,14 @@ for (const view of ['phone', 'desktop']) {
             await open(page, view, { items: [item('Bottle', 'plastic'), item('Paint', 'hazardous'), item('Vase', 'residual')] });
             await page.locator('.chip.settings').click();
             await expect(page.locator('input[name="region"]')).toHaveCount(16);
-            await page.getByRole('radio', { name: 'France' }).check();
+            await page.getByRole('radio', { name: 'Belgium' }).check();
             await expect(page.locator('.trust')).toContainText('Rules may differ by town. Checked');
             if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-countries.png` });
             await page.keyboard.press('Escape');
             await scan(page);
-            await expect(page.locator('.printed')).toHaveText('On the bin: Poubelle jaune');
+            await expect(page.locator('.printed')).toHaveText('On the bin: PMD');
             await expect(page.locator('.source a')).toHaveAttribute('href', /^https:/);
-            if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-france.png` });
+            if (SHOTS) await page.screenshot({ path: `${SHOTS}/answer-${view}-belgium.png` });
             await page.locator('.several .pill', { hasText: 'Paint' }).click();
             await expect(page.locator('.binname')).toHaveText('Ask locally');
             await expect(page.locator('.lead')).not.toContainText(/Goes in|Take it to/);

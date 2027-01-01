@@ -753,7 +753,7 @@ test('new countries: chosen in setup, and "ask locally" is no bin that is missin
     await expect(setup.locator('.binrow li')).toHaveCount(7);
     await expect(setup).toContainText('Rules may differ by town.');
     await shot(page, 'setup-no');
-    await setup.locator('select[name="region"]').selectOption({ label: 'France' });
+    await setup.locator('select[name="region"]').selectOption({ label: 'Belgium' });
     await setup.getByRole('button', { name: 'Save' }).click();
     await ready(page);
     await noOverflow(page);

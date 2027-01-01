@@ -1,8 +1,8 @@
 {
   "id": "sg",
-  "version": 1,
+  "version": 3,
   "level": "A",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "en",
     "zh",
@@ -99,13 +99,24 @@
       "steps": [
         "step.neverHousehold",
         "step.takeBack",
-        "step.tapeTerminals",
-        "step.wipeData"
+        "step.tapeTerminals"
       ],
       "note": null,
       "printed": {
         "en": "E-waste bin"
       }
+    },
+    {
+      "id": "electronics",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.electronics",
+      "steps": [
+        "step.neverHousehold",
+        "step.sg.electronics",
+        "step.wipeData"
+      ],
+      "note": null
     },
     {
       "id": "textile",
@@ -144,7 +155,7 @@
     "metal": "blue",
     "carton": "blue",
     "battery": "ewaste",
-    "electronics": "ewaste",
+    "electronics": "electronics",
     "textile": "textile",
     "residual": "general"
   },
@@ -203,12 +214,12 @@
     "battery": {
       "source": "s4",
       "kind": "official",
-      "quote": "Do not dispose of batteries into general waste bins or blue recycling bins."
+      "quote": "Members of the public can deposit regulated ICT equipment, bulbs, lamps, and batteries of any brand or model."
     },
     "electronics": {
       "source": "s4",
       "kind": "official",
-      "quote": "ALBA bins accept ICT equipment, batteries, and bulbs only."
+      "quote": "ALBA bins accept ICT equipment, batteries, and bulbs only. For other e-waste such as small household appliances and medical devices, see Other recycling programmes"
     },
     "textile": {
       "source": "s3",

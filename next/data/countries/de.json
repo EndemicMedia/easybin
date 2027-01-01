@@ -1,8 +1,8 @@
 {
   "id": "de",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": ["de"],
   "timeZones": ["Europe/Berlin", "Europe/Busingen"],
   "sources": [
@@ -31,6 +31,12 @@
       "url": "https://www.bundesumweltministerium.de/faq/wo-sollen-buergerinnen-und-buerger-ab-2025-ihre-alttextilien-entsorgen-kann-zum-beispiel-zerschlissene-oder-stark-verschmutzte-kleidung-in-den-restmuell",
       "publisher": "Bundesumweltministerium",
       "supports": ["textile"]
+    },
+    {
+      "id": "s3",
+      "url": "https://www.umweltbundesamt.de/themen/abfall-ressourcen/produktverantwortung-in-der-abfallwirtschaft/verpackungen/fragen-antworten-verpackungen-verpackungsabfaelle",
+      "publisher": "Umweltbundesamt",
+      "supports": ["deposit"]
     }
   ],
   "bins": [
@@ -210,7 +216,11 @@
       "source": "s1",
       "kind": "official",
       "quote": "Thermopapier wie Kassenzettel oder Fahrkarten, Tapeten gehören in den Restmüll"
+    },
+    "deposit": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "Inverkehrbringer von mit Getränken befüllten Getränkeverpackungen mit Einwegpfand sind verpflichtet, solche Verpackungen am Ort der tatsächlichen Übergabe oder in dessen unmittelbarer Nähe zu den geschäftsüblichen Öffnungszeiten unentgeltlich zurückzunehmen und das Pfand zu erstatten."
     }
-  },
-  "unverified": ["deposit"]
+  }
 }

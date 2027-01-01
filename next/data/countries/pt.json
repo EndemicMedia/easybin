@@ -1,8 +1,8 @@
 {
   "id": "pt",
-  "version": 1,
+  "version": 3,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "pt"
   ],
@@ -43,6 +43,14 @@
       "publisher": "pontoverde.pt",
       "supports": [
         "deposit"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.madeira.gov.pt//Portals/19/Documentos/Legislacao/DL_102-D_2020_RG_Gest%C3%A3o_Res%C3%ADduos.pdf",
+      "publisher": "Diário da República (DL 102-D/2020, copy on madeira.gov.pt)",
+      "supports": [
+        "hazardous"
       ]
     }
   ],
@@ -104,6 +112,17 @@
       "note": null
     },
     {
+      "id": "perigosos",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.keepClosed"
+      ],
+      "note": "note.town"
+    },
+    {
       "id": "roupa",
       "kind": "drop",
       "color": null,
@@ -150,6 +169,7 @@
     "carton": "amarelo",
     "battery": "ree",
     "electronics": "ree",
+    "hazardous": "perigosos",
     "textile": "roupa",
     "residual": "lixo"
   },
@@ -234,6 +254,11 @@
       "source": "s3",
       "kind": "official",
       "quote": "as latas de bebidas e as garrafas de plástico inferiores a 3L e com o símbolo"
+    },
+    "hazardous": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "3 - Os sistemas municipais e multimunicipais são obrigados a rececionar todos os resíduos, incluindo os resíduos perigosos, cuja gestão lhes compita nos termos da lei."
     }
   }
 }
