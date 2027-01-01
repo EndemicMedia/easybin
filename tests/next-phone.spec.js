@@ -450,7 +450,8 @@ test.describe('history and impact', () => {
         const dialog = page.getByRole('dialog', { name: 'History' });
         await expect(dialog.locator('.entries li')).toHaveCount(2);
         await expect(dialog.locator('[data-stat="sorted"]')).toHaveText('3');
-        await expect(dialog.locator('[data-stat="co2"]')).toHaveText('0.06');
+        await expect(dialog.locator('.impact dd')).toHaveCount(2); // counts only: no CO₂ figure without a source
+        await expect(dialog).not.toContainText('CO₂');
         await expect(dialog.locator('[data-stat="streak"]')).toHaveText('1');
         await expect(dialog.locator('.milestones .reached')).toHaveText(['First item: reached']);
         await expect(dialog.locator('.bars li')).toHaveCount(3);
