@@ -10,6 +10,25 @@
     // What a user can call an item instead; 'deposit' only where bottles go back to the shop.
     const CORRECTIONS = ['plastic', 'wrapper', 'deposit', 'glass', 'metal', 'carton', 'paper', 'cardboard', 'organic', 'battery',
         'electronics', 'hazardous', 'textile', 'residual', 'other'];
+    const DAY_MS = 86400000;
+
+    // The dialog "My bins" is fetched after the start, so the camera does not wait for it.
+    const here = document.currentScript.src;
+    let fetching = null;
+    function loadMyBins() {
+        if (window.EasyBin.MyBins) return Promise.resolve();
+        return fetching ||= new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = new URL('mybins.js', here);
+            script.onload = resolve;
+            script.onerror = () => {
+                fetching = null; // try again next time
+                script.remove();
+                reject(new Error('mybins.js could not be loaded'));
+            };
+            document.head.append(script);
+        });
+    }
 
     // ---- pictures ----------------------------------------------------------
     function shrink(source, width, height, max, quality) {
@@ -115,7 +134,7 @@
     }
 
     function App() {
-        const { store, binFor, packs, scan, countryAt, i18n, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
+        const { store, binFor, packs, scan, i18n, mode, history: log, figures, pieces, binsFor, share, dirtCheck } = window.EasyBin;
         const config = window.AppConfig;
         const limit = window.DailyLimit;
 
@@ -123,7 +142,7 @@
         const [view, setView] = useState(mode.current); // phone | desktop
         const [camera, setCamera] = useState('starting'); // starting | live | denied | none | error
         const [phase, setPhase] = useState('live'); // live | scanning | answer | problem
-        const [result, setResult] = useState(null); // {items, picture, key}
+        const [result, setResult] = useState(null); // {items, picture, id, region: the country of a kept answer, counted: where it was counted}
         const [index, setIndex] = useState(0);
         const [picking, setPicking] = useState(false); // the user says what the item is
         const [sent, setSent] = useState(null); // what became of sharing
@@ -136,6 +155,9 @@
         const [torch, setTorch] = useState({ supported: false, on: false });
         const [geo, setGeo] = useState(null);
         const [loadFailed, setLoadFailed] = useState(false); // the files of a language or country
+        const [mine, setMine] = useState(null); // {region, category} while "My bins" is open
+        const [top, setTop] = useState(null); // the country that leads the list while the settings are open
+        const [filter, setFilter] = useState(''); // what is typed above that list
         const [confirmClear, setConfirmClear] = useState(false);
         const [installState, setInstallState] = useState(() => window.EasyBin.install.state());
         const [upgrade, setUpgrade] = useState(null); // {key, state} while its dialog is open
@@ -145,8 +167,11 @@
         const [, setTick] = useState(0);
         // On the first start the time zone may know better than the browser's language. It only asks.
         const [suggestion, setSuggestion] = useState(() => {
-            const code = !store.chosen('region') && window.EasyBin.suggestFromDevice()?.code.toLowerCase();
-            return code && code !== settings.region ? { code, known: packs.ids().includes(code) } : null;
+            if (store.chosen('region')) return null;
+            const code = window.EasyBin.suggestFromDevice()?.code.toLowerCase() || settings.region;
+            const pack = store.packFor(code);
+            if (pack?.part) return { code: pack.id, known: true, part: true }; // asked even when it was guessed
+            return code === settings.region ? null : { code, known: Boolean(pack) };
         });
         // Its own switch stays on: it is only asked to speak by a tap on the speaker or by the setting.
         const [voice] = useState(() => {
@@ -161,18 +186,26 @@
         const picker = useRef();
         const card = useRef();
         const primary = useRef();
-        const busy = useRef(false);
+        const busy = useRef(null); // the job that is running
         const wasAway = useRef(false);
 
         const desktop = view === 'desktop';
         const { language, region } = settings;
+        // A kept answer stays with the country it was given for.
+        const shownRegion = result?.region || region;
         const t = (key, values) => i18n.t(`phone.${key}`, values, language);
         const country = code => i18n.countryName(code, language);
         const unlimited = Boolean(window.Upgrade.activeKey());
         const limitReached = () => !unlimited && limit.reached(config.FREE_SCANS_PER_DAY);
-        const left = unlimited ? Infinity : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
+        // The service may have had enough before our own count says so.
+        const capped = settings.cappedUntil > Date.now();
+        const left = unlimited ? Infinity : capped ? 0 : Math.max(0, config.FREE_SCANS_PER_DAY - limit.used());
 
-        const countries = packs.ids().sort((a, b) => country(a).localeCompare(country(b), language));
+        // The chosen country first, but not while choosing: the list must not move under the arrow keys.
+        const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+        const wanted = plain(filter.trim());
+        const countries = packs.ids().sort((a, b) => (b === top) - (a === top) || country(a).localeCompare(country(b), language))
+            .filter(code => [country(code), i18n.countryName(code, 'en')].some(name => plain(name).includes(wanted)));
         // How far the rules of this country can be trusted.
         const trust = `${i18n.t(`rules.level_${packs.about(region).level}`, {}, language)} ${i18n.t('rules.checked', {
             date: new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(packs.about(region).checked))
@@ -269,6 +302,15 @@
             };
         }, []);
 
+        useEffect(() => { loadMyBins().catch(() => {}); }, []);
+
+        // The history shows each answer with the rules of its own country.
+        useEffect(() => {
+            if (sheet !== 'history') return;
+            const others = new Set(history.map(entry => entry.region).filter(id => id && id !== region));
+            if (others.size) Promise.allSettled([...others].map(id => packs.load(id, [language]))).then(() => setTick(n => n + 1));
+        }, [sheet, language]);
+
         useEffect(() => { voice.waitForVoices().then(() => setTick(n => n + 1)); }, []);
 
         useEffect(() => { i18n.apply(document.documentElement, language); }, [language]);
@@ -312,36 +354,52 @@
             setProblem(null);
             setResult({ picture, mirror, items: [] });
             setPhase('scanning');
+            const turn = busy.current;
+            const cancelled = () => busy.current !== turn;
             try {
                 const answer = await scan(picture, { region, language, endpoint: config.SCAN_ENDPOINT, model: config.SCAN_MODEL, licenseKey: window.Upgrade.activeKey() || undefined });
-                limit.record();
+                limit.record(); // the service has answered, so a cancelled scan counts too
+                if (settings.cappedUntil) update({ cappedUntil: undefined });
                 const items = answer.items.map(({ bin, ...item }) => item);
                 const known = items.filter(isKnown);
                 let entry = null;
+                const thumb = known.length ? await thumbnail(picture) : '';
+                if (cancelled()) return setTick(n => n + 1);
                 if (known.length) {
-                    entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), thumb: await thumbnail(picture), items: known };
+                    entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: Date.now(), region, thumb, items: known };
                     setHistory(log.add(entry));
                     figures.record(known, region);
                     setScanned(true);
                 }
-                setResult({ picture, mirror, items, id: entry?.id });
+                setResult({ picture, mirror, items, id: entry?.id, counted: region });
                 setIndex(0);
                 setPhase('answer');
             } catch (error) {
-                fail(error?.code || 'failed', picture, error?.resetAt, mirror);
+                if (error?.code === 'limit') {
+                    const reset = Date.parse(error.resetAt) || Date.parse(limit.resetsAt());
+                    update({ cappedUntil: Math.min(reset, Date.now() + DAY_MS) });
+                }
+                if (!cancelled()) fail(error?.code || 'failed', picture, error?.resetAt, mirror);
             }
         }
 
         // One picture at a time, whatever is tapped twice.
         async function once(job) {
             if (busy.current) return;
-            busy.current = true;
+            const turn = busy.current = {};
             try {
                 await job();
             } finally {
-                busy.current = false;
+                if (busy.current === turn) busy.current = null;
             }
         }
+
+        // The request itself goes on; its answer is dropped.
+        const cancel = () => {
+            busy.current = null;
+            wasAway.current = true; // the focus goes back to the shutter
+            back();
+        };
 
         const shoot = () => once(async () => {
             if (settings.voice) voice.unlock();
@@ -370,7 +428,7 @@
                 try {
                     picture = await fromFile(file);
                 } catch (_) {
-                    return fail('failed', null);
+                    return fail('unreadable', null);
                 }
                 await send(picture);
             });
@@ -404,7 +462,7 @@
         }, [phase, result?.picture]);
 
         useLayoutEffect(() => {
-            const dialog = sheet || privacy || guide || upgrade;
+            const dialog = sheet || privacy || guide || upgrade || mine;
             const key = event => {
                 if (dialog) return;
                 if (event.key === '/' && desktop && phase !== 'scanning' && !event.target.closest?.('input')) {
@@ -412,6 +470,7 @@
                     return openSheet('search');
                 }
                 if (event.key === 'Escape' && (phase === 'answer' || phase === 'problem')) back();
+                if (event.key === 'Escape' && phase === 'scanning') cancel();
                 if (!desktop || (event.key !== ' ' && event.key !== 'Enter') || event.repeat) return;
                 if (phase !== 'live' || camera !== 'live' || event.target.closest?.('button, a, input')) return;
                 event.preventDefault();
@@ -435,12 +494,38 @@
         });
 
         // ---- history ---------------------------------------------------
-        const open = entry => {
+        const regionOf = entry => entry.region || region;
+
+        // Null when the rules of that country could not be read.
+        const keptBin = (item, entry) => {
+            try {
+                return binFor(item, regionOf(entry));
+            } catch (_) {
+                return null;
+            }
+        };
+
+        /** Whether this must be kept out of the household bins. */
+        const isDangerous = (item, bin, entry) => packs.DANGEROUS.includes(item.category)
+            || Boolean(bin) && (bin.ask ? bin.kind === 'drop' : packs.DANGEROUS.some(category => keptBin({ category }, entry).id === bin.id));
+
+        /** Each thing of an entry with its own bin, dangerous ones first. */
+        const thingsOf = entry => entry.items.map((item, place) => {
+            const bin = keptBin(item, entry);
+            return { item, place, bin, danger: isDangerous(item, bin, entry) };
+        }).sort((a, b) => b.danger - a.danger);
+
+        const open = async (entry, place) => {
+            try {
+                await packs.load(regionOf(entry), [language]);
+            } catch (_) {
+                return setLoadFailed(true);
+            }
             setSheet(null);
             setScanned(false);
             setProblem(null);
-            setResult({ picture: entry.thumb, small: true, items: entry.items, id: entry.id });
-            setIndex(0);
+            setResult({ picture: entry.thumb, small: true, items: entry.items, id: entry.id, region: entry.region, counted: regionOf(entry) });
+            setIndex(place);
             setPhase('answer');
         };
 
@@ -470,8 +555,8 @@
         // ---- voice: a warning first, then the bin, then what to do ------
         function spokenAnswer() {
             const item = result.items[Math.min(index, result.items.length - 1)];
-            const bin = binFor(item, region);
-            const dirt = dirtCheck(item, region);
+            const bin = binFor(item, shownRegion);
+            const dirt = dirtCheck(item, shownRegion);
             const steps = bin.steps.map(step => step[language]);
             const danger = packs.DANGEROUS.includes(item.category);
             const unknown = item.category === 'unknown';
@@ -512,33 +597,44 @@
             if (choice === 'other') return change({ ...item, rated: 'no' });
             const deposit = choice === 'deposit';
             const right = {
-                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit, itemId: undefined,
+                ...item, name: t('cat_' + choice), category: deposit ? 'plastic' : choice, deposit, itemId: undefined, kind: '',
                 contaminated: false, dirty: false, confidence: 1, why: '', rated: 'corrected'
             };
-            figures.correct(item, right, region);
+            figures.correct(item, right, result.counted || region);
             change(right);
         };
 
         const answerDirt = (item, dirty) => {
             const after = { ...item, dirty };
-            if (!result.typed) figures.correct(item, after, region);
+            if (!result.typed) figures.correct(item, after, result.counted || region);
             change(after);
         };
 
         const shareItem = async (item, bin) => {
-            const text = `${name(item)} → ${bin.name[language]} (${country(region)}).`;
+            const text = `${name(item)} → ${bin.name[language]} (${country(shownRegion)}).`;
             setSent({ state: await share.send(text), text });
         };
 
         // ---- location: asked for only on tap, used only on this device ---
         const locate = () => {
             if (!navigator.geolocation) return setGeo({ key: 'geoFailed' });
+            setLoadFailed(false);
             setGeo({ key: 'locating', pending: true });
             navigator.geolocation.getCurrentPosition(async position => {
                 // Outside the borders we know, the time zone can still name the country.
                 const zone = window.EasyBin.suggestFromDevice()?.code.toLowerCase();
-                const found = countryAt(position.coords.latitude, position.coords.longitude)
-                    || (packs.ids().includes(zone) && !MAPPED.includes(zone) ? zone : null);
+                let found;
+                try {
+                    found = await window.EasyBin.countryAt(position.coords.latitude, position.coords.longitude);
+                } catch (_) { // the borders are a file of their own
+                    setLoadFailed(true);
+                    return setGeo(null);
+                }
+                if (!found && !MAPPED.includes(zone)) {
+                    const pack = store.packFor(zone);
+                    if (pack?.part) return setGeo({ part: pack.id });
+                    found = pack?.id;
+                }
                 if (!found) return setGeo({ key: 'geoUnsupported' });
                 if (!await choose({ region: found })) return setGeo(null);
                 setGeo({ key: 'located', region: found });
@@ -589,8 +685,18 @@
             setGeo(null);
             setLoadFailed(false);
             setConfirmClear(false);
+            setTop(region);
+            setFilter('');
             setSheet(name);
         };
+
+        const openMine = (of, category) => loadMyBins().then(() => {
+            setLoadFailed(false);
+            setMine({ region: of, category });
+        }, () => setLoadFailed(true));
+
+        /** Whether the bin of this answer is the user's own choice. */
+        const isOwn = (item, bin, id) => !bin.ask && `${id}-${packs.overrides(id)[item.category]}` === bin.id;
 
         // ---- pieces ----------------------------------------------------
         const cameraProblem = { denied: ['deniedTitle', 'deniedText'], none: ['noCamTitle', 'noCamText'], error: ['camErrorTitle', 'camErrorText'] }[camera];
@@ -598,11 +704,12 @@
 
         function answer() {
             const item = result.items[Math.min(index, result.items.length - 1)];
-            const bin = binFor(item, region);
+            const bin = binFor(item, shownRegion);
             const unknown = item.category === 'unknown';
+            const own = !unknown && isOwn(item, bin, shownRegion);
             const printed = Object.entries(bin.printed || {}).filter(([code]) => code !== language);
-            const source = packs.sourceFor(item, region);
-            const dirt = dirtCheck(item, region); // asked first, because the bin depends on it
+            const source = packs.sourceFor(item, shownRegion);
+            const dirt = dirtCheck(item, shownRegion); // asked first, because the bin depends on it
             const binName = bin.name[language];
             const longest = Math.max(...binName.split(/\s+|(?<=-)/).map(word => word.length));
             const steps = bin.steps.map(step => step[language]);
@@ -623,35 +730,39 @@
                             <p>${t('items', { n: result.items.length })}</p>
                             <div role="group" aria-label=${t('items', { n: result.items.length })}>
                                 ${result.items.map((other, i) => html`<button type="button" class="pill" aria-pressed=${i === index ? 'true' : 'false'} onClick=${() => setIndex(i)}>
-                                    <i style=${{ background: binFor(other, region).color }}></i>${name(other)}</button>`)}
+                                    <i style=${{ background: binFor(other, shownRegion).color }}></i>${name(other)}</button>`)}
                             </div>
                         </div>`}
                         <p class="what">
                             <b>${unknown && !item.name ? t('unnamed') : name(item)}</b>
                             ${!unknown && !item.typed && item.rated !== 'corrected' && html`<span class=${'sure' + (item.confidence < SURE_FROM ? ' low' : '')}>${t(item.confidence < SURE_FROM ? 'uncertain' : 'sure')}</span>`}
                         </p>
-                        ${item.why && html`<p class="why">${item.why}</p>`}
                         ${dirt && html`<div class="verdict dirt" role="group" aria-labelledby="dirt-title">
                             <span id="dirt-title">${dirt.question[language]}</span>
                             <button type="button" class="secondary" onClick=${() => answerDirt(item, false)}>${t('yes')}</button>
                             <button type="button" class="secondary" onClick=${() => answerDirt(item, true)}>${t('no')}</button>
                         </div>`}
+                        ${item.why && html`<p class="why">${item.why}</p>`}
                         ${item.careful && html`<p class="careful"><${Icon} name="warn" />${item.note}</p>`}
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
                         ${item.note && !item.careful && html`<p class="note">${item.note}</p>`}
                         ${item.parts?.length > 0 && html`<div class="apart"><h3>${t('apart')}</h3><ul>${item.parts.map(part => {
-                            const target = binFor(part, region);
+                            const target = binFor(part, shownRegion);
                             return html`<li><i style=${{ background: target.color }}></i>${part.name} → ${target.name[language]}</li>`;
                         })}</ul></div>`}
-                        ${bin.note && html`<p class="fine">${bin.note[language]}</p>`}
+                        ${bin.note && !own && html`<p class="fine">${bin.note[language]}</p>`}
                         ${source && html`<p class="fine source">${source.url
                             ? html`<a href=${source.url} target="_blank" rel="noopener noreferrer">${i18n.t(source.official ? 'rules.source' : 'rules.secondary', { publisher: source.publisher }, language)}</a>`
                             : i18n.t('rules.unverified', {}, language)}</p>`}
+                        ${own && html`<p class="fine own">${t('mineOwn')}</p>`}
+                        ${shownRegion !== region && html`<p class="fine">${t('rulesOf', { region: country(shownRegion) })}</p>`}
+                        ${!unknown && !packs.DANGEROUS.includes(item.category) && html`<button type="button" class="differs" aria-haspopup="dialog" onClick=${() => openMine(shownRegion, item.category)}>${t('mineAsk')}</button>
+                            ${loadFailed && html`<p class="fine" role="alert">${t('loadFailed')}</p>`}`}
                         ${!unknown && !dirt && !item.typed && verdict(item)}
                         ${!unknown && html`<div class="actions">
                             <button type="button" class="secondary" onClick=${() => shareItem(item, bin)}><${Icon} name="share" />${t('share')}</button>
-                            <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: country(region) }))} target="_blank" rel="noopener noreferrer">
+                            <a class="secondary" href=${share.searchUrl(t('rulesSearch', { name: name(item), region: country(shownRegion) }))} target="_blank" rel="noopener noreferrer">
                                 <${Icon} name="search" />${t('localRules')}</a>
                         </div>
                         <p class="status" role="status">${{ copied: t('shareCopied'), failed: t('shareFailed') }[sent?.state] || ''}</p>
@@ -676,7 +787,7 @@
         function verdict(item) {
             if (picking) return html`<section class="picking" aria-labelledby="picking-title">
                 <h3 id="picking-title">${t('whatIsIt')}</h3>
-                <div class="picks">${CORRECTIONS.filter(code => code !== 'deposit' || packs.returnsDeposit(region)).map(code => html`<button type="button" class="pill" onClick=${() => correctItem(item, code)}>${t('cat_' + code)}</button>`)}</div>
+                <div class="picks">${CORRECTIONS.filter(code => code !== 'deposit' || packs.returnsDeposit(shownRegion)).map(code => html`<button type="button" class="pill" onClick=${() => correctItem(item, code)}>${t('cat_' + code)}</button>`)}</div>
             </section>`;
             if (item.rated) return html`<p class="rated"><${Icon} name="check" />${t('rated_' + item.rated)}</p>`;
             return html`<div class="verdict" role="group" aria-labelledby="verdict-title">
@@ -687,8 +798,8 @@
         }
 
         function trouble() {
-            const code = ['limit', 'offline', 'busy'].includes(problem.code) ? problem.code : 'failed';
-            const icons = { limit: 'clock', offline: 'cloud', busy: 'hourglass', failed: 'warn' };
+            const code = ['limit', 'offline', 'busy', 'unreadable'].includes(problem.code) ? problem.code : 'failed';
+            const icons = { limit: 'clock', offline: 'cloud', busy: 'hourglass', failed: 'warn', unreadable: 'photo' };
             const when = code === 'limit' && new Intl.DateTimeFormat(language, { weekday: 'long', hour: '2-digit', minute: '2-digit' })
                 .format(new Date(Date.parse(problem.resetAt) || limit.resetsAt()));
             return html`<section class="card problem" role="alertdialog" aria-labelledby="problem-title" aria-describedby="problem-text" tabindex="-1" ref=${card} data-code=${code}>
@@ -702,8 +813,9 @@
                 </div>
                 <footer>
                     ${code === 'limit' && window.Upgrade.configured() && html`<button type="button" class="primary" onClick=${openUpgrade}>${t('upgradeTitle')}</button>`}
+                    ${code === 'unreadable' && html`<button type="button" class="primary" onClick=${choosePhoto}>${t('choosePhoto')}</button>`}
                     ${code !== 'limit' && problem.picture && html`<button type="button" class="primary" onClick=${() => once(() => send(problem.picture, problem.mirror))}>${t('tryAgain')}</button>`}
-                    ${code !== 'failed' && html`<button type="button" class="secondary" onClick=${() => openSheet('search')}><${Icon} name="search" />${t('search')}</button>`}
+                    ${!['failed', 'unreadable'].includes(code) && html`<button type="button" class="secondary" onClick=${() => openSheet('search')}><${Icon} name="search" />${t('search')}</button>`}
                     <button type="button" class=${code === 'limit' && !window.Upgrade.configured() ? 'primary' : 'secondary'} onClick=${back}>${t(code === 'limit' ? 'close' : 'newPicture')}</button>
                 </footer>
             </section>`;
@@ -719,13 +831,19 @@
                 </fieldset>
                 <fieldset>
                     <legend>${t('region')}</legend>
-                    <div class="choices">${countries.map(code => html`<label class="choice">
-                        <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); choose({ region: code }); }} />
+                    <input class="filter" type="search" autocomplete="off" spellcheck="false" maxlength="40" aria-label=${t('countryFilter')} placeholder=${t('countryFilter')}
+                        value=${filter} onInput=${event => setFilter(event.target.value)} />
+                    <p class="fine none" role="status">${countries.length ? '' : t('countryNone')}</p>
+                    <div class="choices">${countries.map(code => html`<label class="choice" key=${code}>
+                        <input type="radio" name="region" value=${code} checked=${code === region} onChange=${() => { setGeo(null); choose({ region: code }); }}
+                            onClick=${() => suggestion && code === region && keepRegion()} />
                         <span>${country(code)}</span></label>`)}</div>
                     <p class="fine trust">${trust} ${t('regionNote')}</p>
                     <button type="button" class="secondary locate" disabled=${geo?.pending} onClick=${locate}><${Icon} name="pin" />${t('locate')}</button>
-                    <p class="status" role="status">${loadFailed ? t('loadFailed') : geo ? t(geo.key, { region: geo.region && country(geo.region) }) : ''}</p>
+                    <p class="status" role="status">${loadFailed ? t('loadFailed') : geo?.part ? partText(geo.part) : geo ? t(geo.key, { region: geo.region && country(geo.region) }) : ''}</p>
+                    ${geo?.part && html`<button type="button" class="secondary part-yes" onClick=${async () => { if (await choose({ region: geo.part })) setGeo({ key: 'located', region: geo.part }); }}>${t('suggestYes', { country: country(geo.part) })}</button>`}
                     <p class="fine">${t('geoNote')}</p>
+                    <button type="button" class="row-link mine-row" aria-haspopup="dialog" onClick=${() => openMine(region)}><b>${t('mine')}</b><small>${t('mineShort')}</small></button>
                 </fieldset>
                 <fieldset>
                     <legend>${t('voice')}</legend>
@@ -752,12 +870,14 @@
 
         function historySheet() {
             const stats = window.Impact.load();
-            const all = history.flatMap(entry => entry.items).map(item => ({ item, bin: binFor(item, region) }));
+            const entries = history.map(entry => ({ entry, things: thingsOf(entry), elsewhere: regionOf(entry) === region ? '' : ` · ${country(regionOf(entry))}` }));
+            const all = entries.flatMap(({ things, elsewhere }) => things.filter(thing => thing.bin).map(({ bin }) => ({ bin, elsewhere })));
             const perBin = new Map();
-            for (const { bin } of all) perBin.set(bin.id, { bin, count: (perBin.get(bin.id)?.count || 0) + 1 });
+            for (const { bin, elsewhere } of all) perBin.set(bin.id, { bin, elsewhere, count: (perBin.get(bin.id)?.count || 0) + 1 });
             const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
             const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
             return html`<${Dialog} title=${t('history')} closeLabel=${t('close')} onClose=${() => setSheet(null)}>
+                ${loadFailed && html`<p class="note" role="alert">${t('loadFailed')}</p>`}
                 ${stats.items > 0 && html`<section class="impact" aria-labelledby="impact-title">
                     <h3 id="impact-title">${t('impact')}</h3>
                     <dl>
@@ -770,19 +890,19 @@
                     <p class="fine">${t('impactNote')}</p>
                 </section>`}
                 ${!history.length ? html`<p class="empty">${t('emptyHistory')}</p>` : html`
-                    <section class="kept" aria-labelledby="kept-title">
+                    ${all.length > 0 && html`<section class="kept" aria-labelledby="kept-title">
                         <h3 id="kept-title">${t('kept')}</h3>
-                        <ul class="bars">${[...perBin.values()].sort((a, b) => b.count - a.count).map(({ bin, count }) => html`<li>
-                            <span>${bin.name[language]}</span><b>${count}</b>
+                        <ul class="bars">${[...perBin.values()].sort((a, b) => b.count - a.count).map(({ bin, count, elsewhere }) => html`<li>
+                            <span>${bin.name[language]}${elsewhere}</span><b>${count}</b>
                             <i aria-hidden="true"><i style=${{ width: `${100 * count / all.length}%`, background: bin.color }}></i></i></li>`)}</ul>
-                    </section>
-                    <ul class="entries">${history.map(entry => {
-                        const bin = binFor(entry.items[0], region);
-                        const title = entry.items.map(name).join(', ');
+                    </section>`}
+                    <ul class="entries">${entries.map(({ entry, things, elsewhere }) => {
+                        const title = things.map(({ item }) => name(item)).join(', ');
                         return html`<li key=${entry.id}>
-                            <button type="button" class="entry" onClick=${() => open(entry)}>
-                                <span class="thumb" style=${{ borderColor: bin.color }}>${entry.thumb && html`<img src=${entry.thumb} alt="" />`}</span>
-                                <span><b>${title}</b><small>${bin.name[language]} · ${date.format(entry.at)}</small></span>
+                            <button type="button" class="entry" onClick=${() => open(entry, things[0].place)}>
+                                <span class="thumb" style=${{ borderColor: things[0].bin?.color || 'var(--line)' }}>${entry.thumb && html`<img src=${entry.thumb} alt="" />`}</span>
+                                <span>${things.map(({ item, bin }) => html`<span class="thing"><b>${name(item)}</b>${bin && html`<small class="to"><i style=${{ background: bin.color }}></i>${bin.name[language]}</small>`}</span>`)}
+                                    <small>${date.format(entry.at)}${elsewhere}</small></span>
                             </button>
                             <button type="button" class="iconbtn" aria-label=${t('delete', { name: title })} onClick=${() => remove(entry.id)}><${Icon} name="trash" /></button>
                         </li>`;
@@ -822,17 +942,22 @@
             </${Dialog}>`;
         }
 
+        const keepRegion = () => { setSuggestion(null); update({ region }); };
+        // Rules for a part of a country say what they leave out.
+        const partText = id => i18n.t(`country.${id}.only`, {}, language);
+
         function countryQuestion() {
             const names = { country: country(suggestion.code), region: country(region) };
-            const keep = () => { setSuggestion(null); update({ region }); };
             return html`<section class="suggest" aria-labelledby="suggest-title">
-                <p id="suggest-title">${t(suggestion.known ? 'suggestUse' : 'suggestOther', names)}</p>
+                <p id="suggest-title">${suggestion.part ? partText(suggestion.code) : t(suggestion.known ? 'suggestUse' : 'suggestOther', names)}</p>
                 ${loadFailed && html`<p role="alert">${t('loadFailed')}</p>`}
                 <div class="pair">
                     ${suggestion.known
                         ? html`<button type="button" class="primary" onClick=${() => choose({ region: suggestion.code })}>${t('suggestYes', names)}</button>`
                         : html`<button type="button" class="primary" onClick=${() => openSheet('settings')}>${t('suggestChoose')}</button>`}
-                    <button type="button" class="secondary" onClick=${keep}>${t('suggestKeep', names)}</button>
+                    ${suggestion.part
+                        ? html`<button type="button" class="secondary" onClick=${() => openSheet('settings')}>${t('suggestAnother')}</button>`
+                        : html`<button type="button" class="secondary" onClick=${keepRegion}>${t('suggestKeep', names)}</button>`}
                 </div>
             </section>`;
         }
@@ -864,12 +989,13 @@
                 <span class="wait-bar" aria-hidden="true"><i></i></span>
                 <${Patience} t=${t} />
             </div></div>
+            <footer><button type="button" class="secondary" onClick=${cancel}>${t('cancel')}</button></footer>
         </section>`;
 
         function bins() {
             const shown = phase === 'answer' && result.items[Math.min(index, result.items.length - 1)];
-            const target = shown && shown.category !== 'unknown' ? binFor(shown, region) : null;
-            const row = binsFor(region).filter(bin => bin.kind === 'bin' || bin.id === target?.id);
+            const target = shown && shown.category !== 'unknown' ? binFor(shown, shownRegion) : null;
+            const row = binsFor(shown ? shownRegion : region).filter(bin => bin.kind === 'bin' || bin.id === target?.id);
             return html`<${pieces.BinRow} bins=${row.map(bin => ({ ...bin, name: bin.name[language] }))} target=${target?.id} />`;
         }
 
@@ -919,6 +1045,7 @@
 
             ${!desktop && resting && html`<div class=${'bottom' + (cameraProblem ? ' plain' : '')}>
                 ${!cameraProblem && phase === 'live' && searchButton('chip find-open')}
+                ${phase === 'scanning' && html`<button type="button" class="chip find-open" onClick=${cancel}><${Icon} name="x" />${t('cancel')}</button>`}
                 <p class="hint">${hint}</p>
                 <div class="controls">
                     <button type="button" class="side" aria-haspopup="dialog" onClick=${() => openSheet('history')}><${Icon} name="history" /><span>${t('history')}</span></button>
@@ -944,6 +1071,9 @@
             </${Dialog}>`}
             ${sheet === 'search' && html`<${Dialog} title=${t('search')} look="at-top" closeLabel=${t('close')} onClose=${() => setSheet(null)}>
                 <${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />
+            </${Dialog}>`}
+            ${mine && html`<${Dialog} key="mine" title=${t('mine')} closeLabel=${t('close')} onClose=${() => setMine(null)}>
+                <${window.EasyBin.MyBins} region=${mine.region} category=${mine.category} language=${language} country=${country(mine.region)} t=${t} onChange=${() => setTick(n => n + 1)} />
             </${Dialog}>`}
             ${guide && installState && installGuide()}
             ${upgrade && upgradeDialog()}

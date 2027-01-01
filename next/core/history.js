@@ -73,6 +73,8 @@
         return {
             id: entry.id,
             at,
+            // The country it was sorted for; entries without one follow the setting.
+            ...(/^[a-z]{2}$/.test(entry.region) ? { region: entry.region } : {}),
             thumb: typeof entry.image === 'string' ? entry.image : '',
             items: [{
                 name: String(item.itemName),

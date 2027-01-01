@@ -127,6 +127,46 @@ test.describe('camera and capture', () => {
         await expect(shutter(page)).toBeFocused();
     });
 
+    for (const way of ['button', 'Escape']) {
+        test(`a scan can be cancelled by ${way}; its late answer is dropped but counted`, async ({ page }) => {
+            let release;
+            const requests = await mockAI(page, { wait: new Promise(r => { release = r; }), items: [PLASTIC] }, { items: [BOTTLE] });
+            await open(page);
+            await scanOnce(page);
+            await expect(page.locator('.sweep')).toBeVisible();
+            if (way === 'Escape') await page.keyboard.press('Escape');
+            else await page.getByRole('button', { name: 'Cancel' }).click();
+            await expect(page.locator('.sweep')).toHaveCount(0);
+            await expect(shutter(page)).toBeFocused();
+            expect(await used(page)).toBe(0);
+
+            // The next scan does not wait for the old one, and is not disturbed by it.
+            await scanOnce(page);
+            await expect(binName(page)).toHaveText('Glass container');
+            release();
+            await expect.poll(() => used(page)).toBe(2);
+            await expect(page.locator('.quota')).toContainText('48 left today');
+            await expect(binName(page)).toHaveText('Glass container');
+            expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).map(entry => entry.items[0].name), HISTORY_KEY)).toEqual(['Wine bottle']);
+            expect(requests).toHaveLength(2);
+        });
+    }
+
+    test('a cancelled scan that fails says nothing and costs nothing', async ({ page }) => {
+        let release;
+        await mockAI(page, { wait: new Promise(r => { release = r; }), status: 500, body: {} });
+        await open(page);
+        await scanOnce(page);
+        const failed = page.waitForResponse(AI);
+        await page.keyboard.press('Escape');
+        release();
+        await failed;
+        await page.waitForTimeout(300);
+        await expect(page.locator('.problem')).toHaveCount(0);
+        await ready(page);
+        expect(await used(page)).toBe(0);
+    });
+
     test('a double tap costs one scan', async ({ page }) => {
         const requests = await mockAI(page);
         await open(page);
@@ -151,9 +191,15 @@ test.describe('camera and capture', () => {
         const requests = await mockAI(page);
         await open(page);
         await page.locator('input.picker').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nope') });
-        await expect(page.locator('.problem')).toHaveAttribute('data-code', 'failed');
+        await expect(page.locator('.problem')).toHaveAttribute('data-code', 'unreadable');
+        await expect(page.getByRole('alertdialog')).toContainText('This is not a picture we can open');
+        await expect(page.getByRole('alertdialog')).not.toContainText('No answer for this picture');
         await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
         expect(requests).toHaveLength(0);
+        const chooser = page.waitForEvent('filechooser');
+        await page.locator('.problem').getByRole('button', { name: 'Choose a photo' }).click();
+        await (await chooser).setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
+        await expect(binName(page)).toHaveText('Glass container');
     });
 
     for (const [error, title, retry] of [
@@ -336,6 +382,31 @@ test.describe('limit, offline, busy, failed', () => {
         });
     }
 
+    test('the daily limit of the service shows in the scan count too, until it resets', async ({ page }) => {
+        await page.clock.install({ time: new Date('2027-01-06T10:00:00') });
+        await mockAI(page, { status: 429, body: { error: { code: 'daily_cap_exceeded', message: 'cap' } } }, { items: [BOTTLE] });
+        await open(page);
+        await scanOnce(page);
+        await expect(page.locator('.problem')).toHaveAttribute('data-code', 'limit');
+        await expect(page.locator('.quota')).toContainText('0 left today');
+        await page.reload();
+        await expect(page.locator('.quota')).toContainText('0 left today');
+        await page.clock.setFixedTime(new Date('2027-01-07T00:01:00'));
+        await page.reload();
+        await expect(page.locator('.quota')).toContainText('50 left today');
+    });
+
+    test('a scan that works again brings the count back', async ({ page }) => {
+        await mockAI(page, { status: 429, body: { error: { code: 'daily_cap_exceeded', message: 'cap' } } }, { items: [BOTTLE] });
+        await open(page);
+        await scanOnce(page);
+        await expect(page.locator('.quota')).toContainText('0 left today');
+        await page.keyboard.press('Escape');
+        await scanOnce(page);
+        await expect(binName(page)).toBeVisible();
+        await expect(page.locator('.quota')).toContainText('49 left today');
+    });
+
     test('try again sends the same picture', async ({ page }) => {
         const requests = await mockAI(page, { status: 500, body: {} }, { items: [BOTTLE] });
         await open(page);
@@ -432,6 +503,61 @@ test.describe('history and impact', () => {
         await page.goto(URL);
         await page.getByRole('button', { name: 'History' }).click();
         await expect(dialog.locator('.entry')).toHaveCount(3);
+    });
+
+    test('every thing of a picture has its own bin, dangerous ones first', async ({ page }) => {
+        await mockAI(page, { items: [item('Milk carton', 'carton'), BATTERY] });
+        await open(page);
+        await scanOnce(page);
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'History' }).click();
+        const things = page.locator('dialog .thing');
+        await expect(things).toHaveText(['AA batteryBattery collection box', 'Milk cartonYellow bin / bag (packaging)']);
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/w1b-history-several.png` });
+        await page.locator('dialog .entry').click();
+        await expect(binName(page)).toHaveText('Battery collection box');
+    });
+
+    test('an answer keeps the country it was given for; an old entry without one follows the setting', async ({ page }) => {
+        await mockAI(page);
+        await page.addInitScript(key => {
+            if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify([{ id: 'old', at: 1, thumb: '', items: [{ name: 'Old jar', category: 'glass', confidence: 1 }] }]));
+        }, HISTORY_KEY);
+        await open(page);
+        await scanOnce(page);
+        await page.keyboard.press('Escape');
+        await page.evaluate(() => window.EasyBin.store.save({ region: 'us' }));
+        await page.reload();
+        await page.getByRole('button', { name: 'History' }).click();
+        const entries = page.locator('dialog .entry');
+        await expect(entries.first()).toContainText('Glass container');
+        await expect(entries.first()).toContainText('Germany');
+        await expect(entries.last()).toContainText('Recycling bin');
+        await expect(entries.last()).not.toContainText('Germany');
+        await expect(page.locator('dialog .bars')).toContainText('Glass container · Germany');
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/w1b-history-countries.png` });
+        await entries.first().click();
+        await expect(binName(page)).toHaveText('Glass container');
+        await expect(page.locator('.answer')).toContainText('Rules for: Germany.');
+        await expect(page.getByRole('button', { name: /Settings: United States/ })).toBeVisible();
+    });
+
+    test('without the rules of its country an entry is listed without a bin', async ({ browser, baseURL }) => {
+        const context = await browser.newContext({ baseURL, permissions: ['camera'], serviceWorkers: 'block' }); // the worker would have a copy
+        const page = await context.newPage();
+        await mockAI(page);
+        await page.route('**/data/countries/fr.json', route => route.abort());
+        await page.addInitScript(key => localStorage.setItem(key, JSON.stringify([
+            { id: 'a', at: 2, region: 'fr', thumb: '', items: [{ name: 'Jar', category: 'glass', confidence: 1 }] },
+            { id: 'b', at: 1, region: '../x', thumb: '', items: [{ name: 'Can', category: 'metal', confidence: 1 }] }])), HISTORY_KEY);
+        await open(page);
+        await page.getByRole('button', { name: 'History' }).click();
+        await expect(page.locator('dialog .thing')).toHaveText(['Jar', 'Can']);
+        await page.locator('dialog .entry').first().click();
+        await expect(page.locator('dialog').getByRole('alert')).toContainText('could not be loaded');
+        await expect(page.locator('dialog .thing')).toHaveText(['Jar', 'Can']);
+        await expect(page.locator('.answer')).toHaveCount(0);
+        await context.close();
     });
 
     test('broken stored history does not break the page', async ({ page }) => {

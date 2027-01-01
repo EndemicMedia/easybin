@@ -78,3 +78,22 @@ describe('country from time zone', () => {
         }
     });
 });
+
+describe('the rules for a country', () => {
+    const store = require('../../next/shared/store');
+    const ids = require('../../next/data/countries.json').map(country => country.id);
+    afterEach(() => { delete window.EasyBin; });
+
+    test('London leads to England, marked as a part of the country', () => {
+        expect(store.packFor(tz.countryForTimeZone('Europe/London').toLowerCase(), ids)).toEqual({ id: 'gb-eng', part: true });
+        expect(store.packFor('gb-eng', ids)).toEqual({ id: 'gb-eng', part: true });
+        expect(store.packFor('fr', ids)).toEqual({ id: 'fr', part: false });
+        for (const none of ['jp', 'g', '', undefined]) expect(store.packFor(none, ids)).toBeNull();
+    });
+
+    test('the first guess for en-GB is England, other languages as before', () => {
+        window.EasyBin = { packs: { ids: () => ids } };
+        const regions = ['en-GB', 'en-US', 'en', 'en-IE', 'de-AT', 'de-CH', 'pt-PT', 'pt'].map(locale => store.guess(locale).region);
+        expect(regions).toEqual(['gb-eng', 'us', 'us', 'us', 'at', 'de', 'pt', 'br']);
+    });
+});

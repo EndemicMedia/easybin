@@ -156,16 +156,55 @@ test.describe('country from the time zone', () => {
         });
     }
 
-    test.describe('in Britain', () => {
-        test.use({ timezoneId: 'Europe/London', locale: 'en-GB' });
-        test('says whose rules are shown and lets the person choose', async ({ page }) => {
+    for (const [who, locale] of [['a British phone', 'en-GB'], ['an American phone in London', 'en-US']]) {
+        test.describe(who, () => {
+            test.use({ timezoneId: 'Europe/London', locale, geolocation: { latitude: 51.5074, longitude: -0.1278 }, permissions: ['camera', 'geolocation'] });
+            const guessed = locale === 'en-GB' ? 'gb-eng' : 'us';
+
+            test('asks about England and says what its rules leave out', async ({ page }) => {
+                await open(page, 'phone', { settings: null });
+                await expect(page.locator('.suggest')).toContainText('These are the rules for England. Scotland, Wales and Northern Ireland have their own systems.');
+                expect(await region(page)).toEqual([guessed, false]);
+                await shot(page, `england-${locale}`);
+                await page.getByRole('button', { name: 'Use England' }).click();
+                await expect(page.locator('.chip.settings')).toContainText('England');
+                await expect(page.locator('.suggest')).toHaveCount(0);
+                expect(await region(page)).toEqual(['gb-eng', true]);
+                await page.reload();
+                await expect(page.locator('.chip.settings')).toContainText('England');
+                await expect(page.locator('.suggest')).toHaveCount(0);
+            });
+
+            test('another country can be chosen, also the one that is already shown', async ({ page }) => {
+                await open(page, 'phone', { settings: null });
+                await page.getByRole('button', { name: 'Choose another' }).click();
+                await page.keyboard.press('Escape');
+                await expect(page.locator('.suggest')).toBeVisible(); // nothing was answered
+                await page.getByRole('button', { name: 'Choose another' }).click();
+                await page.locator(`input[name="region"][value="${guessed}"]`).click();
+                await page.keyboard.press('Escape');
+                await expect(page.locator('.suggest')).toHaveCount(0);
+                expect(await region(page)).toEqual([guessed, true]);
+            });
+
+            test('"Use my location" asks the same question', async ({ page }) => {
+                await open(page, 'phone');
+                await openSettings(page);
+                await page.getByRole('button', { name: 'Use my location' }).click();
+                await expect(page.locator('.status').first()).toContainText('Scotland, Wales and Northern Ireland have their own systems.');
+                expect(await region(page)).toEqual(['de', true]);
+                await page.getByRole('button', { name: 'Use England' }).click();
+                await expect(page.locator('.status').first()).toContainText('Region set to England.');
+                expect(await region(page)).toEqual(['gb-eng', true]);
+            });
+        });
+    }
+
+    test.describe('a British phone without a known time zone', () => {
+        test.use({ timezoneId: 'UTC', locale: 'en-GB' });
+        test('is asked too', async ({ page }) => {
             await open(page, 'phone', { settings: null });
-            await expect(page.locator('.suggest')).toContainText('You seem to be here: United Kingdom. You see these rules: United States.');
-            await page.getByRole('button', { name: 'Choose a country' }).click();
-            await page.getByRole('radio', { name: 'England' }).check();
-            await page.keyboard.press('Escape');
-            await expect(page.locator('.chip.settings')).toContainText('England');
-            await expect(page.locator('.suggest')).toHaveCount(0);
+            await expect(page.locator('.suggest')).toContainText('These are the rules for England.');
         });
     });
 
@@ -177,5 +216,41 @@ test.describe('country from the time zone', () => {
             await page.getByRole('button', { name: 'Use my location' }).click();
             await expect(page.locator('.status').first()).toContainText('Region set to France.');
         });
+    });
+});
+
+test.describe('list of countries', () => {
+    const shown = page => page.locator('input[name="region"]').evaluateAll(all => all.map(input => input.value));
+
+    test('starts with the chosen one, and stays in place while choosing', async ({ page }) => {
+        await open(page, 'phone', { settings: { language: 'en', region: 'se' } });
+        await openSettings(page);
+        const before = await shown(page);
+        expect(before.slice(0, 2)).toEqual(['se', 'au']);
+        expect(before).toHaveLength(16);
+        await page.getByRole('radio', { name: 'Sweden' }).focus();
+        await page.keyboard.press('ArrowDown');
+        await expect(page.getByRole('radio', { name: 'Australia' })).toBeChecked();
+        await page.keyboard.press('ArrowDown');
+        await expect(page.getByRole('radio', { name: 'Austria' })).toBeChecked();
+        expect(await shown(page)).toEqual(before);
+        await page.keyboard.press('Escape');
+        await openSettings(page);
+        expect((await shown(page))[0]).toBe('at');
+    });
+
+    test('can be filtered, without accents and in English too', async ({ page }) => {
+        await open(page, 'phone', { settings: { language: 'de', region: 'de' } });
+        await openSettings(page);
+        const filter = page.getByRole('searchbox', { name: 'Land suchen' });
+        for (const [text, ids] of [['osterr', ['at']], ['Germany', ['de']], ['  eng', ['gb-eng']], ['zz', []]]) {
+            await filter.fill(text);
+            await expect.poll(() => shown(page)).toEqual(ids);
+        }
+        await expect(page.getByText('Kein Land mit diesem Namen.')).toBeVisible();
+        await filter.fill('ital');
+        await page.getByRole('radio', { name: 'Italien' }).check();
+        await expect(page.locator('.chip.settings')).toContainText('Italien');
+        await shot(page, 'filter');
     });
 });
