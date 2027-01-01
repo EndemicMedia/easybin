@@ -1,7 +1,9 @@
 {
   "ask.cleanContainer": "Está vazio, sem restos?",
   "ask.cleanFibre": "Está limpo e seco?",
+  "ask.empty": "Está completamente vazio?",
   "ask.onlyContainer": "Só se estiver vazio. Senão:",
+  "ask.onlyEmpty": "Só quando estiver completamente vazio:",
   "ask.onlyFibre": "Só limpo e seco. Senão:",
   "bin.ask": "Pergunte no local",
   "bin.battery": "Ponto de coleta de pilhas",
@@ -75,6 +77,7 @@
   "step.it.electronics": "Leve ao ecoponto ou devolva à loja.",
   "step.it.hazardous": "Leve ao ecoponto. Remédios vão nos coletores das farmácias.",
   "step.it.packagingOnly": "Apenas embalagens; amasse as garrafas.",
+  "step.justPutIn": "Nada a preparar, é só jogar.",
   "step.keepClosed": "Entregue fechado, na embalagem original. Não despeje no ralo.",
   "step.neverHousehold": "Nunca jogue no lixo comum.",
   "step.noPlasticBags": "Sem sacolas plásticas nem embalagens.",

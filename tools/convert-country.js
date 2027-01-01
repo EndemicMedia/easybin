@@ -11,6 +11,7 @@
  *   code, languages, checked, varies_by_municipality, level (optional, can only lower ours)
  *   bins     [{ id, name_local, name_local_seen_in_source, color, color_source, kind }]
  *   routes   { category: { bin, evidence: "official" | "secondary" | "unverified", source, quote, note } }
+ *   kinds    { "drink-bottle": { bin, evidence, source, quote } }, optional: plastic drink bottles collected apart
  *   deposit  { exists, bin, applies_to, evidence, source, quote }
  *
  * What happens to a route:
@@ -129,6 +130,11 @@ function convertCountry(research, { phrases, today, timeZones } = {}) {
         else if (route && !route.bin) warnings.push(`${category}: no bin given, left out`);
         else if (usable(route, category)) kept[category] = route;
     }
+    const keptKinds = {};
+    for (const [kind, route] of Object.entries(research.kinds || {})) {
+        if (route && !route.bin) warnings.push(`${kind}: no bin given, left out`);
+        else if (usable(route, kind)) keptKinds[kind] = route;
+    }
     if (errors.length) return refuse();
 
     // Level
@@ -140,7 +146,8 @@ function convertCountry(research, { phrases, today, timeZones } = {}) {
     let deposit = null;
     if (level !== 'C' && research.deposit && research.deposit.exists === true && usable(research.deposit, 'deposit')) deposit = research.deposit;
     if (errors.length) return refuse();
-    if (level === 'A' && [...Object.values(kept), ...(deposit ? [deposit] : [])].some(claim => claim.evidence !== 'official')) {
+    const kinds = level === 'C' ? {} : Object.fromEntries(Object.entries(keptKinds).map(([kind, { bin }]) => [kind, bin]));
+    if (level === 'A' && [...Object.values(kept), ...Object.values(keptKinds), ...(deposit ? [deposit] : [])].some(claim => claim.evidence !== 'official')) {
         level = 'B';
         warnings.push('level B, not A: some sources are not official');
     }
@@ -165,6 +172,7 @@ function convertCountry(research, { phrases, today, timeZones } = {}) {
         if (kept[category].fallback) warnings.push(`${category}: the fallback "${kept[category].fallback}" is not in the pack, check the wording`);
         prove(kept[category], category);
     }
+    for (const kind of Object.keys(kinds)) prove(keptKinds[kind], kind);
 
     // Bins
     const languages = Array.isArray(research.languages) ? research.languages : [];
@@ -172,7 +180,9 @@ function convertCountry(research, { phrases, today, timeZones } = {}) {
     for (const bin of research.bins) {
         const isDeposit = deposit && deposit.bin === bin.id;
         const categories = Object.keys(routes).filter(category => routes[category] === bin.id);
-        const words = categories.length ? wording(categories, bin.kind) : isDeposit ? { concept: 'bin.deposit', steps: ['step.returnToShop', 'step.doNotCrush'] } : null;
+        const isKind = Object.values(kinds).includes(bin.id);
+        if (isKind && !categories.length) warnings.push(`bin ${bin.id}: only for ${Object.keys(kinds).join(', ')}, check the wording`);
+        const words = categories.length ? wording(categories, bin.kind) : isKind ? wording(['plastic'], bin.kind) : isDeposit ? { concept: 'bin.deposit', steps: ['step.returnToShop', 'step.doNotCrush'] } : null;
         if (!words) {
             warnings.push(categories.length ? `bin ${bin.id}: no wording for ${categories.join(', ')}` : `bin ${bin.id}: nothing leads to it, left out`);
             continue;
@@ -199,6 +209,7 @@ function convertCountry(research, { phrases, today, timeZones } = {}) {
         timeZones: timeZones || timeZonesOf(research.code), sources, bins, routes
     };
     if (level !== 'C') pack.soiled = Object.fromEntries(SOILABLE.filter(category => routes[category]).map(category => [category, routes.residual]));
+    if (Object.keys(kinds).length) pack.kinds = kinds;
     if (deposit) {
         const categories = (deposit.applies_to || []).filter(category => DEPOSIT_CATEGORIES.includes(category) && routes[category]);
         if (categories.length) {

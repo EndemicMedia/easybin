@@ -57,9 +57,9 @@ Downloads were made one batch at a time, slowly, with a generic user agent. Tras
 - The `organic`, `textile` and `unknown` photos are not committed: their licence
   is only stated by the uploader. Their source pages are in `manifest.json`.
 - There are no drink-carton or hazardous-waste photos yet.
-- `results.json` is the last run of `npm run eval` (2026-12-31): right bin
-  us 54/55, de 54/55, it 55/55, br 54/55. Nine photos failed with a service
-  error (500/503) and were asked a second time. The prompt was tuned against
-  this set and some labels were corrected, so expect less on new photos: 44
-  photos it was not tuned on gave 42/44 in every region.
+- `results.json` is the last run of `npm run eval` (2027-01-01) on the 40 photos
+  that are in the repository: right bin us 40/40, de 39/40, it 40/40, br 40/40,
+  median 3.8 s. The prompt was tuned against this set and some labels were
+  corrected, so expect less on new photos. `heldout/` has photos it was not
+  tuned on: 42/44 in the same four countries.
 - `cardboard-02` shows clear film on cardboard, so its label accepts both.

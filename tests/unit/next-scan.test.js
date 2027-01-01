@@ -53,6 +53,21 @@ test('adds the regional bin to every item', async () => {
     expect(items[0]).toMatchObject({ ...item, bin: { id: 'de-deposit' } });
 });
 
+test('a spray can called metal comes back as hazardous waste, to be asked about', async () => {
+    const can = { name: 'Deodorant spray', category: 'metal', confidence: 0.9, contaminated: false, deposit: false, why: '' };
+    for (const kind of [undefined, 'aerosol']) {
+        const { items } = await run(async () => reply(JSON.stringify({ items: [{ ...can, kind }] })));
+        expect(items[0]).toMatchObject({ category: 'metal', kind: 'aerosol', bin: { id: 'de-hazardous' } });
+        expect(packs.dirtCheck(items[0], 'de').question.en).toBe('Is it completely empty?');
+    }
+});
+
+test('one item without a name does not spoil the answer', async () => {
+    const { items } = await run(async () => reply(JSON.stringify({ items: [item, { category: 'plastic' }] })));
+    expect(items).toHaveLength(1);
+    expect(await codeOf(run(async () => reply('{"items":[{"category":"plastic"}]}')))).toBe('failed');
+});
+
 test('always returns at least one item', async () => {
     const { items } = await run(async () => reply('{"items":[]}'));
     expect(items).toHaveLength(1);

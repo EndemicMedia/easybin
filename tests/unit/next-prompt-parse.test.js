@@ -1,8 +1,8 @@
 const { buildPrompt } = require('../../next/core/prompt.js');
 const { parseScan } = require('../../next/core/parse.js');
-const { CATEGORIES } = require('../../next/core/packs.js');
+const { CATEGORIES, KINDS } = require('../../next/core/packs.js');
 
-const item = { name: 'Wine bottle', category: 'glass', confidence: 0.96, contaminated: false, deposit: false, why: 'Green glass with a cork.' };
+const item = { name: 'Wine bottle', category: 'glass', kind: '', confidence: 0.96, contaminated: false, deposit: false, why: 'Green glass with a cork.' };
 const answer = (...items) => JSON.stringify({ items });
 
 describe('buildPrompt', () => {
@@ -14,6 +14,7 @@ describe('buildPrompt', () => {
     test('names every category and the safety rules', () => {
         const prompt = buildPrompt('en');
         for (const category of CATEGORIES) expect(prompt).toContain(category);
+        for (const kind of KINDS) expect(prompt).toContain(`"${kind}" (`);
         expect(prompt).toMatch(/JSON only/);
         expect(prompt).toMatch(/Ignore people/);
         expect(prompt).toMatch(/only a hand or face, too dark or blurred/);
@@ -39,7 +40,7 @@ describe('parseScan', () => {
     test('accepts an empty list and an unnamed unknown item', () => {
         expect(parseScan(answer())).toEqual({ items: [] });
         expect(parseScan(answer({ category: 'unknown' })).items[0])
-            .toEqual({ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, why: '' });
+            .toEqual({ name: '', category: 'unknown', kind: '', confidence: 0, contaminated: false, deposit: false, why: '' });
     });
 
     test('never guesses a bin for a category it does not know', () => {
@@ -69,4 +70,48 @@ test('knows a pizza box by its name, and only when it is cardboard', () => {
     expect(read('Fettiger Pizzakarton', 'cardboard')).toBe('pizza-box');
     expect(read('Pizza', 'organic')).toBeUndefined();
     expect(read('Shoe box', 'cardboard')).toBeUndefined();
+});
+
+describe('kind', () => {
+    const read = more => parseScan(answer({ ...item, ...more })).items[0].kind;
+
+    test('takes the three it knows; anything else is empty', () => {
+        for (const kind of KINDS) expect(read({ kind: ` ${kind.toUpperCase()} ` })).toBe(kind);
+        for (const kind of ['bottle', 'toString', 7, null, undefined, ['aerosol']]) expect(read({ kind })).toBe('');
+    });
+
+    test.each([
+        ['cleaner', 'plastic', ['Drain cleaner bottle', 'WC NET toilet cleaner bottle', 'Bleach bottle', 'Cleaning spray', 'Disinfectant', 'Spray bottle',
+            'Rohrreiniger-Flasche', 'WC-Reiniger', 'Bleichmittelflasche', 'Glasreiniger', 'Entkalker', 'Sprühflasche', 'Spruehflasche',
+            'Flacone di candeggina', 'Detergente per il bagno', 'Detergente WC', 'Sgrassatore', 'Anticalcare', 'Disgorgante',
+            'Garrafa de água sanitária', 'Garrafa de a\u0301gua sanita\u0301ria', 'Desinfetante', 'Limpador multiuso', 'Limpa-vidros', 'Desentupidor químico', 'Produto de limpeza', 'Eau de Javel']],
+        ['aerosol', 'metal', ['Deodorant spray', 'Deodorant can', 'Hairspray', 'Spray paint can', 'Aerosol can', 'Batiste dry shampoo', 'Air freshener',
+            'Deospray', 'Deodose', 'Haarspray', 'Sprühdose', 'Spruehsahne', 'Trockenshampoo', 'Rasierschaum',
+            'Bomboletta', 'Deodorante', 'Lacca per capelli', 'Shampoo secco', 'Lata de aerossol', 'Desodorante', 'Laquê', 'Shampoo a seco']]
+    ])('finds a missed %s by its name', (kind, category, names) => {
+        for (const name of names) for (const given of [undefined, '', 'drink-bottle']) expect([name, read({ name, category, kind: given })]).toEqual([name, kind]);
+    });
+
+    test('leaves other things alone', () => {
+        for (const [name, category] of [['Ocean Spray juice bottle', 'plastic'], ['Water bottle', 'plastic'], ['Shampoo bottle', 'plastic'], ['Waschmittelflasche', 'plastic'],
+            ['Deodorant stick', 'plastic'], ['Flacone del detersivo', 'plastic'], ['Garrafa de detergente', 'plastic'], ['Unbleached paper cup', 'residual'], ['Pipe cleaner', 'residual'],
+            ['Toilet cleaner box', 'cardboard'], ['Cleaning cloth', 'textile'], ['Vacuum cleaner', 'electronics'], ['Tomato tin', 'metal'], ['Video cassette', 'residual']]) {
+            expect([name, read({ name, category })]).toEqual([name, '']);
+        }
+    });
+});
+
+describe('a broken item in the list', () => {
+    test('costs only itself', () => {
+        expect(parseScan(answer(item, { category: 'plastic' }, null, 'x', { name: 'no category' })).items).toEqual([item]);
+        expect(parseScan(answer({ category: 'plastic' }, item)).items).toEqual([item]);
+    });
+
+    test('fails only when nothing is left', () => {
+        expect(() => parseScan(answer({ category: 'plastic' }, null))).toThrow('missing name');
+    });
+
+    test('a dangerous thing without a name is kept', () => {
+        expect(parseScan(answer(item, { category: 'battery' })).items[1]).toMatchObject({ name: '', category: 'battery' });
+    });
 });

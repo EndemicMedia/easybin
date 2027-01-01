@@ -1,4 +1,4 @@
-/** Reads the model's answer. Needs packs.js loaded first (for CATEGORIES). */
+/** Reads the model's answer. Needs packs.js loaded first (for CATEGORIES and KINDS). */
 (function () {
     const node = typeof module !== 'undefined' && module.exports;
 
@@ -10,7 +10,35 @@
         return JSON.parse(text.slice(start, end + 1));
     }
 
-    function readItem(raw, index, categories) {
+    // The model can forget `kind`, so the name is read too. All languages at once, because a brand or a
+    // label can be in another one than the app. Lower case without accents; no lookbehind, older Safari
+    // would not read the whole file.
+    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen)reiniger/g;
+    const CLEANER = new RegExp([
+        'cleaners?\\b|cleaning (agent|product|fluid|liquid|solution|spray|chemical)|\\bbleach\\b|disinfectant|descaler|degreaser|limescale|drain (opener|unblocker)|spray bottle',
+        'reiniger|(reinigungs|putz|bleich|desinfektions)mittel|(chlor|javel)bleiche|entkalker|rohrfrei|scheuermilch|sprue?hflasche',
+        'candeggina|varechina|detergente (per |da )?(il )?(wc|bagno|vetri|pavimenti|forno|superfici)|disinfettante|disgorgante|sturalavandini|disincrostante|anticalcare|sgrassatore|pulitore|spruzzino',
+        'agua sanitaria|alvejante|desinfetante|desengordurante|desentupidor (quimico|liquido|de (ralo|cano|pia))|soda caustica|limpador|limpa[- ](vidro|forno|piso)|(produto|frasco) de limpeza|borrifador|removedor de calcario',
+        '\\bjavel\\b'
+    ].join('|'));
+    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b/;
+    // In metal these only come as spray cans.
+    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de barbear/;
+    // A box or a cloth for it is not the thing itself.
+    const MAY_CONTAIN = ['glass', 'plastic', 'wrapper', 'metal', 'carton', 'residual'];
+
+    function kindOf(raw, category, name, kinds) {
+        const given = typeof raw.kind === 'string' ? raw.kind.trim().toLowerCase() : '';
+        if (given === 'cleaner' || given === 'aerosol') return given;
+        if (MAY_CONTAIN.indexOf(category) !== -1) {
+            const plain = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(HARMLESS, '');
+            if (CLEANER.test(plain)) return 'cleaner';
+            if (AEROSOL.test(plain) || (category === 'metal' && METAL_AEROSOL.test(plain))) return 'aerosol';
+        }
+        return kinds.indexOf(given) === -1 ? '' : given;
+    }
+
+    function readItem(raw, index, { CATEGORIES: categories, DANGEROUS, KINDS }) {
         if (!raw || typeof raw !== 'object' || typeof raw.category !== 'string') {
             throw new Error(`Invalid item ${index}: missing category`);
         }
@@ -18,7 +46,8 @@
         // A category we have no rule for must not be guessed into a bin.
         const category = categories.indexOf(given) === -1 ? 'unknown' : given;
         const name = typeof raw.name === 'string' ? raw.name.trim() : '';
-        if (!name && category !== 'unknown') throw new Error(`Invalid item ${index}: missing name`);
+        // A battery without a name is still a battery: it must not disappear from the answer.
+        if (!name && category !== 'unknown' && DANGEROUS.indexOf(category) === -1) throw new Error(`Invalid item ${index}: missing name`);
         // The one thing some countries treat unlike the rest of its category; "pizza" is the same word everywhere.
         const pizzaBox = category === 'cardboard' && /pizza/i.test(name);
         const confidence = Number(raw.confidence);
@@ -26,6 +55,7 @@
             name,
             why: typeof raw.why === 'string' ? raw.why.trim() : '',
             category,
+            kind: kindOf(raw, category, name, KINDS),
             confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0,
             contaminated: raw.contaminated === true,
             deposit: raw.deposit === true,
@@ -37,8 +67,19 @@
         if (typeof text !== 'string' || !text.trim()) throw new Error('Empty answer');
         const data = readJSON(text);
         if (!data || !Array.isArray(data.items)) throw new Error('Missing items array');
-        const { CATEGORIES } = node ? require('./packs.js') : window.EasyBin;
-        return { items: data.items.map((item, i) => readItem(item, i, CATEGORIES)) };
+        const packs = node ? require('./packs.js') : window.EasyBin.packs;
+        const items = [];
+        let problem = null;
+        // One broken item must not cost the answer for the others.
+        data.items.forEach((item, i) => {
+            try {
+                items.push(readItem(item, i, packs));
+            } catch (error) {
+                problem = problem || error;
+            }
+        });
+        if (problem && !items.length) throw problem;
+        return { items };
     }
 
     if (typeof window !== 'undefined') Object.assign(window.EasyBin = window.EasyBin || {}, { parseScan });

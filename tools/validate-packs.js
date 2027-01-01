@@ -17,7 +17,7 @@
  *   localLanguages, timeZones
  *   sources           [{ id, url, publisher, supports: [what it proves] }]; "color" for bin colours
  *   evidence          { category: { source, kind: "official" | "secondary", quote } }; the quote is verbatim.
- *                     "deposit" and the keys of exceptions need an entry too
+ *                     "deposit" and the keys of exceptions and kinds need an entry too
  *   bins              [{ id, kind: "bin" | "drop", color, colorSource, concept, steps, note, printed }]
  *                     color is a name in PALETTE and needs a colorSource, or null when nobody states it;
  *                     printed is what the real bin says, { language: text }
@@ -25,8 +25,9 @@
  *   soiled            { category: bin id } for dirty items
  *   deposit           { categories, bin } to send them back, or { categories, step } for a hint only
  *   exceptions        { item id: bin id }
+ *   kinds             { "drink-bottle": bin id }, the bin for plastic drink bottles where they are collected apart
  *   varies            [categories that differ by town]
- *   notes             [{ when: category or key of exceptions, text }], an extra step for a category,
+ *   notes             [{ when: category or key of exceptions or kinds, text }], an extra step for a category,
  *                     or the steps for an exception in place of the bin's own
  *   householdAllowed  { battery: { source, quote, confirmedBy } }, see DANGEROUS in packs.js
  *   unverified        [routes without a source]; only the gaps in LEGACY_UNVERIFIED are accepted
@@ -36,6 +37,9 @@
 const fs = require('fs');
 const path = require('path');
 const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID, phraseKeys } = require('../next/core/packs.js');
+
+// The other kinds follow a fixed rule for every country: hazardous waste until empty.
+const ROUTABLE_KINDS = ['drink-bottle'];
 
 const DATA = path.join(__dirname, '../next/data');
 const ROUTABLE = CATEGORIES.filter(category => category !== 'unknown');
@@ -55,7 +59,7 @@ const LEGACY_UNVERIFIED = {
 
 const FIELDS = {
     pack: ['id', 'version', 'level', 'checked', 'localLanguages', 'timeZones', 'sources', 'bins', 'routes', 'soiled', 'deposit',
-        'exceptions', 'varies', 'notes', 'evidence', 'householdAllowed', 'unverified'],
+        'exceptions', 'kinds', 'varies', 'notes', 'evidence', 'householdAllowed', 'unverified'],
     source: ['id', 'url', 'publisher', 'supports'],
     bin: ['id', 'kind', 'color', 'colorSource', 'concept', 'steps', 'note', 'printed'],
     deposit: ['categories', 'bin', 'step'],
@@ -114,7 +118,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     need(isTexts(pack.timeZones), 'timeZones: must be a list');
     for (const key of ['sources', 'bins']) need(Array.isArray(pack[key]) && pack[key].length && pack[key].every(isObject), `${key}: missing`);
     for (const key of ['routes', 'evidence']) need(isObject(pack[key]), `${key}: missing`);
-    for (const key of ['soiled', 'exceptions', 'deposit', 'householdAllowed']) need(pack[key] === undefined || isObject(pack[key]), `${key}: must be an object`);
+    for (const key of ['soiled', 'exceptions', 'kinds', 'deposit', 'householdAllowed']) need(pack[key] === undefined || isObject(pack[key]), `${key}: must be an object`);
     for (const key of ['varies', 'unverified']) need(pack[key] === undefined || isTexts(pack[key]), `${key}: must be a list`);
     need(pack.notes === undefined || (Array.isArray(pack.notes) && pack.notes.every(isObject)), 'notes: must be a list');
     if (pack.deposit) need(isTexts(pack.deposit.categories), 'deposit.categories: must be a list');
@@ -127,6 +131,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     const { bins, routes, evidence, sources } = pack;
     const soiled = pack.soiled || {};
     const exceptions = pack.exceptions || {};
+    const kinds = pack.kinds || {};
     const binOf = id => bins.find(bin => bin.id === id);
     const sourceOf = id => sources.find(source => source.id === id);
 
@@ -196,10 +201,15 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
         }
     }
     for (const [item, binId] of Object.entries(exceptions)) destination(binId, `exceptions.${item}`);
+    for (const [kind, binId] of Object.entries(kinds)) {
+        need(ROUTABLE_KINDS.includes(kind), `kinds: "${kind}" cannot have its own bin`);
+        need(own(exceptions, kind) === undefined, `kinds: "${kind}" is also an exception`);
+        destination(binId, `kinds.${kind}`);
+    }
     for (const category of pack.varies || []) need(own(routes, category), `varies: "${category}" has no route`);
     for (const note of pack.notes || []) {
         fields(note, 'note', 'note');
-        need(own(routes, note.when) || own(exceptions, note.when), `note "${note.text}": "${note.when}" has no route`);
+        need(own(routes, note.when) || own(exceptions, note.when) || own(kinds, note.when), `note "${note.text}": "${note.when}" has no route`);
         need(isText(note.text), 'note: text missing');
     }
     if (pack.deposit) {
@@ -228,7 +238,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     }
 
     // Evidence
-    const claims = [...Object.keys(routes), ...Object.keys(exceptions), ...(pack.deposit ? ['deposit'] : [])];
+    const claims = [...Object.keys(routes), ...Object.keys(exceptions), ...Object.keys(kinds), ...(pack.deposit ? ['deposit'] : [])];
     const unverified = pack.unverified || [];
     for (const claim of claims) {
         const proof = own(evidence, claim);
@@ -259,7 +269,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     // Level
     if (pack.level === 'C') {
         need(DANGEROUS.some(category => own(routes, category)), 'level C: needs a route for batteries, electronics or hazardous waste');
-        need(Object.keys(routes).every(category => DANGEROUS.includes(category)) && !pack.deposit && !Object.keys(exceptions).length,
+        need(Object.keys(routes).every(category => DANGEROUS.includes(category)) && !pack.deposit && !Object.keys(exceptions).length && !Object.keys(kinds).length,
             'level C: only batteries, electronics and hazardous waste may have a route');
     } else {
         for (const category of CORE) need(own(routes, category), `level ${pack.level}: no route for ${category}`);
@@ -270,7 +280,7 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     }
     const open = ROUTABLE.filter(category => !own(routes, category));
     if (open.length) warnings.push(`answers "ask locally" for ${open.join(', ')}`);
-    const used = [...Object.values(routes), ...Object.values(exceptions), pack.deposit?.bin];
+    const used = [...Object.values(routes), ...Object.values(exceptions), ...Object.values(kinds), pack.deposit?.bin];
     for (const bin of bins) if (!used.includes(bin.id)) warnings.push(`bin ${bin.id}: nothing leads to it`);
 
     return { errors, warnings };
@@ -282,7 +292,7 @@ function validatePhrases(phrases) {
     const keys = Object.keys(phrases.en || {});
     // Used by packs.js itself, whatever the pack says.
     for (const key of ['bin.unknown', 'step.unknown', 'bin.ask', 'step.askLocally', 'step.neverHousehold', 'note.town',
-        'step.soiledPaper', 'step.soiledContainer', 'step.soiledTextile',
+        'step.justPutIn', 'step.soiledPaper', 'step.soiledContainer', 'step.soiledTextile', 'ask.empty', 'ask.onlyEmpty',
         'ask.cleanContainer', 'ask.cleanFibre', 'ask.onlyContainer', 'ask.onlyFibre']) if (!keys.includes(key)) errors.push(`en: "${key}" missing`);
     for (const [language, texts] of Object.entries(phrases)) {
         for (const key of keys) if (!isText(own(texts, key))) errors.push(`${language}: "${key}" missing`);

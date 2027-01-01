@@ -173,6 +173,7 @@
  {
   "file": "images/plastic-03.jpg",
   "category": "plastic",
+  "kind": "drink-bottle",
   "contaminated": false,
   "deposit": true,
   "what": "PET water bottle with label",

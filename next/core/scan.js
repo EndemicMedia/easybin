@@ -116,7 +116,7 @@
             throw new ScanError('failed', error.message);
         }
         // The layouts can always rely on at least one item.
-        if (!items.length) items = [{ name: '', category: 'unknown', confidence: 0, contaminated: false, deposit: false, why: '' }];
+        if (!items.length) items = [{ name: '', category: 'unknown', kind: '', confidence: 0, contaminated: false, deposit: false, why: '' }];
         return { items: items.map(item => ({ ...item, bin: binFor(item, settings.region) })) };
     }
 

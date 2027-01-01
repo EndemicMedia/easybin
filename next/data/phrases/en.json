@@ -1,7 +1,9 @@
 {
   "ask.cleanContainer": "Is it empty, with no leftovers in it?",
   "ask.cleanFibre": "Is it clean and dry?",
+  "ask.empty": "Is it completely empty?",
   "ask.onlyContainer": "Only if it is empty. Otherwise:",
+  "ask.onlyEmpty": "Once it is completely empty:",
   "ask.onlyFibre": "Only if it is clean and dry. Otherwise:",
   "bin.ask": "Ask locally",
   "bin.battery": "Battery drop-off point",
@@ -75,6 +77,7 @@
   "step.it.electronics": "Take it to the collection centre or return it to a retailer.",
   "step.it.hazardous": "Take it to the municipal collection centre. Medicines go to pharmacy bins.",
   "step.it.packagingOnly": "Packaging only; crush bottles.",
+  "step.justPutIn": "Nothing to prepare, just put it in.",
   "step.keepClosed": "Keep it closed, in its original packaging. Never pour it down the drain.",
   "step.neverHousehold": "Never put it in a household bin.",
   "step.noPlasticBags": "No plastic bags, not even compostable-looking ones, and no packaging.",

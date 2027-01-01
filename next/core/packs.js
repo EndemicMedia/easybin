@@ -18,6 +18,24 @@
     // Wrappers are left out: crumbs in a snack bag do not change where it goes.
     const SOILABLE = Object.freeze(['paper', 'cardboard', 'glass', 'plastic', 'metal', 'carton', 'textile']);
 
+    // What the model can add to a category: "drink-bottle" for packs that collect those apart (see `kinds`);
+    // the other two can still hold something dangerous, so they are hazardous waste until a person says they are empty.
+    const KINDS = Object.freeze(['drink-bottle', 'cleaner', 'aerosol']);
+    const CAREFUL_KINDS = Object.freeze(['cleaner', 'aerosol']);
+
+    // A bin's steps are written for everything that goes into it. These fit only some of it; the others fit all.
+    const PACKAGING = ['glass', 'plastic', 'metal', 'carton', 'wrapper'];
+    const STEP_FITS = Object.freeze({
+        'step.flatten': ['paper', 'cardboard', 'carton'],
+        'step.empty': PACKAGING,
+        'step.emptyNoWash': PACKAGING,
+        'step.rinse': PACKAGING,
+        'step.wrapSharp': ['residual'],
+        'step.tapeTerminals': ['battery', 'electronics'],
+        'step.wipeData': ['electronics'],
+        'step.keepClosed': ['hazardous']
+    });
+
     // Colour and text colour pairs, all at least 4.5:1.
     const PALETTE = Object.freeze({
         blue: ['#1456A0', '#FFFFFF'],
@@ -189,7 +207,10 @@
     function show(pack, binId, { before = [], after = [], only = [], category } = {}) {
         const bin = binOf(pack, binId);
         const note = bin.note || (has(pack.varies || [], category) ? 'note.town' : null);
-        const shown = result(`${pack.id}-${bin.id}`, bin.kind, bin.color, bin.concept, [...before, ...(only.length ? only : bin.steps), ...after], note);
+        const fitting = only.length ? only : bin.steps.filter(step => !category || !STEP_FITS[step] || has(STEP_FITS[step], category));
+        const steps = [...before, ...fitting, ...after];
+        if (!steps.length) steps.push(has(DANGEROUS, category) ? 'step.neverHousehold' : 'step.justPutIn');
+        const shown = result(`${pack.id}-${bin.id}`, bin.kind, bin.color, bin.concept, steps, note);
         // What is written on the real bin, in the local language.
         if (bin.printed) shown.printed = { ...bin.printed };
         if (!has(PICTOGRAMS, bin.id)) shown.icon = pictogram(pack, bin);
@@ -203,6 +224,7 @@
     function pictogram(pack, bin) {
         const holds = category => own(pack.routes, category) === bin.id;
         if (pack.deposit && pack.deposit.bin === bin.id) return 'deposit';
+        if (pack.kinds && pack.kinds['drink-bottle'] === bin.id) return holds('plastic') && holds('glass') ? 'recycling' : 'plastic';
         if (holds('plastic') && (holds('paper') || holds('glass'))) return 'recycling';
         return ['residual', 'organic', 'glass', 'plastic', 'metal', 'paper', 'hazardous', 'electronics', 'battery', 'textile'].find(holds)
             || (holds('cardboard') ? 'paper' : 'packaging');
@@ -217,19 +239,30 @@
         };
     }
 
+    /** The pack's own bin for drink bottles: only plastic ones, the others already have their category. */
+    const kindRoute = (pack, item) => (item.category === 'plastic' && item.kind === 'drink-bottle' ? own(pack.kinds, item.kind) : undefined);
+
     const soiledStep = category => (category === 'textile' ? 'step.soiledTextile'
         : category === 'paper' || category === 'cardboard' ? 'step.soiledPaper' : 'step.soiledContainer');
 
+    /** A cleaner bottle or spray can that nobody has called empty yet. What is dangerous anyway needs no question. */
+    const mayHoldDanger = item => Boolean(item) && has(CAREFUL_KINDS, item.kind) && item.dirty !== false
+        && has(CATEGORIES, item.category) && item.category !== 'unknown' && !has(DANGEROUS, item.category);
+    const asHazardous = { category: 'hazardous' };
+
     /**
      * The bin for a parsed item. item.itemId, when search knows the exact thing ("pizza-box"),
-     * selects the pack's exceptions. Throws when the country is not loaded.
+     * selects the pack's exceptions. Order: not yet empty, deposit, exception, dirt, the user's own bin,
+     * the pack's bin for this kind, the category's route. Throws when the country is not loaded.
      */
     function binFor(item, id) {
         const pack = loaded(id);
         const category = item && has(CATEGORIES, item.category) ? item.category : 'unknown';
         if (category === 'unknown') return result(`${id}-unknown`, 'bin', 'purple', 'bin.unknown', ['step.unknown'], null);
+        if (mayHoldDanger(item)) return binFor(asHazardous, id);
 
-        const deposit = item.deposit === true && pack.deposit && has(pack.deposit.categories, category) ? pack.deposit : null;
+        // There is no drink deposit on a cleaner bottle or a spray can, whatever the model saw.
+        const deposit = item.deposit === true && !has(CAREFUL_KINDS, item.kind) && pack.deposit && has(pack.deposit.categories, category) ? pack.deposit : null;
         // Deposit containers go back to the shop, whatever is left in them.
         if (deposit && deposit.bin) return show(pack, deposit.bin);
 
@@ -240,7 +273,10 @@
 
         // Only a person's word moves an item here: the model's `contaminated` is a question to ask (see dirtCheck).
         const soiled = item.dirty === true && own(pack.soiled, category);
-        if (soiled) return show(pack, soiled, { before: [soiledStep(category)] });
+        if (soiled) return show(pack, soiled, { before: [soiledStep(category)], category });
+
+        const special = !mine && kindRoute(pack, item);
+        if (special) return show(pack, special, { after: notesFor(item.kind), category });
 
         const target = mine || own(pack.routes, category);
         if (!target) return ask(pack, category);
@@ -256,12 +292,14 @@
      */
     function sourceFor(item, id) {
         const pack = loaded(id);
+        if (mayHoldDanger(item)) return sourceFor(asHazardous, id);
         const bin = binFor(item, id);
         if (bin.ask || bin.id === `${id}-unknown`) return null;
         const claim = pack.deposit && bin.id === `${id}-${pack.deposit.bin}` ? 'deposit'
             : own(overrides(id), item.category) ? null
                 : own(pack.exceptions, item.itemId) && own(pack.evidence, item.itemId) ? item.itemId
-                    : item.dirty === true && own(pack.soiled, item.category) ? 'residual' : item.category;
+                    : item.dirty === true && own(pack.soiled, item.category) ? 'residual'
+                        : kindRoute(pack, item) ? item.kind : item.category;
         if (!claim) return null;
         const proof = own(pack.evidence, claim);
         if (!proof) return { url: null };
@@ -278,9 +316,17 @@
     /**
      * When the model saw dirt that would change the bin: the question for the user, and the same
      * as advice for a screen that does not ask. Null when there is nothing to ask.
+     * For a cleaner bottle or spray can it asks whether it is empty, and the bin shown until then is
+     * the one for hazardous waste. Either way the answer is stored as item.dirty: false for "yes".
      */
     function dirtCheck(item, id) {
         const pack = loaded(id);
+        if (mayHoldDanger(item)) {
+            if (item.dirty === true) return null;
+            const [only, { name }] = [text('ask.onlyEmpty'), binFor({ ...item, dirty: false }, id)];
+            const advice = Object.fromEntries(Object.keys(only).map(language => [language, `${only[language]} ${name[language]}.`]));
+            return { question: text('ask.empty'), advice };
+        }
         if (item?.contaminated !== true || typeof item.dirty === 'boolean') return null;
         const soiled = own(pack.soiled, item.category);
         if (!soiled || binFor({ ...item, dirty: true }, id).id === binFor(item, id).id) return null;
@@ -298,7 +344,7 @@
     }
 
     const api = { load, list, ids, binFor, binsFor, dirtCheck, sourceFor, about, returnsDeposit, setOverride, overrides, phraseKeys,
-        CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID };
+        CATEGORIES, DANGEROUS, KINDS, SOILABLE, PALETTE, NEUTRAL, ID };
     if (typeof window !== 'undefined') {
         Object.assign(window.EasyBin = window.EasyBin || {}, { packs: api, CATEGORIES, binFor, binsFor, dirtCheck });
     }

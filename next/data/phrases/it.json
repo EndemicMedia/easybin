@@ -1,7 +1,9 @@
 {
   "ask.cleanContainer": "È vuoto, senza resti?",
   "ask.cleanFibre": "È pulito e asciutto?",
+  "ask.empty": "È completamente vuoto?",
   "ask.onlyContainer": "Solo se è vuoto. Altrimenti:",
+  "ask.onlyEmpty": "Solo quando è completamente vuoto:",
   "ask.onlyFibre": "Solo se pulito e asciutto. Altrimenti:",
   "bin.ask": "Chiedi sul posto",
   "bin.battery": "Punto raccolta pile",
@@ -75,6 +77,7 @@
   "step.it.electronics": "Portalo al centro di raccolta o riconsegnalo al negozio.",
   "step.it.hazardous": "Portalo al centro di raccolta. I farmaci vanno nei contenitori delle farmacie.",
   "step.it.packagingOnly": "Solo imballaggi; schiaccia le bottiglie.",
+  "step.justPutIn": "Niente da preparare, buttalo così com’è.",
   "step.keepClosed": "Consegnalo chiuso, nella confezione originale. Non versarlo nello scarico.",
   "step.neverHousehold": "Non gettarlo mai nei rifiuti di casa.",
   "step.noPlasticBags": "Niente sacchetti di plastica né imballaggi: solo sacchetti compostabili certificati.",

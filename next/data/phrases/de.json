@@ -1,7 +1,9 @@
 {
   "ask.cleanContainer": "Ist es leer, ohne Reste darin?",
   "ask.cleanFibre": "Ist es sauber und trocken?",
+  "ask.empty": "Ist es ganz leer?",
   "ask.onlyContainer": "Nur wenn es leer ist. Sonst:",
+  "ask.onlyEmpty": "Erst wenn es ganz leer ist:",
   "ask.onlyFibre": "Nur sauber und trocken. Sonst:",
   "bin.ask": "Vor Ort nachfragen",
   "bin.battery": "Batterie-Sammelstelle",
@@ -75,6 +77,7 @@
   "step.it.electronics": "Zum Wertstoffhof bringen oder im Handel zurückgeben.",
   "step.it.hazardous": "Zum Wertstoffhof bringen. Medikamente in die Sammelbox der Apotheke.",
   "step.it.packagingOnly": "Nur Verpackungen; Flaschen zusammendrücken.",
+  "step.justPutIn": "Nichts vorzubereiten, einfach hineinwerfen.",
   "step.keepClosed": "Verschlossen und möglichst in der Originalverpackung abgeben. Nicht in den Abfluss gießen.",
   "step.neverHousehold": "Niemals in den Hausmüll werfen.",
   "step.noPlasticBags": "Keine Plastiktüten (auch keine Bioplastiktüten) und keine Verpackungen.",
