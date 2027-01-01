@@ -1,8 +1,8 @@
 {
   "id": "sg",
-  "version": 1,
+  "version": 2,
   "level": "A",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "en",
     "zh",
@@ -208,7 +208,7 @@
     "electronics": {
       "source": "s4",
       "kind": "official",
-      "quote": "ALBA bins accept ICT equipment, batteries, and bulbs only."
+      "quote": "Retailers offer in-store e-waste collection through bins or over-the-counter service at retail outlets that sell the same type of product."
     },
     "textile": {
       "source": "s3",

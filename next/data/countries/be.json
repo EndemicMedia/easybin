@@ -1,8 +1,8 @@
 {
   "id": "be",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "nl",
     "fr",
@@ -213,7 +213,7 @@
     "battery": {
       "source": "s4",
       "kind": "official",
-      "quote": "Breng ze regelmatig binnen bij een inzamelpunt in je buurt."
+      "quote": "Ga dus op zoek naar al je lege batterijen en bewaar ze in de Bebat-inzamelkubus. Breng ze regelmatig binnen bij een inzamelpunt in je buurt."
     },
     "electronics": {
       "source": "s5",

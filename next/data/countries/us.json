@@ -1,8 +1,8 @@
 {
   "id": "us",
-  "version": 2,
+  "version": 3,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": ["en"],
   "timeZones": [
     "America/New_York",
@@ -40,13 +40,37 @@
       "id": "s1",
       "url": "https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables",
       "publisher": "US EPA",
-      "supports": ["paper", "cardboard", "glass", "plastic", "metal", "organic", "electronics", "hazardous", "pizza-box"]
+      "supports": [
+        "paper",
+        "cardboard",
+        "glass",
+        "plastic",
+        "metal",
+        "organic",
+        "electronics",
+        "hazardous",
+        "pizza-box",
+        "residual",
+        "textile"
+      ]
     },
     {
       "id": "s2",
       "url": "https://www.epa.gov/recycle/used-household-batteries",
       "publisher": "US EPA",
       "supports": ["battery"]
+    },
+    {
+      "id": "s3",
+      "url": "https://recyclecartons.com/",
+      "publisher": "Carton Council",
+      "supports": ["carton"]
+    },
+    {
+      "id": "s4",
+      "url": "https://portal.ct.gov/deep/reduce-reuse-recycle/bottles/connecticut-bottle-bill",
+      "publisher": "Connecticut DEEP",
+      "supports": ["deposit"]
     }
   ],
   "bins": [
@@ -202,7 +226,27 @@
       "source": "s1",
       "kind": "official",
       "quote": "Pizza boxes can be recycled, even if they have grease in them. Make sure to remove any food scraps from the box and flatten it before placing it in the bin."
+    },
+    "residual": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Generally, you should flush the excrement down the toilet, and then place the diaper in the trash."
+    },
+    "textile": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "Gently worn clothes and shoes can be donated to many charities."
+    },
+    "carton": {
+      "source": "s3",
+      "kind": "secondary",
+      "quote": "Today, 61% of U.S. households can recycle food and beverage cartons through local programs."
+    },
+    "deposit": {
+      "source": "s4",
+      "kind": "official",
+      "quote": "Connecticut is one of 10 states in the U.S. that are \"bottle bill\" states."
     }
   },
-  "unverified": ["carton", "deposit", "residual", "textile", "wrapper"]
+  "unverified": ["wrapper"]
 }

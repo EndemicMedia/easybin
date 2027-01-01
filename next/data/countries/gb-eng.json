@@ -1,8 +1,8 @@
 {
   "id": "gb-eng",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "en"
   ],
@@ -30,6 +30,14 @@
       "supports": [
         "battery",
         "electronics"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.gov.uk/hazardous-waste-disposal",
+      "publisher": "GOV.UK",
+      "supports": [
+        "hazardous"
       ]
     }
   ],
@@ -97,6 +105,17 @@
         "step.wipeData"
       ],
       "note": null
+    },
+    {
+      "id": "hazardous",
+      "kind": "drop",
+      "color": null,
+      "concept": "bin.hazardous",
+      "steps": [
+        "step.neverHousehold",
+        "step.keepClosed"
+      ],
+      "note": "note.town"
     }
   ],
   "routes": {
@@ -109,6 +128,7 @@
     "organic": "food",
     "battery": "battery",
     "electronics": "weee",
+    "hazardous": "hazardous",
     "residual": "general"
   },
   "soiled": {
@@ -179,6 +199,11 @@
       "source": "s1",
       "kind": "official",
       "quote": "residual waste (non-recyclable waste that is sent for energy recovery or to landfill)"
+    },
+    "hazardous": {
+      "source": "s9",
+      "kind": "official",
+      "quote": "Certain household products may pose a risk to human health or the environment if not disposed of correctly. Find out if your council offers a service to help you get rid of hazardous waste like chemicals and batteries."
     }
   }
 }

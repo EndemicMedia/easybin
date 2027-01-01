@@ -249,3 +249,36 @@ describe('search', () => {
         expect(context.window.EasyBin.searchItems('battery')[0].category).toBe('battery');
     });
 });
+
+// Everyday dangerous things in four languages, and the words that used to find nothing or the wrong thing.
+const NEW_QUERIES = {
+    en: [['vape', 'vape'], ['button cell', 'button-cell'], ['power bank', 'power-bank'], ['gas cartridge', 'camping-gas'],
+        ['pool chlorine', 'pool-chlorine'], ['hair dye', 'hair-dye'], ['nail polish remover', 'acetone'], ['medicine', 'medicine'],
+        ['syringe', 'syringe'], ['thermometer', 'thermometer'], ['printer toner', 'toner'], ['printer ink', 'toner'],
+        ['airpods', 'headphones'], ['glue', 'glue'], ['bones', 'bones']],
+    de: [['vape', 'vape'], ['knopfzelle', 'button-cell'], ['powerbank', 'power-bank'], ['gaskartusche', 'gas-cylinder'],
+        ['poolchlor', 'pool-chlorine'], ['chlor', 'pool-chlorine'], ['haarfarbe', 'hair-dye'], ['nagellackentferner', 'acetone'],
+        ['medikamente', 'medicine'], ['spritze', 'syringe'], ['fieberthermometer', 'thermometer'], ['druckerpatrone', 'toner'],
+        ['druckertinte', 'toner'], ['pfandflasche', 'pet-bottle'], ['dosenpfand', 'drink-can'], ['airpods', 'headphones'], ['kleber', 'glue']],
+    it: [['sigaretta elettronica', 'vape'], ['pila a bottone', 'button-cell'], ['power bank', 'power-bank'], ['cartuccia di gas', 'camping-gas'],
+        ['cloro piscina', 'pool-chlorine'], ['tinta per capelli', 'hair-dye'], ['solvente per unghie', 'acetone'], ['farmaci', 'medicine'],
+        ['siringa', 'syringe'], ['termometro', 'thermometer'], ['toner', 'toner'], ['inchiostro stampante', 'toner'],
+        ['airpods', 'headphones'], ['colla', 'glue']],
+    pt: [['cigarro eletronico', 'vape'], ['pilha botao', 'button-cell'], ['carregador portatil', 'power-bank'], ['cartucho de gas', 'camping-gas'],
+        ['cloro de piscina', 'pool-chlorine'], ['tintura de cabelo', 'hair-dye'], ['removedor de esmalte', 'acetone'], ['remedio', 'medicine'],
+        ['seringa', 'syringe'], ['termometro', 'thermometer'], ['cartucho de tinta', 'toner'], ['tinta de impressora', 'toner'],
+        ['airpods', 'headphones'], ['cola', 'glue'], ['ossos', 'bones']]
+};
+
+describe('new search words', () => {
+    test.each(LANGUAGES)('%s: every one has the right first hit', lang => {
+        expect(NEW_QUERIES[lang].filter(([q, id]) => (first(q, lang) || {}).id !== id)).toEqual([]);
+    });
+
+    test('a real word is not read as a different word of another language', () => {
+        const ids = (q, lang) => searchItems(q, { lang }).map(hit => hit.id);
+        expect(ids('glue', 'en')).not.toContain('light-bulb');
+        expect(ids('bones', 'en')).not.toContain('hat');
+        expect(ids('chlor', 'de')).not.toContain('hair-dye');
+    });
+});

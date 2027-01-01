@@ -113,7 +113,8 @@
 
             const full = typed.join(' ');
             // Each typed word is compared once with each known word: table 0 without typos, table 1 with.
-            const tables = [typed.map(() => new Map()), typed.map(() => new Map())];
+            // Table 2 is for a real word in another language than the one chosen: only the same word.
+            const tables = [typed.map(() => new Map()), typed.map(() => new Map()), typed.map(() => new Map())];
             const real = typed.map(word => index.vocabulary.includes(word));
             typed.forEach((word, i) => {
                 const last = i === typed.length - 1;
@@ -123,6 +124,9 @@
                     if (!q) continue;
                     tables[1][i].set(known, q);
                     if (quality(word, known, last, false)) tables[0][i].set(known, q);
+                    // "bones" must not become "boné" (hat), nor "glue" the start of "Glühbirne".
+                    if (!real[i] && tables[0][i].has(known)) tables[2][i].set(known, q);
+                    else if (q === 1) tables[2][i].set(known, q);
                 }
             });
 
@@ -134,7 +138,7 @@
                 else if (term.joined === joined) score = 98;
                 else {
                     // Typos are only forgiven in the chosen language and in English.
-                    const table = tables[own || term.lang === 'en' ? 1 : 0];
+                    const table = tables[own ? 1 : term.lang === 'en' ? 1 : 2];
                     const used = new Set();
                     let sum = 0;
                     for (let i = 0; i < typed.length; i++) {

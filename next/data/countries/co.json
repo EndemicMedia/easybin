@@ -1,8 +1,8 @@
 {
   "id": "co",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": [
     "es"
   ],
@@ -181,7 +181,7 @@
     "battery": {
       "source": "s3",
       "kind": "official",
-      "quote": "Los residuos peligrosos no pueden"
+      "quote": "Deben ser depositados en los sitios destinados para tal fin"
     },
     "electronics": {
       "source": "s3",
@@ -191,7 +191,7 @@
     "hazardous": {
       "source": "s3",
       "kind": "official",
-      "quote": "Los residuos peligrosos no pueden"
+      "quote": "Deben ser depositados en los sitios destinados para tal fin"
     },
     "residual": {
       "source": "s1",

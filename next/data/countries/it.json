@@ -1,8 +1,8 @@
 {
   "id": "it",
-  "version": 1,
+  "version": 2,
   "level": "B",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "localLanguages": ["it"],
   "timeZones": ["Europe/Rome"],
   "sources": [
@@ -10,13 +10,25 @@
       "id": "s1",
       "url": "https://www.comieco.org/carta-e-cartone/la-raccolta-differenziata/dove-lo-butto/quando-cartone-non-si-puo-riciclare/",
       "publisher": "Comieco",
-      "supports": ["paper", "cardboard", "organic"]
+      "supports": ["cardboard", "residual"]
     },
     {
-      "id": "s2",
-      "url": "https://www.cdcnpa.it/",
-      "publisher": "Centro di Coordinamento Batterie",
-      "supports": ["battery"]
+      "id": "s3",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art205",
+      "publisher": "Normattiva (D.Lgs. 152/2006, art. 205)",
+      "supports": ["paper", "glass", "metal", "plastic", "organic", "battery", "electronics", "hazardous", "textile"]
+    },
+    {
+      "id": "s4",
+      "url": "https://www.comieco.org/dove-buttare-i-cartoni-per-bevande/",
+      "publisher": "Comieco",
+      "supports": ["carton"]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.corepla.it/cosa-si-mette-nella-raccolta-differenziata/",
+      "publisher": "Corepla",
+      "supports": ["wrapper"]
     }
   ],
   "bins": [
@@ -124,26 +136,70 @@
     }
   ],
   "evidence": {
-    "paper": {
-      "source": "s1",
-      "kind": "secondary",
-      "quote": "la parte non contaminata da pezzi di cibo va nel contenitore della carta"
-    },
     "cardboard": {
       "source": "s1",
       "kind": "secondary",
       "quote": "privo di pezzi di cibo va gettato insieme alla carta, come qualsiasi cartone da imballaggio"
     },
+    "paper": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "glass": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "metal": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "plastic": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
     "organic": {
-      "source": "s1",
-      "kind": "secondary",
-      "quote": "i resti di cibo vanno nella raccolta dell’umido"
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
     },
     "battery": {
-      "source": "s2",
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "electronics": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "hazardous": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "textile": {
+      "source": "s3",
+      "kind": "official",
+      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+    },
+    "residual": {
+      "source": "s1",
       "kind": "secondary",
-      "quote": "individua in pochi secondi il punto di raccolta delle batterie più vicino a te."
+      "quote": "Non si possono riciclare: carta da forno; fazzoletti di carta; carta chimica. Questi prodotti vanno gettati infatti nell’indifferenziata."
+    },
+    "carton": {
+      "source": "s4",
+      "kind": "secondary",
+      "quote": "La fase di raccolta che precede il riciclo può seguire tre itinerari differenti, a seconda di quanto stabilito dal sistema di gestione dei rifiuti del Comune di appartenenza. Gli imballaggi possono essere destinati: nel bidone di carta e cartone;"
+    },
+    "wrapper": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Nella raccolta differenziata della plastica vanno solo gli imballaggi, cioè i prodotti che contengono, proteggono e trasportano dei beni: bottiglie, flaconi, vaschette, buste e sacchetti, pellicole"
     }
-  },
-  "unverified": ["carton", "electronics", "glass", "hazardous", "metal", "plastic", "residual", "textile", "wrapper"]
+  }
 }
