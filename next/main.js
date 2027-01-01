@@ -1,8 +1,18 @@
 /* Starts the station or the personal app, which arranges itself for a phone or a desktop. */
 (async function () {
-    const { mode, layouts, packs, store, i18n } = window.EasyBin;
+    const { mode, packs, store, i18n, load } = window.EasyBin;
+    // What only one of the two layouts needs, in the order it runs. All of it is in sw.js.
+    const FILES = {
+        phone: [
+            '../src/js/impact.js', 'core/history.js', 'core/figures.js', 'shared/share.js',
+            'search/items.js', 'search/search.js', 'phone/search.js', 'modules/voice.js',
+            'modules/collection-reminders.js', 'phone/reminders.js', 'modules/country-from-timezone.js', 'phone/app.js'
+        ],
+        station: ['station/presence.js', 'station/app.js']
+    };
     const root = document.getElementById('app');
     const now = mode.current();
+    const layout = now === 'station' ? 'station' : 'phone';
     document.documentElement.dataset.mode = now;
     try {
         const countries = await packs.list();
@@ -11,13 +21,13 @@
         if (!countries.some(country => country.id === region)) ({ region } = store.save({ region: undefined }));
         // The station shows every language at once, the personal app one.
         const languages = now === 'station' ? store.LANGUAGES : [store.settings().language];
-        const [, ...words] = await Promise.all([packs.load(region, languages), ...languages.map(i18n.load)]);
+        const [, , ...words] = await Promise.all([load(FILES[layout]), packs.load(region, languages), ...languages.map(i18n.load)]);
         if (!words.includes(true) && !i18n.status('en')) throw new Error('No words');
     } catch (error) {
         console.error('EasyBin could not start:', error);
-        root.innerHTML = '<p style="padding:24px;font:18px/1.5 system-ui">EasyBin could not load. Check your connection. <button type="button">Try again</button></p>';
+        root.innerHTML = '<p class="boot-error">EasyBin could not load. Check your connection. <button type="button">Try again</button></p>';
         root.querySelector('button').onclick = () => location.reload();
         return;
     }
-    layouts[now === 'station' ? 'station' : 'phone'](root);
+    window.EasyBin.layouts[layout](root);
 })();
