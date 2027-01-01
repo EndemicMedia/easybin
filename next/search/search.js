@@ -2,26 +2,32 @@
  * Typed item search: offline, no AI. Ignores accents and forgives small typos.
  * In a browser load items.js first. A result can be passed straight to binFor().
  *
+ * Spanish, French and Dutch names are in names/<lang>.json and are read only when that
+ * language is searched (loadSearchNames), so others do not pay for them.
+ *
  * Every word typed must be found in one name of the item. That is deliberate:
  * "solvent bottle" must never fall back to "bottle" and end up in recycling.
  */
 (function () {
     const node = typeof module !== 'undefined' && module.exports;
     const LANGUAGES = ['en', 'de', 'it', 'pt'];
+    // Languages whose names are loaded on demand.
+    const MORE = ['es', 'fr', 'nl'];
+    const here = node ? null : (typeof document !== 'undefined' && document.currentScript?.src) || '';
     const DANGEROUS = ['hazardous', 'battery', 'electronics'];
     const FILLERS = new Set(('a an the of my il lo la le gli un uno una di del della dei de do da dos das um uma ' +
         'der die ein eine old used alt alte altes alter vecchio vecchia vecchi vecchie velho velha velhos velhas').split(' '));
 
     const clean = text => text.replace(/['’]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     const strip = text => text.normalize('NFD').replace(/\p{M}/gu, '');
-    const normalize = text => clean(strip(String(text).toLowerCase().replace(/ß/g, 'ss')));
+    const normalize = text => clean(strip(String(text).toLowerCase().replace(/ß/g, 'ss').replace(/œ/g, 'oe')));
     // German typed without umlaut keys: "muell" for "Müll".
     const transliterate = text => normalize(String(text).toLowerCase().normalize('NFC')
         .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'));
 
-    function words(text) {
+    function words(text, fillers = FILLERS) {
         const all = text.split(' ').filter(Boolean);
-        const kept = all.filter(word => !FILLERS.has(word));
+        const kept = all.filter(word => !fillers.has(word));
         return kept.length ? kept : all;
     }
 
@@ -65,14 +71,15 @@
         return 0;
     }
 
-    function buildIndex(items) {
+    /** sources: [language, item => names, filler words] */
+    function buildIndex(items, sources) {
         const terms = [];
         const vocabulary = new Set();
         items.forEach((item, order) => {
-            for (const lang of LANGUAGES) {
-                item.names[lang].forEach((name, position) => {
+            for (const [lang, namesOf, fillers] of sources) {
+                namesOf(item).forEach((name, position) => {
                     for (const form of new Set([normalize(name), transliterate(name)])) {
-                        const list = words(form);
+                        const list = words(form, fillers);
                         list.forEach(word => vocabulary.add(word));
                         terms.push({ item, order, lang, name, position, words: list, full: list.join(' '), joined: list.join('') });
                     }
@@ -83,31 +90,45 @@
     }
 
     function createSearch(items, notes) {
-        const index = buildIndex(items);
+        const own = lang => [lang, item => item.names[lang], FILLERS];
+        const base = { index: buildIndex(items, LANGUAGES.map(own)), fillers: FILLERS };
+        const more = new Map();
         const byId = new Map(items.map(item => [item.id, item]));
+        const namesOf = (item, lang) => (more.has(lang) ? more.get(lang).names(item) : item.names[lang]);
+
+        /**
+         * data: a names/<lang>.json. The new language is searched together with English only:
+         * German, Italian and Portuguese words would mostly be false friends in it.
+         */
+        function addNames(lang, data) {
+            const fillers = new Set(data.fillers);
+            const names = item => (data.items[item.id] ? data.items[item.id].split(';') : item.names.en);
+            more.set(lang, { names, fillers, notes: data.notes, index: buildIndex(items, [own('en'), [lang, names, fillers]]) });
+        }
 
         function result(item, lang, matched, score) {
             return {
                 id: item.id,
-                name: item.names[lang][0],
+                name: namesOf(item, lang)[0],
                 matched,
                 category: item.category,
                 contaminated: item.contaminated,
                 ...(item.dirty ? { dirty: true } : {}),
                 itemId: item.id === 'greasy-pizza-box' ? 'pizza-box' : item.id,
                 deposit: item.deposit,
-                note: item.note ? notes[item.note][lang] : null,
+                note: item.note ? more.get(lang)?.notes[item.note] || notes[item.note][lang] || notes[item.note].en : null,
                 careful: item.note === 'empty', // the answer is only right under this condition
-                parts: item.parts.map(id => result(byId.get(id), lang, byId.get(id).names[lang][0], score)),
+                parts: item.parts.map(id => result(byId.get(id), lang, namesOf(byId.get(id), lang)[0], score)),
                 score
             };
         }
 
         /** Best matches first. An empty list means: not known, offer the camera. */
         function search(query, options = {}) {
-            const lang = LANGUAGES.indexOf(options.lang) === -1 ? 'en' : options.lang;
+            const lang = LANGUAGES.includes(options.lang) || more.has(options.lang) ? options.lang : 'en';
+            const { index, fillers } = more.get(lang) || base;
             const limit = options.limit || 8;
-            const typed = words(normalize(typeof query === 'string' ? query.slice(0, 80) : ''));
+            const typed = words(normalize(typeof query === 'string' ? query.slice(0, 80) : ''), fillers);
             const joined = typed.join('');
             if (joined.length < 2) return [];
 
@@ -171,19 +192,47 @@
                 .map(({ term, score }) => result(term.item, lang, term.name, score));
         }
 
-        return { search };
+        return { search, addNames, hasNames: lang => !MORE.includes(lang) || more.has(lang) };
     }
 
     let shared = null;
-    function searchItems(query, options) {
+    function engine() {
         if (!shared) {
             const data = node ? require('./items.js') : window.EasyBin;
             shared = createSearch(data.ITEMS, data.ITEM_NOTES);
         }
-        return shared.search(query, options);
+        return shared;
     }
 
-    const api = { searchItems, createSearch, normalizeSearchText: normalize };
+    const hasSearchNames = lang => !MORE.includes(lang) || Boolean(shared?.hasNames(lang));
+
+    /** Reads the names of a language that needs it. Resolves at once for the others. */
+    const reading = new Map();
+    function loadSearchNames(lang) {
+        if (hasSearchNames(lang)) return Promise.resolve();
+        if (!reading.has(lang)) {
+            const data = node
+                ? Promise.resolve().then(() => require(`./names/${lang}.json`))
+                : fetch(new URL(`names/${lang}.json`, here || document.baseURI)).then(response => {
+                    if (!response.ok) throw new Error(`No names for ${lang}`);
+                    return response.json();
+                });
+            reading.set(lang, data.then(names => engine().addNames(lang, names)).catch(error => {
+                reading.delete(lang); // it can be tried again
+                throw error;
+            }));
+        }
+        return reading.get(lang);
+    }
+
+    function searchItems(query, options) {
+        const lang = options?.lang;
+        // In Node the file can be read at once.
+        if (node && !engine().hasNames(lang)) engine().addNames(lang, require(`./names/${lang}.json`));
+        return engine().search(query, options);
+    }
+
+    const api = { searchItems, createSearch, loadSearchNames, hasSearchNames, normalizeSearchText: normalize };
     if (typeof window !== 'undefined') Object.assign(window.EasyBin = window.EasyBin || {}, api);
     if (node) module.exports = api;
 })();

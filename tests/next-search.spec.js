@@ -144,3 +144,33 @@ test('targets are at least 44px and nothing is cut off on a small phone', async 
     await page.locator('.find-open').click();
     await expect(box(page)).toBeInViewport({ ratio: 1 });
 });
+
+// The interface in these languages comes with another package, so the search functions are called directly.
+test('Spanish, French and Dutch names are fetched only when asked for', async ({ page, context }) => {
+    const fetched = [];
+    const errors = [];
+    page.on('request', request => { if (request.url().includes('/search/names/')) fetched.push(request.url().split('/').pop()); });
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    for (const language of ['en', 'de']) {
+        await page.goto('/next/index.html?mode=phone');
+        await page.evaluate(language => localStorage.setItem('easybin-next-settings', JSON.stringify({ language, region: 'de' })), language);
+        await page.reload();
+        await page.locator('.find-open').click();
+        await page.getByRole('searchbox').fill('batery');
+        await expect(hits(page).first()).toBeVisible();
+    }
+    expect(fetched).toEqual([]);
+
+    const top = (lang, query) => page.evaluate(async ([lang, query]) => {
+        await window.EasyBin.loadSearchNames(lang);
+        const [hit] = window.EasyBin.searchItems(query, { lang });
+        return [hit.id, hit.name];
+    }, [lang, query]);
+    expect(await top('es', 'lejia')).toEqual(['bleach', 'lejía']);
+    expect(await top('es', 'pilas')).toEqual(['battery', 'pila']);
+    expect(fetched).toEqual(['es.json']);
+    expect(await top('fr', 'piles')).toEqual(['battery', 'pile']);
+    expect(await top('nl', 'verfblik')).toEqual(['paint', 'verf']);
+    expect(fetched).toEqual(['es.json', 'fr.json', 'nl.json']);
+    expect(errors).toEqual([]);
+});
