@@ -312,7 +312,7 @@ test.describe('answers', () => {
         await expect(page.getByRole('button', { name: /Configurações: Brasil, Português/ })).toBeVisible();
     });
 
-    for (const language of ['en', 'de', 'it', 'pt', 'es', 'fr', 'nl']) {
+    for (const language of ['en', 'de', 'it', 'pt', 'es', 'fr', 'nl', 'sv', 'nb', 'da', 'pl', 'tr', 'uk']) {
         test(`${language}: the bin name fits a 360px screen`, async ({ page }) => {
             await page.setViewportSize({ width: 360, height: 640 });
             await mockAI(page, { items: [BATTERY, item('TV', 'electronics'), PLASTIC] });

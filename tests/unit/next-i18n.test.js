@@ -117,7 +117,7 @@ describe('engine', () => {
     test('matches browser language tags', () => {
         expect(['pt-BR', 'no', 'in-ID', 'zh-CN', 'zh-TW', 'zh-Hans-HK', 'zh_Hant', 'xx', '', 'constructor'].map(i18n.match))
             .toEqual(['pt', 'nb', 'id', 'zh-Hans', 'zh-Hant', 'zh-Hans', 'zh-Hant', null, null, null]);
-        expect(i18n.detect(['pl-PL', 'it-CH'])).toBe('it'); // no Polish catalogue yet
+        expect(i18n.detect(['cs-CZ', 'it-CH'])).toBe('it'); // no Czech catalogue yet
         expect(i18n.detect(['fr-BE', 'de'])).toBe('fr');
         expect(i18n.detect([])).toBe('en');
     });
@@ -254,7 +254,7 @@ describe('the machine translations', () => {
         expect(found).toEqual(expect.arrayContaining(['fr search.mercury safety', 'fr search.oil safety', 'fr search.oil address']));
     });
 
-    test('every safety text has words for Spanish, French and Dutch', () => {
+    test('every safety text has words for every strictly checked language', () => {
         for (const rules of Object.values(SAFETY)) for (const language of STRICT) expect(rules[language].length).toBeGreaterThan(0);
     });
 
@@ -266,10 +266,38 @@ describe('the machine translations', () => {
         ['i18n/es.json', 'station.sub', 'Muestre usted un objeto.', 'es station.sub address'],
         ['i18n/es.json', 'station.sub', 'Mostrad vuestro objeto.', 'es station.sub address'],
         ['i18n/fr.json', 'phone.hint', 'Montre ton objet', 'fr phone.hint address'],
-        ['i18n/nl.json', 'phone.close', 'Dit venster nu sluiten', 'nl phone.close long-button']
+        ['i18n/nl.json', 'phone.close', 'Dit venster nu sluiten', 'nl phone.close long-button'],
+        ['data/phrases/sv.json', 'step.neverHousehold', 'Lägg den i ett hushållskärl.', 'sv step.neverHousehold safety'],
+        ['data/phrases/nb.json', 'step.keepClosed', 'Hold den lukket. Hell det i avløpet.', 'nb step.keepClosed safety'],
+        ['data/phrases/da.json', 'ask.onlyEmpty', 'Når den er tom:', 'da ask.onlyEmpty safety'],
+        ['data/phrases/pl.json', 'step.doNotCrush', 'Zgnieć: znak kaucji.', 'pl step.doNotCrush safety'],
+        ['data/phrases/tr.json', 'step.neverHousehold', 'Evsel çöp kutusuna atın.', 'tr step.neverHousehold safety'],
+        ['data/phrases/uk.json', 'step.tapeTerminals', 'Заклейте клеми батарей.', 'uk step.tapeTerminals safety'],
+        ['i18n/pl.json', 'station.sub', 'Proszę pokazać Panu rzecz.', 'pl station.sub address'],
+        ['i18n/uk.json', 'station.sub', 'Покажи камері твою річ.', 'uk station.sub address'],
+        ['i18n/da.json', 'station.sub', 'Vis De ting til kameraet.', 'da station.sub address']
     ])('%s: a bad %s is found', (file, key, value, error) => {
         expect(types(changed(file, key, value))).toContain(error);
     });
+});
+
+describe('Nordic languages, Polish, Turkish and Ukrainian', () => {
+    const store = require('../../next/shared/store.js');
+    const { buildPrompt } = require('../../next/core/prompt.js');
+
+    test.each([
+        ['sv-SE', 'sv', 'se', false], ['sv', 'sv', 'se', false], ['nb-NO', 'nb', 'no', false], ['no', 'nb', 'no', false], ['nn-NO', 'nb', 'no', false],
+        ['da-DK', 'da', 'dk', false], ['pl-PL', 'pl', 'us', true], ['pl-DE', 'pl', 'de', false], ['tr', 'tr', 'us', true],
+        ['tr-DE', 'tr', 'de', false], ['uk-UA', 'uk', 'us', true], ['uk-IT', 'uk', 'it', false]
+    ])('%s starts in %s with the rules of %s', (locale, language, region, asked) => {
+        expect(store.guess(locale)).toEqual({ language, region });
+        expect(store.unsure(locale)).toBe(asked);
+    });
+
+    test.each([['sv', 'Swedish'], ['nb', 'Norwegian Bokmål'], ['da', 'Danish'], ['pl', 'Polish'], ['tr', 'Turkish'], ['uk', 'Ukrainian']])(
+        'the model answers in %s, with English keys', (language, name) => {
+            expect(buildPrompt(language)).toContain(`Write name and why in ${name}. Keep the keys, category and kind in English.`);
+        });
 });
 
 describe('Spanish, French and Dutch', () => {

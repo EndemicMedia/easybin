@@ -53,6 +53,8 @@ for (const view of ['phone', 'desktop']) {
 
         test('works offline', async ({ page, context }) => {
             await open(page, view);
+            // The offline copy must be complete first; under load that takes longer than opening the page.
+            await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
             await context.setOffline(true);
             await startSearch(page);
             await box(page).fill('batery');
@@ -150,7 +152,13 @@ test('targets are at least 44px and nothing is cut off on a small phone', async 
 for (const [language, region, label, danger, name, note, example, typo] of [
     ['es', 'co', 'Buscar por nombre', 'lejia', 'lejía', 'Nunca lo deposites en un contenedor doméstico', 'pilas, caja de pizza…', 'medicamnetos'],
     ['fr', 'fr', 'Chercher par nom', 'eau de javel', 'eau de javel', 'Ne le jetez jamais dans un bac', 'ampoule, boîte à pizza…', 'medicamants'],
-    ['nl', 'be', 'Zoeken op naam', 'bleekmiddel', 'bleekmiddel', 'Gooi het nooit in een gewone afvalbak', 'gloeilamp, pizzadoos…', 'medicijnne']
+    ['nl', 'be', 'Zoeken op naam', 'bleekmiddel', 'bleekmiddel', 'Gooi het nooit in een gewone afvalbak', 'gloeilamp, pizzadoos…', 'medicijnne'],
+    ['sv', 'se', 'Sök på namn', 'klorin', 'klorin', 'Släng den aldrig i hushållets sopkärl', 'glödlampa, pizzakartong…', 'läkemdel'],
+    ['nb', 'no', 'Søk på navn', 'klorin', 'klorin', 'Kast den aldri i avfallsdunkene hjemme', 'lyspære, pizzaeske…', 'medisnier'],
+    ['da', 'dk', 'Søg på navn', 'klorin', 'klorin', 'Smid den aldrig i affaldsspandene derhjemme', 'elpære, pizzabakke…', 'mediicn'],
+    ['pl', 'de', 'Szukaj po nazwie', 'wybielacz', 'wybielacz', 'Nigdy nie wyrzucaj do domowego pojemnika', 'żarówka, karton po pizzy…', 'lekartswo'],
+    ['tr', 'de', 'Adla ara', 'çamaşır suyu', 'çamaşır suyu', 'Asla evdeki atık kutularına atmayın', 'ampul, pizza kutusu…', 'ilaçalr'],
+    ['uk', 'it', 'Пошук за назвою', 'відбілювач', 'відбілювач', 'Ніколи не викидайте в побутовий сміттєвий бак', 'лампочка, коробка від піци…', 'медикамнети']
 ]) {
     test(`searching in the interface in ${language}`, async ({ page }) => {
         const calls = await open(page, 'phone', { language, region });
@@ -164,7 +172,7 @@ for (const [language, region, label, danger, name, note, example, typo] of [
             await expect(hits(page).first()).toContainText(language === 'es' && word === 'pilas' ? 'pila' : word);
         }
         await box.fill(typo);
-        await expect(hits(page).first()).toContainText(/^(medicamentos|médicaments|medicijnen)/);
+        await expect(hits(page).first()).toContainText(/^(medicamentos|médicaments|medicijnen|läkemedel|medisiner|medicin|leki|ilaç|ліки)/);
         await box.fill(danger);
         await expect(hits(page).first()).toContainText(name);
         await page.setViewportSize({ width: 320, height: 568 });

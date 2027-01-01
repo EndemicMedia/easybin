@@ -1,9 +1,11 @@
 /* Settings shared by both layouts. Stored in this browser only. */
 (function () {
     const KEY = 'easybin-next-settings';
-    const { SHIPPED: LANGUAGES } = typeof module !== 'undefined' && module.exports ? require('../i18n/i18n.js') : window.EasyBin.i18n;
-    // Spanish is spoken in too many countries to pick one: see unsure().
-    const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br', es: 'us', fr: 'fr', nl: 'nl' };
+    const { SHIPPED: LANGUAGES, match } = typeof module !== 'undefined' && module.exports ? require('../i18n/i18n.js') : window.EasyBin.i18n;
+    // Some languages say too little about the country to pick one: see unsure().
+    const REGION_BY_LANGUAGE = { en: 'us', de: 'de', it: 'it', pt: 'br', es: 'us', fr: 'fr', nl: 'nl',
+        sv: 'se', nb: 'no', da: 'dk', pl: 'us', tr: 'us', uk: 'us' };
+    const ASKS = ['es', 'pl', 'tr', 'uk'];
     // Countries the language tag can name that no language above stands for.
     const NAMED_REGIONS = ['es', 'co', 'be'];
 
@@ -25,7 +27,8 @@
 
     function fromLocale(locale) {
         const [lang, country = ''] = locale.toLowerCase().split('-');
-        const language = LANGUAGES.includes(lang) ? lang : 'en';
+        const known = match(lang); // "no" and "nn" are read as "nb"
+        const language = LANGUAGES.includes(known) ? known : 'en';
         const named = packFor(country, [...packIds(), ...NAMED_REGIONS, ...Object.values(REGION_BY_LANGUAGE)])?.id;
         return { language, region: named || REGION_BY_LANGUAGE[language], named: Boolean(named) };
     }
@@ -38,7 +41,7 @@
     /** True when the locale does not tell the country and the first guess says nothing: ask. */
     function unsure(locale = deviceLocale()) {
         const { language, named } = fromLocale(locale);
-        return language === 'es' && !named;
+        return ASKS.includes(language) && !named;
     }
 
     function read() {

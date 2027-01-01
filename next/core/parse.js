@@ -13,7 +13,7 @@
     // The model can forget `kind`, so the name is read too. All languages at once, because a brand or a
     // label can be in another one than the app. Lower case without accents; no lookbehind, older Safari
     // would not read the whole file.
-    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen|pijpen|gezichts)reiniger|limpiador (facial|de pipas)|nettoyant (pour le )?(visage|corps|mains)|dentifrico blanqueador/g;
+    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen|pijpen|gezichts)reiniger|limpiador (facial|de pipas)|nettoyant (pour le )?(visage|corps|mains)|dentifrico blanqueador|(ansi[gk]ts|hud)rens\w*|(ansi[gk]ts|hud)rengj?[oø]ring|piprensare|(yuz|cilt|makyaj|pipo) temizleyici|czyszczenia (twarzy|fajki)|(чищення|очищення) (обличчя|шкіри|трубки)|(rengj?[oø]rings?|desinfe[ck](tion|sjon)s)(duk|klut|klud|svamp|borst|b[oø]rst|hansk|handsk|trasa|serviet|servett)\w*|дез[иі]нф\S* серветк\S*|чистяч\S* серветк\S*/g;
     const CLEANER = new RegExp([
         'cleaners?\\b|cleaning (agent|product|fluid|liquid|solution|spray|chemical)|\\bbleach\\b|disinfectant|descaler|degreaser|limescale|drain (opener|unblocker)|spray bottle',
         'reiniger|(reinigungs|putz|bleich|desinfektions)mittel|(chlor|javel)bleiche|entkalker|rohrfrei|scheuermilch|sprue?hflasche',
@@ -22,11 +22,16 @@
         'lejia|\\bhipoclorito|de limpido\\b|botella de cloro|limpiador(es)?\\b|limpia[- ]?(cristales|vidrios|hornos?|suelos?|pisos?|banos?|inodoros?)|desinfectante|blanqueador(es)?\\b|desatascador|destapa(dor|canos|canerias)|desengrasante|quitagrasas|antical\\b|desincrustante|sosa caustica|productos? de limpieza|(botella|frasco|envase) (con )?(pulverizador|atomizador)|pulverizador',
         '\\bnettoyants?\\b|desinfectant|deboucheur|degraissant|detartrant|anti-?calcaire|lave-?vitres?|decapant four|soude caustique|produits? (menagers?|d.entretien|de nettoyage)|(flacon|bouteille) (pulverisateur|vaporisateur|spray)',
         'schoonmaak(middel|product|spray)|schuurmiddel|bleek(middel|water)|chloorbleek|ontsmettingsmiddel|desinfectie(middel|spray)|ontstopper|ontvetter|ontkalker|(sproei|spuit|spray)(fles|flacon)|javelwater',
-        '\\bjavel\\b'
+        '\\bjavel\\b',
+        // Swedish, Norwegian, Danish (ø stays), Polish (ł stays), Turkish (ı stays), Ukrainian (й and ї lose their marks).
+        'rengj?[oø]ring|allrent|fonsterputs|vindus(vask|spray)|vindues(rens|puds)|glass?rens|ugnsren[st]|ovns?rens|blekmedel|ble[kg]emiddel|klorin|propp?l[oø]s|desinfe[ck][st]|avkalk|afkalk|kalk(borttag|fjern)|avfettning|affedtning|avl[oø]psapner|afl[oø]bsrens|avl[oø]pp?srens|toalettrens|toiletrens|wc-? ?ren[st]|skur(medel|pulver|krem|ecreme|epulver)|sprayflask(a|or)\\b|sprut(t?flask)',
+        'wybielacz|odkamieniacz|udrazniacz|do udrazniania|odtłuszczacz|dezynfek|spryskiwacz|płyn(u|em|ie)? (do (wc|toalet|szyb|okien|podłog|czyszczenia|mycia (szyb|okien|podłog|toalet))|czyszczac)|(srod(ek|k\\S*)|mlecz(ko|k\\S*)|prosz(ek|k\\S*)|piank\\S*|spray\\S*|zel\\S*) (do (czyszczenia|wc|toalet|szyb)|czyszczac)',
+        'temizleyici|temizlik (maddesi|malzemesi|urunu|spreyi|sisesi)|camas[ıi]r suyu|agart[ıi]c[ıi]|tuz ruhu|dezenfektan|kirec (cozucu|onleyici|sokucu)|(lavabo|gider) ac[ıi]c[ıi]|yag (coz|sokucu)|f[ıi]sf[ıi]s',
+        'чистяч|зас(іб|об\\S*) (для (о?чищення|миття (вікон|скла|підлоги|унітаз)|унітаз|вікон|скла|підлоги|ванн|плит|прочищення|дезінфекції)|від (накипу|вапняного))|миюч\\S* зас(іб|об)|відбілювач|хлорк|^білизна$|пляшк\\S* (від |з )?білизн|дезинф|дезінф|антинакип|знежирювач|пульверизатор|розпилювач'
     ].join('|'));
-    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b|champu (en )?seco|laca (para|de|del) (el )?(pelo|cabello)|bombe (de |a )?(peinture|mousse|laque|chantilly|deodorant|insecticide)|spuit(bus|verf)|droogshampoo|haarlak/;
+    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b|champu (en )?seco|laca (para|de|del) (el )?(pelo|cabello)|bombe (de |a )?(peinture|mousse|laque|chantilly|deodorant|insecticide)|spuit(bus|verf)|droogshampoo|haarlak|sprej|harlac?k|torrschampo|t[oø]rr?s[jh]h?ampoo?|aerozol|lakier(u|em|ze)? do włosow|such(y|ym|ego) szampon|sprey|kuru sampuan|спре[ию]|аерозол|лак(у|ом)? для волосся|сух(ии|ого) шампун|балончик/;
     // In metal these only come as spray cans.
-    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de (barbear|afeitar)|ambientador|\bbombe\b|desodorisant|mousse (a raser|coiffante)|gel a raser|luchtverfrisser|scheer(schuim|gel)/;
+    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de (barbear|afeitar)|ambientador|\bbombe\b|desodorisant|mousse (a raser|coiffante)|gel a raser|luchtverfrisser|scheer(schuim|gel)|luftfraschare|luftfrisker|raklodder|rak(skum|gel)|barber(skum|gel)|harskum|vispgradd|gradd(sifon|spray)|krem(flote|sifon)|flodeskum|bitej smietan|krem santi|збит\S* вершк|dezodoran[tc]|antyperspiran[tc]|odswiezacz\S* powietrza|(piank\S*|zel\S*) do (golenia|włosow)|oda parfumu|t[ıi]ras (kopugu|jeli)|sac kopugu|дезодорант|освіжувач\S* повітря|(п[іи]н[аиу]|гел[ьюя]) для (гоління|волосся)/;
     // A box or a cloth for it is not the thing itself.
     const MAY_CONTAIN = ['glass', 'plastic', 'wrapper', 'metal', 'carton', 'residual'];
 

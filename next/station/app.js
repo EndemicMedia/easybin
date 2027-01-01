@@ -195,7 +195,7 @@
     /* ---------- screens ---------- */
 
     // The panel never grows: long texts get smaller, the details before the title.
-    const FITS = [[1, 1], [.9, 1], [.8, 1], [.8, .88], [.72, .78], [.64, .68], [.56, .6]];
+    const FITS = [[1, 1], [.9, 1], [.8, 1], [.8, .88], [.72, .78], [.64, .68], [.64, .68, true], [.56, .6, true]]; // "true" also takes space from the edges
 
     function Panel({ kind, look = '', fitKey, children, ...rest }) {
         const { html, useRef, useLayoutEffect } = window.htmPreact;
@@ -203,9 +203,10 @@
         useLayoutEffect(() => {
             const fit = () => {
                 const el = ref.current;
-                for (const [detail, title] of FITS) {
+                for (const [detail, title, tight = false] of FITS) {
                     el.style.setProperty('--detail', detail);
                     el.style.setProperty('--title', title);
+                    el.toggleAttribute('data-tight', tight);
                     if (el.scrollHeight <= el.clientHeight + 1) break;
                 }
             };

@@ -229,7 +229,7 @@ describe('search', () => {
 
     test('limits the list and falls back to English for unknown languages', () => {
         expect(searchItems('bottle', { limit: 3 })).toHaveLength(3);
-        expect(searchItems('battery', { lang: 'sv' })[0].name).toBe('battery');
+        expect(searchItems('battery', { lang: 'cs' })[0].name).toBe('battery');
     });
 
     test('answers in under 50 ms', () => {
@@ -283,8 +283,8 @@ describe('new search words', () => {
     });
 });
 
-// Spanish, French and Dutch: names/<lang>.json. As typed: often without accents, sometimes with a slip.
-const MORE = ['es', 'fr', 'nl'];
+// The other languages: names/<lang>.json. As typed: often without accents, sometimes with a slip.
+const MORE = ['es', 'fr', 'nl', 'sv', 'nb', 'da', 'pl', 'tr', 'uk'];
 const namesFile = lang => require(`../../next/search/names/${lang}.json`);
 const namesOf = (lang, item) => namesFile(lang).items[item.id].split(';');
 
@@ -323,7 +323,67 @@ const MORE_QUERIES = {
         ['verf', 'paint'], ['verfblik', 'paint'], ['aansteker', 'lighter'], ['injectiespuit', 'syringe'], ['gsm', 'phone'], ['vape', 'vape'],
         ['knoopcel', 'button-cell'], ['powerbank', 'power-bank'], ['gaspatroon', 'camping-gas'], ['haarverf', 'hair-dye'], ['statiegeldfles', 'pet-bottle'],
         ['statiegeld fles', 'pet-bottle'], ['peuk', 'cigarette'], ['eierschalen', 'eggshell'], ['lege spuitbus', 'empty-spray-can'],
-        ['inktcartridge', 'toner'], ['een oude spiegel', 'mirror'], ['pmd verpakking', 'margarine-tub'], ['rietje', 'paper-straw'], ['kleding', 'clothes']]
+        ['inktcartridge', 'toner'], ['een oude spiegel', 'mirror'], ['pmd verpakking', 'margarine-tub'], ['rietje', 'paper-straw'], ['kleding', 'clothes']],
+    sv: [['tidning', 'newspaper'], ['tidningar', 'newspaper'], ['pizzakartong', 'pizza-box'], ['aggkartong', 'egg-carton'], ['mjolkpaket', 'milk-carton'],
+        ['dryckeskartong', 'drink-carton'], ['vinflaska', 'wine-bottle'], ['vinflsaka', 'wine-bottle'], ['syltburk', 'jam-jar'], ['yoghurtbagare', 'yogurt-pot'],
+        ['schampoflaska', 'shampoo-bottle'], ['plastpase', 'carrier-bag'], ['chipspåse', 'chip-bag'], ['frigolit', 'styrofoam'], ['ölburk', 'beer-can'],
+        ['aluminiumfolie', 'alu-foil'], ['bananskal', 'banana-peel'], ['kaffesump', 'coffee-grounds'], ['tepåse', 'tea-bag'], ['blojor', 'diaper'],
+        ['kvitto', 'receipt'], ['t-shirt', 'tshirt'], ['skor', 'shoes'], ['batterier', 'battery'], ['brodrost', 'toaster'], ['horlurar', 'headphones'],
+        ['madrass', 'mattress'], ['kylskap', 'fridge'], ['glodlampa', 'light-bulb'], ['frityrolja', 'cooking-oil'], ['läkemedel', 'medicine'], ['klorin', 'bleach'],
+        ['färg', 'paint'], ['tändare', 'lighter'], ['spruta', 'syringe'], ['mobil', 'phone'], ['e-cigarett', 'vape'], ['knappcell', 'button-cell'],
+        ['powerbank', 'power-bank'], ['gaspatron', 'camping-gas'], ['hårfärg', 'hair-dye'], ['pantflaska', 'pet-bottle'], ['fimp', 'cigarette'],
+        ['äggskal', 'eggshell'], ['tom sprejburk', 'empty-spray-can'], ['bläckpatron', 'toner'], ['en gammal spegel', 'mirror'], ['servett', 'napkin'],
+        ['sugrör', 'paper-straw'], ['kläder', 'clothes'], ['julgran', 'christmas-tree']],
+    nb: [['avis', 'newspaper'], ['aviser', 'newspaper'], ['pizzaeske', 'pizza-box'], ['eggekartong', 'egg-carton'], ['melkekartong', 'milk-carton'],
+        ['drikkekartong', 'drink-carton'], ['vinflaske', 'wine-bottle'], ['vinflkse', 'wine-bottle'], ['syltetoyglass', 'jam-jar'], ['yoghurtbeger', 'yogurt-pot'],
+        ['sjampoflaske', 'shampoo-bottle'], ['plastpose', 'carrier-bag'], ['chipspose', 'chip-bag'], ['isopor', 'styrofoam'], ['olboks', 'beer-can'],
+        ['aluminiumsfolie', 'alu-foil'], ['bananskall', 'banana-peel'], ['kaffegrut', 'coffee-grounds'], ['tepose', 'tea-bag'], ['bleier', 'diaper'],
+        ['kvittering', 'receipt'], ['t-skjorte', 'tshirt'], ['sko', 'shoes'], ['batterier', 'battery'], ['brodrister', 'toaster'], ['hodetelefoner', 'headphones'],
+        ['madrass', 'mattress'], ['kjøleskap', 'fridge'], ['lyspære', 'light-bulb'], ['frityrolje', 'cooking-oil'], ['medisiner', 'medicine'], ['klorin', 'bleach'],
+        ['maling', 'paint'], ['lighter', 'lighter'], ['sprøyte', 'syringe'], ['mobil', 'phone'], ['e-sigarett', 'vape'], ['knappcelle', 'button-cell'],
+        ['powerbank', 'power-bank'], ['gasspatron', 'camping-gas'], ['hårfarge', 'hair-dye'], ['panteflaske', 'pet-bottle'], ['sneip', 'cigarette'],
+        ['eggeskall', 'eggshell'], ['tom sprayboks', 'empty-spray-can'], ['blekkpatron', 'toner'], ['et gammelt speil', 'mirror'], ['serviett', 'napkin'],
+        ['sugerør', 'paper-straw'], ['klær', 'clothes'], ['juletre', 'christmas-tree']],
+    da: [['avis', 'newspaper'], ['aviser', 'newspaper'], ['pizzabakke', 'pizza-box'], ['aggebakke', 'egg-carton'], ['mælkekarton', 'milk-carton'],
+        ['drikkekarton', 'drink-carton'], ['vinflaske', 'wine-bottle'], ['vinflkse', 'wine-bottle'], ['syltetojsglas', 'jam-jar'], ['yoghurtbæger', 'yogurt-pot'],
+        ['shampooflaske', 'shampoo-bottle'], ['plastikpose', 'carrier-bag'], ['chipspose', 'chip-bag'], ['flamingo', 'styrofoam'], ['oldase', 'beer-can'],
+        ['alufolie', 'alu-foil'], ['bananskræl', 'banana-peel'], ['kaffegrums', 'coffee-grounds'], ['tepose', 'tea-bag'], ['bleer', 'diaper'],
+        ['kvittering', 'receipt'], ['t-shirt', 'tshirt'], ['sko', 'shoes'], ['batterier', 'battery'], ['brodrister', 'toaster'], ['høretelefoner', 'headphones'],
+        ['madras', 'mattress'], ['køleskab', 'fridge'], ['elpære', 'light-bulb'], ['friturolie', 'cooking-oil'], ['medicin', 'medicine'], ['klorin', 'bleach'],
+        ['maling', 'paint'], ['lighter', 'lighter'], ['sprøjte', 'syringe'], ['mobil', 'phone'], ['e-cigaret', 'vape'], ['knapcelle', 'button-cell'],
+        ['powerbank', 'power-bank'], ['gaspatron', 'camping-gas'], ['hårfarve', 'hair-dye'], ['pantflaske', 'pet-bottle'], ['cigaretskod', 'cigarette'],
+        ['æggeskaller', 'eggshell'], ['tom spraydåse', 'empty-spray-can'], ['blækpatron', 'toner'], ['et gammelt spejl', 'mirror'], ['serviet', 'napkin'],
+        ['sugerør', 'paper-straw'], ['tøj', 'clothes'], ['juletræ', 'christmas-tree']],
+    pl: [['gazeta', 'newspaper'], ['gazety', 'newspaper'], ['karton po pizzy', 'pizza-box'], ['wytłaczanka po jajkach', 'egg-carton'], ['karton po mleku', 'milk-carton'],
+        ['tetrapak', 'drink-carton'], ['butelka po winie', 'wine-bottle'], ['butlka po winie', 'wine-bottle'], ['słoik po dżemie', 'jam-jar'], ['kubek po jogurcie', 'yogurt-pot'],
+        ['butelka po szamponie', 'shampoo-bottle'], ['reklamowka', 'carrier-bag'], ['paczka po chipsach', 'chip-bag'], ['styropian', 'styrofoam'], ['puszka po piwie', 'beer-can'],
+        ['folia aluminiowa', 'alu-foil'], ['skórka od banana', 'banana-peel'], ['fusy z kawy', 'coffee-grounds'], ['torebka po herbacie', 'tea-bag'], ['pieluchy', 'diaper'],
+        ['paragon', 'receipt'], ['koszulka', 'tshirt'], ['buty', 'shoes'], ['baterie', 'battery'], ['toster', 'toaster'], ['sluchawki', 'headphones'],
+        ['materac', 'mattress'], ['lodowka', 'fridge'], ['zarowka', 'light-bulb'], ['olej po smażeniu', 'cooking-oil'], ['leki', 'medicine'], ['wybielacz', 'bleach'],
+        ['farba', 'paint'], ['zapalniczka', 'lighter'], ['strzykawka', 'syringe'], ['komórka', 'phone'], ['e-papieros', 'vape'], ['bateria guzikowa', 'button-cell'],
+        ['powerbank', 'power-bank'], ['kartusz gazowy', 'camping-gas'], ['farba do włosów', 'hair-dye'], ['butelka PET', 'pet-bottle'], ['niedopałek', 'cigarette'],
+        ['skorupki jaj', 'eggshell'], ['pusta puszka po aerozolu', 'empty-spray-can'], ['toner', 'toner'], ['stare lustro', 'mirror'], ['serwetka', 'napkin'],
+        ['słomka', 'paper-straw'], ['ubrania', 'clothes'], ['choinka', 'christmas-tree']],
+    tr: [['gazete', 'newspaper'], ['gazeteler', 'newspaper'], ['pizza kutusu', 'pizza-box'], ['yumurta kolisi', 'egg-carton'], ['süt kutusu', 'milk-carton'],
+        ['tetrapak', 'drink-carton'], ['şarap şişesi', 'wine-bottle'], ['sarap sisesi', 'wine-bottle'], ['reçel kavanozu', 'jam-jar'], ['yogurt kabi', 'yogurt-pot'],
+        ['şampuan şişesi', 'shampoo-bottle'], ['poşet', 'carrier-bag'], ['cips paketi', 'chip-bag'], ['strafor', 'styrofoam'], ['bira kutusu', 'beer-can'],
+        ['alüminyum folyo', 'alu-foil'], ['muz kabuğu', 'banana-peel'], ['kahve telvesi', 'coffee-grounds'], ['çay poşeti', 'tea-bag'], ['bebek bezi', 'diaper'],
+        ['fiş', 'receipt'], ['tişört', 'tshirt'], ['ayakkabi', 'shoes'], ['piller', 'battery'], ['tost makinesi', 'toaster'], ['kulaklik', 'headphones'],
+        ['yatak', 'mattress'], ['buzdolabi', 'fridge'], ['ampul', 'light-bulb'], ['kızartma yağı', 'cooking-oil'], ['ilaç', 'medicine'], ['çamaşır suyu', 'bleach'],
+        ['boya', 'paint'], ['çakmak', 'lighter'], ['şırınga', 'syringe'], ['cep telefonu', 'phone'], ['elektronik sigara', 'vape'], ['düğme pil', 'button-cell'],
+        ['powerbank', 'power-bank'], ['gaz kartuşu', 'camping-gas'], ['saç boyası', 'hair-dye'], ['pet şişe', 'pet-bottle'], ['izmarit', 'cigarette'],
+        ['yumurta kabuğu', 'eggshell'], ['boş sprey kutusu', 'empty-spray-can'], ['toner', 'toner'], ['eski bir ayna', 'mirror'], ['peçete', 'napkin'],
+        ['pipet', 'paper-straw'], ['kıyafet', 'clothes'], ['noel ağacı', 'christmas-tree']],
+    uk: [['газета', 'newspaper'], ['газети', 'newspaper'], ['коробка від піци', 'pizza-box'], ['лоток від яєць', 'egg-carton'], ['пакет від молока', 'milk-carton'],
+        ['тетрапак', 'drink-carton'], ['пляшка від вина', 'wine-bottle'], ['пляшка від винa', 'wine-bottle'], ['банка від варення', 'jam-jar'], ['стаканчик від йогурту', 'yogurt-pot'],
+        ['пляшка від шампуню', 'shampoo-bottle'], ['кульок', 'carrier-bag'], ['пачка від чипсів', 'chip-bag'], ['пінопласт', 'styrofoam'], ['банка від пива', 'beer-can'],
+        ['фольга', 'alu-foil'], ['бананова шкірка', 'banana-peel'], ['кавова гуща', 'coffee-grounds'], ['чайний пакетик', 'tea-bag'], ['підгузки', 'diaper'],
+        ['чек', 'receipt'], ['футболка', 'tshirt'], ['взуття', 'shoes'], ['батарейки', 'battery'], ['тостер', 'toaster'], ['навушники', 'headphones'],
+        ['матрац', 'mattress'], ['холодильник', 'fridge'], ['лампочка', 'light-bulb'], ['олія', 'cooking-oil'], ['ліки', 'medicine'], ['відбілювач', 'bleach'],
+        ['фарба', 'paint'], ['запальничка', 'lighter'], ['шприц', 'syringe'], ['смартфон', 'phone'], ['вейп', 'vape'], ['батарейка таблетка', 'button-cell'],
+        ['повербанк', 'power-bank'], ['газовий картридж', 'camping-gas'], ['фарба для волосся', 'hair-dye'], ['пет пляшка', 'pet-bottle'], ['недопалок', 'cigarette'],
+        ['яєчна шкаралупа', 'eggshell'], ['порожній аерозольний балон', 'empty-spray-can'], ['тонер', 'toner'], ['старе дзеркало', 'mirror'], ['серветка', 'napkin'],
+        ['соломинка', 'paper-straw'], ['одяг', 'clothes'], ['комп ютер', 'computer']]
 };
 
 const MORE_DANGER = {
@@ -338,7 +398,25 @@ const MORE_DANGER = {
     nl: ['batterij', 'batterijen', 'accu', 'verf', 'verfblik', 'oplosmiddel', 'terpentine', 'bleekmiddel', 'bleek', 'medicijnen', 'pillen', 'lamp',
         'gloeilamp', 'tl-buis', 'gasfles', 'gaspatroon', 'spuitbus', 'motorolie', 'olie', 'gif', 'zuur', 'benzine', 'aansteker', 'spuit',
         'naald', 'kwik', 'telefoon', 'vape', 'powerbank',
-        'allesreiniger', 'medicijnflesje', 'stepaccu', 'bleekwater', 'fles terpentine', 'asbestcement']
+        'allesreiniger', 'medicijnflesje', 'stepaccu', 'bleekwater', 'fles terpentine', 'asbestcement'],
+    sv: ['batteri', 'batterier', 'ackumulator', 'färg', 'färgburk', 'lösningsmedel', 'terpentin', 'klorin', 'blekmedel', 'medicin', 'tabletter', 'lampa', 'glödlampa',
+        'lysrör', 'gasflaska', 'gaspatron', 'sprejburk', 'sprayburk', 'motorolja', 'olja', 'gift', 'syra', 'bensin', 'tändare', 'spruta', 'kvicksilver', 'mobil', 'vejp',
+        'powerbank', 'allrengöring', 'medicinflaska', 'bilbatteri', 'asbest'],
+    nb: ['batteri', 'batterier', 'maling', 'malingsspann', 'løsemiddel', 'terpentin', 'klorin', 'blekemiddel', 'medisin', 'tabletter', 'lampe', 'lyspære', 'lysrør',
+        'gassflaske', 'gasspatron', 'sprayboks', 'motorolje', 'olje', 'gift', 'syre', 'bensin', 'lighter', 'sprøyte', 'kvikksølv', 'mobil', 'vape', 'powerbank',
+        'allrengjøring', 'medisinflaske', 'bilbatteri', 'asbest'],
+    da: ['batteri', 'batterier', 'maling', 'malerbøtte', 'opløsningsmiddel', 'terpentin', 'klorin', 'blegemiddel', 'medicin', 'tabletter', 'lampe', 'elpære', 'lysstofrør',
+        'gasflaske', 'gaspatron', 'spraydåse', 'motorolie', 'olie', 'gift', 'syre', 'benzin', 'lighter', 'sprøjte', 'kviksølv', 'mobil', 'vape', 'powerbank',
+        'universalrengøring', 'medicinflaske', 'bilbatteri', 'asbest'],
+    pl: ['bateria', 'baterie', 'akumulator', 'farba', 'puszka farby', 'rozpuszczalnik', 'wybielacz', 'leki', 'lek', 'tabletki', 'lampa', 'żarówka', 'świetlówka',
+        'butla gazowa', 'kartusz gazowy', 'spray', 'aerozol', 'olej silnikowy', 'olej', 'trucizna', 'kwas', 'benzyna', 'zapalniczka', 'strzykawka', 'igła', 'rtęć',
+        'telefon', 'vape', 'powerbank', 'płyn do szyb', 'azbest', 'butelka po lekarstwie'],
+    tr: ['pil', 'piller', 'akü', 'boya', 'boya kutusu', 'çözücü', 'tiner', 'çamaşır suyu', 'ilaç', 'haplar', 'lamba', 'ampul', 'floresan lamba', 'gaz tüpü', 'gaz kartuşu',
+        'sprey', 'aerosol', 'motor yağı', 'yağ', 'zehir', 'asit', 'benzin', 'çakmak', 'şırınga', 'iğne', 'cıva', 'telefon', 'vape', 'powerbank', 'deodorant',
+        'ilaç şişesi', 'asbest'],
+    uk: ['батарейка', 'батарейки', 'акумулятор', 'фарба', 'банка фарби', 'розчинник', 'відбілювач', 'білизна', 'ліки', 'таблетки', 'лампа', 'лампочка',
+        'газовий балон', 'балончик', 'спрей', 'аерозоль', 'моторна олива', 'олія', 'отрута', 'кислота', 'бензин', 'запальничка', 'шприц', 'голка', 'ртуть', 'телефон',
+        'вейп', 'повербанк', 'засіб для скла', 'шифер']
 };
 
 describe.each(MORE)('search in %s', lang => {

@@ -289,3 +289,70 @@ test.describe('Spanish, French and Dutch', () => {
         await context.close();
     });
 });
+
+test.describe('Nordic languages, Polish, Turkish and Ukrainian', () => {
+    for (const [locale, timezoneId, region, question, note] of [
+        ['sv-SE', 'Europe/Stockholm', 'se', null, 'Maskinöversatt.'],
+        ['nb-NO', 'Europe/Oslo', 'no', null, 'Maskinoversatt.'],
+        ['da-DK', 'Europe/Copenhagen', 'dk', null, 'Maskinoversat.'],
+        ['pl-PL', 'Europe/Warsaw', 'us', 'Wygląda na to, że jesteś tutaj: Polska.', 'Tłumaczenie maszynowe.'],
+        ['tr-TR', 'Europe/Istanbul', 'us', 'Görünüşe göre buradasınız: Türkiye.', 'Makine çevirisi.'],
+        ['uk-UA', 'UTC', 'us', 'У якій ви країні?', 'Машинний переклад.']
+    ]) {
+        test.describe(locale, () => {
+            test.use({ locale, timezoneId });
+
+            test('starts in the language, says it is machine translated and offers English', async ({ page }) => {
+                await open(page, 'phone', { settings: null });
+                expect(await page.evaluate(() => window.EasyBin.store.settings().region)).toBe(region);
+                if (question) await expect(page.locator('.suggest')).toContainText(question);
+                else await expect(page.locator('.suggest')).toHaveCount(0);
+                await openSettings(page);
+                await expect(page.locator('.machine')).toContainText(note);
+                await page.getByRole('button', { name: 'English', exact: true }).click();
+                await expect(page.locator('.machine')).toHaveCount(0);
+                await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+            });
+        });
+    }
+
+    for (const [language, region] of [['sv', 'se'], ['nb', 'no'], ['da', 'dk'], ['pl', 'de'], ['tr', 'de'], ['uk', 'it']]) {
+        for (const width of [320, 360]) {
+            test(`nothing runs out of the screen in ${language} at ${width}px`, async ({ page }) => {
+                await open(page, 'phone', { settings: { language, region }, items: [item('AA battery', 'battery')] });
+                await page.setViewportSize({ width, height: width === 320 ? 568 : 740 });
+                // Nothing wider than the screen, and no button or heading with cut off text.
+                const fits = async name => {
+                    await shot(page, `${language}-${width}-${name}`);
+                    const wide = await page.evaluate(() => [...document.querySelectorAll('button, h1, h2, .binname, .chip, label, legend, .row-link')]
+                        .filter(el => el.offsetParent && !el.closest('.sr') && !el.matches('.sr') && (el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1))
+                        .map(el => `${el.className} ${el.textContent.trim().slice(0, 60)}`));
+                    expect([name, wide]).toEqual([name, []]);
+                };
+                await fits('start');
+                await scan(page);
+                await fits('answer');
+                const word = key => page.evaluate(([key, language]) => window.EasyBin.i18n.t(key, {}, language), [key, language]);
+                await page.getByRole('button', { name: await word('phone.close') }).click();
+                await openSettings(page);
+                await fits('settings');
+                await page.getByRole('button', { name: await word('phone.reminders') }).click();
+                await expect(page.locator('.reminders')).toBeVisible();
+                await fits('reminders');
+                await page.keyboard.press('Escape'); // back to the settings
+                await expect(page.locator('.reminders')).toHaveCount(0);
+                await page.keyboard.press('Escape');
+                await expect(page.locator('dialog')).toHaveCount(0);
+                await page.getByRole('button', { name: await word('phone.history') }).first().click();
+                await expect(page.locator('dialog')).toBeVisible();
+                await fits('history');
+                await page.keyboard.press('Escape');
+                await page.getByRole('button', { name: await word('phone.search') }).first().click();
+                const box = page.getByRole('searchbox', { name: await word('phone.searchLabel') });
+                await box.fill((await word('phone.searchExample')).split(', ')[0]);
+                await expect(page.locator('.hit').first()).toBeVisible();
+                await fits('search');
+            });
+        }
+    }
+});

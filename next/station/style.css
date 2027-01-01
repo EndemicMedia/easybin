@@ -117,6 +117,12 @@
 .station .answer .countdown.paused { animation-play-state: paused; }
 @keyframes station-shrink { to { transform: scaleX(0); } }
 
+/* Several dangerous things in long words: less empty space before any warning is cut off. */
+.station .answer[data-tight] { padding: 2.2vmin 2.4vmin; }
+.station .answer[data-tight] .danger { padding: .8vmin 1.2vmin; }
+.station .answer[data-tight] .danger p { margin-top: .3vmin; }
+.station .answer[data-tight] .danger b { display: inline; }
+
 /* Not at this station: only the pictogram has the colour, so nobody looks for that bin here. */
 .station .answer.elsewhere { background: var(--ink); color: #fff; }
 .station .answer .not-here { margin-bottom: calc(2.4vmin * var(--detail)); font-size: calc(5.6vmin * var(--detail)); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; }
