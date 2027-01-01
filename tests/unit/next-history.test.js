@@ -43,7 +43,7 @@ test.each([
     ['recyclable', 'PET', true, 'trash residual residual residual'],
     ['general-waste', 'Plastic', false, 'trash residual residual residual'],
     ['organic', 'Food', false, 'compost organic organic organic'],
-    ['hazardous', 'Chemicals', false, 'hazardous hazardous hazardous hazardous']
+    ['hazardous', 'Chemicals', false, 'hazardous hazardous hazardous ask']
 ])('an old %s / %s (dirty: %s) keeps its bin', (primaryBin, material, isContaminated, expected) => {
     const { items: [item] } = history.fromOld(old('a', 1, { primaryBin, material, isContaminated }));
     expect(['us', 'de', 'it', 'br'].map(r => rules.binFor(item, r).id.split('-')[1]).join(' ')).toBe(expected);

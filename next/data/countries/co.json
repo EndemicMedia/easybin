@@ -1,6 +1,6 @@
 {
   "id": "co",
-  "version": 2,
+  "version": 3,
   "level": "B",
   "checked": "2027-01-01",
   "localLanguages": [
@@ -40,8 +40,15 @@
       "publisher": "minambiente.gov.co",
       "supports": [
         "battery",
-        "electronics",
         "hazardous"
+      ]
+    },
+    {
+      "id": "s9",
+      "url": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=53825",
+      "publisher": "Alcaldía de Bogotá (Ley 1672 de 2013, art. 6)",
+      "supports": [
+        "electronics"
       ]
     }
   ],
@@ -184,9 +191,9 @@
       "quote": "Deben ser depositados en los sitios destinados para tal fin"
     },
     "electronics": {
-      "source": "s3",
+      "source": "s9",
       "kind": "official",
-      "quote": "peligrosos, como baterías, pilas y celulares?"
+      "quote": "Los usuarios de aparatos eléctricos y electrónicos deberán entregar los residuos de estos productos, en los sitios que para tal fin dispongan los productores o terceros que actúen en su nombre"
     },
     "hazardous": {
       "source": "s3",

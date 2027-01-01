@@ -1,6 +1,6 @@
 {
   "id": "it",
-  "version": 2,
+  "version": 3,
   "level": "B",
   "checked": "2027-01-01",
   "localLanguages": ["it"],
@@ -16,7 +16,7 @@
       "id": "s3",
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-04-03;152~art205",
       "publisher": "Normattiva (D.Lgs. 152/2006, art. 205)",
-      "supports": ["paper", "glass", "metal", "plastic", "organic", "battery", "electronics", "hazardous", "textile"]
+      "supports": ["paper", "glass", "metal", "plastic", "organic", "textile"]
     },
     {
       "id": "s4",
@@ -29,6 +29,24 @@
       "url": "https://www.corepla.it/cosa-si-mette-nella-raccolta-differenziata/",
       "publisher": "Corepla",
       "supports": ["wrapper"]
+    },
+    {
+      "id": "s6",
+      "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32023R1542",
+      "publisher": "EUR-Lex (Regolamento (UE) 2023/1542, art. 62)",
+      "supports": ["battery"]
+    },
+    {
+      "id": "s7",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2014-03-14;49~art11",
+      "publisher": "Normattiva (D.Lgs. 49/2014, art. 11)",
+      "supports": ["electronics"]
+    },
+    {
+      "id": "s8",
+      "url": "https://www.gazzettaufficiale.it/eli/id/2026/04/29/26A02020/sg",
+      "publisher": "Gazzetta Ufficiale (DM 26 marzo 2026, allegato 1)",
+      "supports": ["hazardous"]
     }
   ],
   "bins": [
@@ -167,19 +185,19 @@
       "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
     },
     "battery": {
-      "source": "s3",
+      "source": "s6",
       "kind": "official",
-      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+      "quote": "I distributori ritirano i rifiuti di batterie dall’utilizzatore finale a titolo gratuito e senza l’obbligo per l’utilizzatore finale di acquistare o di avere acquistato una nuova batteria"
     },
     "electronics": {
-      "source": "s3",
+      "source": "s7",
       "kind": "official",
-      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+      "quote": "I distributori assicurano, al momento della fornitura di una nuova apparecchiatura elettrica o elettronica, il ritiro gratuito, in ragione di uno contro uno, dell'apparecchiatura usata di tipo equivalente."
     },
     "hazardous": {
-      "source": "s3",
+      "source": "s8",
       "kind": "official",
-      "quote": "6-quater. La raccolta differenziata è effettuata almeno per la carta, i metalli, la plastica, il vetro, ove possibile per il legno, nonché per i tessili entro il 1° gennaio 2022; per i rifiuti organici; per imballaggi, rifiuti da apparecchiature elettriche ed elettroniche, rifiuti di pile e accumulatori, ((rifiuti urbani pericolosi,))"
+      "quote": "Elenco dei rifiuti conferibili - Articolo 5 [...] 29. solventi 20 01 13* utenze domestiche [...] 33. pesticidi 20 01 19* utenze domestiche [...] 38. vernici, inchiostri, adesivi e resine 20 01 27* utenze domestiche"
     },
     "textile": {
       "source": "s3",

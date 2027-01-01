@@ -1,6 +1,6 @@
 {
   "id": "br",
-  "version": 2,
+  "version": 3,
   "level": "B",
   "checked": "2027-01-01",
   "localLanguages": ["pt"],
@@ -40,12 +40,6 @@
       "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/decreto/d10240.htm",
       "publisher": "Planalto (Decreto 10.240/2020)",
       "supports": ["electronics"]
-    },
-    {
-      "id": "s4",
-      "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm",
-      "publisher": "Planalto (Lei 12.305/2010, art. 33)",
-      "supports": ["hazardous"]
     }
   ],
   "bins": [
@@ -120,15 +114,6 @@
       "note": null
     },
     {
-      "id": "hazardous",
-      "kind": "drop",
-      "color": "orange",
-      "colorSource": "s1",
-      "concept": "bin.br.hazardous",
-      "steps": ["step.neverHousehold", "step.keepClosed"],
-      "note": "note.town"
-    },
-    {
       "id": "textile",
       "kind": "drop",
       "color": "white",
@@ -148,7 +133,6 @@
     "organic": "organic",
     "battery": "battery",
     "electronics": "electronics",
-    "hazardous": "hazardous",
     "textile": "textile",
     "residual": "residual"
   },
@@ -195,12 +179,7 @@
     "battery": {
       "source": "s2",
       "kind": "official",
-      "quote": "mediante retorno dos produtos após o uso pelo consumidor"
-    },
-    "hazardous": {
-      "source": "s4",
-      "kind": "official",
-      "quote": "Art. 33. São obrigados a estruturar e implementar sistemas de logística reversa, mediante retorno dos produtos após o uso pelo consumidor, de forma independente do serviço público de limpeza urbana e de manejo dos resíduos sólidos, os fabricantes, importadores, distribuidores e comerciantes de: (Regulamento) (Vide Decreto nº 11.413, de 2023) I - agrotóxicos, seus resíduos e embalagens, assim como outros produtos cuja embalagem, após o uso, constitua resíduo perigoso, observadas as regras de gerenciamento de resíduos perigosos previstas em lei ou regulamento, em normas estabelecidas pelos órgãos do Sisnama, do SNVS e do Suasa, ou em normas técnicas;"
+      "quote": "São obrigados a estruturar e implementar sistemas de logística reversa, mediante retorno dos produtos após o uso pelo consumidor, de forma independente do serviço público de limpeza urbana e de manejo dos resíduos sólidos, os fabricantes, importadores, distribuidores e comerciantes de (...) pilhas e baterias"
     },
     "residual": {
       "source": "s1",

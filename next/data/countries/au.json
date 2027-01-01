@@ -1,6 +1,6 @@
 {
   "id": "au",
-  "version": 2,
+  "version": 3,
   "level": "B",
   "checked": "2027-01-01",
   "localLanguages": [
@@ -184,7 +184,7 @@
         "step.takeBack",
         "step.keepClosed"
       ],
-      "note": null
+      "note": "note.town"
     },
     {
       "id": "donate",

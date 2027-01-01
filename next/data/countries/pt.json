@@ -1,6 +1,6 @@
 {
   "id": "pt",
-  "version": 2,
+  "version": 3,
   "level": "B",
   "checked": "2027-01-01",
   "localLanguages": [
@@ -258,7 +258,7 @@
     "hazardous": {
       "source": "s9",
       "kind": "official",
-      "quote": "1 - Até 1 de janeiro de 2025, as entidades responsáveis pelo sistema municipal de gestão de resíduos urbanos disponibilizam uma rede de recolha seletiva para os seguintes resíduos, cuja gestão lhes está cometida nos termos do artigo 9.º: a) Resíduos têxteis; b) Resíduos volumosos, incluindo colchões e mobiliário; c) Resíduos perigosos;"
+      "quote": "3 - Os sistemas municipais e multimunicipais são obrigados a rececionar todos os resíduos, incluindo os resíduos perigosos, cuja gestão lhes compita nos termos da lei."
     }
   }
 }

@@ -10,6 +10,8 @@ const EXPECTED = {
     it: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'packaging', metal: 'packaging', carton: 'paper', organic: 'organic', wrapper: 'packaging', residual: 'residual' },
     br: { paper: 'paper', cardboard: 'paper', glass: 'glass', plastic: 'plastic', metal: 'metal', carton: 'paper', organic: 'organic', wrapper: 'residual', residual: 'residual' }
 };
+// No source says where Brazilian households take hazardous waste.
+const noRule = (region, category) => region === 'br' && category === 'hazardous';
 const residualOf = region => `${region}-${EXPECTED[region].residual}`;
 
 function luminance(hex) {
@@ -39,7 +41,7 @@ test('lists the contract categories and regions', () => {
 test.each(cases)('%s routes %s', (region, category) => {
     const bin = binFor({ category }, region);
     const suffix = category === 'unknown' || own.includes(category) ? category : EXPECTED[region][category];
-    expect(bin.id).toBe(`${region}-${suffix}`);
+    expect(bin.id).toBe(`${region}-${noRule(region, category) ? 'ask' : suffix}`);
     expectWellFormed(bin);
 });
 
@@ -49,7 +51,7 @@ test.each(REGIONS)('%s never puts batteries, electronics or hazardous waste in a
             for (const deposit of [false, true]) {
                 const bin = binFor({ category, contaminated, deposit }, region);
                 expect(bin.kind).toBe('drop');
-                expect(bin.id).toBe(`${region}-${category}`);
+                expect(bin.id).toBe(`${region}-${noRule(region, category) ? 'ask' : category}`);
             }
         }
     }
@@ -102,7 +104,7 @@ test.each(REGIONS)('binsFor(%s) holds every destination once, household bins fir
     bins.forEach(expectWellFormed);
     const ids = bins.map(b => b.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const category of CATEGORIES.filter(c => c !== 'unknown')) expect(ids).toContain(binFor({ category }, region).id);
+    for (const category of CATEGORIES.filter(c => c !== 'unknown' && !noRule(region, c))) expect(ids).toContain(binFor({ category }, region).id);
     const kinds = bins.map(b => b.kind);
     expect(kinds.slice(kinds.indexOf('drop'))).not.toContain('bin');
 });
