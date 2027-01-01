@@ -62,6 +62,17 @@ test('unusable old entries are skipped', async () => {
     expect(await history.importOld(shrink)).toBeNull();
 });
 
+test('an old entry keeps the country it was sorted for, if it has a usable one', () => {
+    expect(history.fromOld(old('a', 1)).region).toBe('de');
+    for (const region of [undefined, '', '../x', 7]) expect(history.fromOld(old('a', 1, {}, { region }))).not.toHaveProperty('region');
+});
+
+test('correcting an item leaves the country of the entry alone', () => {
+    history.add({ id: 'a', at: 1, region: 'de', items: [{ name: 'x', category: 'glass' }] });
+    history.replaceItem('a', 0, { name: 'z', category: 'paper' });
+    expect(history.read()[0]).toMatchObject({ region: 'de', items: [{ name: 'z' }] });
+});
+
 test('imports once, keeps the old copy, brings later scans, and deleted ones stay away', async () => {
     seed([old('b', 2), old('a', 1)]);
     history.add({ id: 'mine', at: Date.now(), thumb: '', items: [{ name: 'x', category: 'glass' }] });

@@ -95,7 +95,7 @@ for (const view of ['phone', 'desktop']) {
             await scan(page);
             await button(page, 'Share').click();
             await expect.poll(() => page.evaluate(() => window.shared)).toMatchObject({
-                text: 'Wine bottle → Glass container (Germany).', url: 'http://localhost:5050/next/'
+                text: 'Wine bottle → Glass container (Germany).', url: new URL('/next/', page.url()).href
             });
             await expect(page.locator('.card .status')).toHaveText('');
         });
@@ -112,7 +112,7 @@ for (const view of ['phone', 'desktop']) {
             await scan(page);
             await button(page, 'Share').click();
             await expect(page.locator('.card .status')).toContainText('Copied');
-            expect(await page.evaluate(() => window.copied)).toBe('Wine bottle → Glass container (Germany). http://localhost:5050/next/');
+            expect(await page.evaluate(() => window.copied)).toBe(`Wine bottle → Glass container (Germany). ${new URL('/next/', page.url()).href}`);
             await page.evaluate(() => { window.blocked = true; });
             await button(page, 'Share').click();
             await expect(page.locator('.card .address')).toContainText('Wine bottle → Glass container');
@@ -296,3 +296,26 @@ test.describe('subscription', () => {
         });
     }
 });
+
+/* Small screens: the question decides the bin, so it must be seen without scrolling. */
+for (const [width, height] of [[320, 568], [740, 360]]) {
+    for (const language of ['en', 'de', 'it', 'pt']) {
+        for (const [name, items] of [['one', 1], ['several', 2]]) {
+            test(`the question is in view at ${width}x${height} in ${language}, ${name}`, async ({ page }) => {
+                await open(page, 'phone', { language, items: [item('Joghurtbecher mit Deckel', 'plastic', { contaminated: true, why: 'Fester Kunststoffbecher mit Aludeckel und aufgedrucktem Etikett.' }), item('Dose', 'metal')].slice(0, items) });
+                await page.setViewportSize({ width, height });
+                await scan(page);
+                await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished)));
+                if (SHOTS) await page.screenshot({ path: `${SHOTS}/w1b-small-${width}-${language}-${name}.png` });
+                await expect(page.locator('.dirt')).toBeInViewport({ ratio: 1 });
+                for (const button of await page.locator('.dirt button').all()) await expect(button).toBeInViewport({ ratio: 1 });
+                expect(await page.evaluate(() => {
+                    const question = document.querySelector('.dirt').getBoundingClientRect();
+                    return [question.bottom <= document.querySelector('.card footer').getBoundingClientRect().top + 1,
+                        question.top < document.querySelector('.steps').getBoundingClientRect().top,
+                        document.querySelector('.card .scroll').scrollTop, document.querySelector('.phone').scrollWidth <= innerWidth];
+                })).toEqual([true, true, 0, true]);
+            });
+        }
+    }
+}
