@@ -108,7 +108,7 @@
   "step.kr.hazardous": "Brug kassen til farligt affald. Er der ingen, så spørg det lokale kontor. Medicin afleveres på apoteket eller sundhedscentret.",
   "step.kr.paidBag": "Brug distriktets officielle betalingspose.",
   "step.kr.sprayCans": "Spraydåser og gasdåser kun, når der ikke er mere gas i dem. Dåser med plantebeskyttelsesmiddel, lak eller pudsemiddel er farligt affald.",
-  "step.neverHousehold": "Smid den aldrig i en affaldsspand til husholdningen.",
+  "step.neverHousehold": "Smid den aldrig i affaldsspandene derhjemme.",
   "step.noPlasticBags": "Ingen plastposer, heller ikke nogen der ser komposterbare ud, og ingen emballage.",
   "step.noSprayCans": "Ingen spraydåser her, heller ikke tomme: aflever dem som farligt affald.",
   "step.removeTape": "Fjern tape, plast og hæfteklammer.",
@@ -134,5 +134,5 @@
   "step.us.plasticBags": "Plastposer og plastfolie afleveres i en butik, ikke i denne beholder.",
   "step.us.textile": "Giv det væk rent og tørt, eller aflever det i en butik.",
   "step.wipeData": "Slet personlige data, og tag løse batterier ud.",
-  "step.wrapSharp": "Pak alt skarpt eller itu ind, før du smider det ud."
+  "step.wrapSharp": "Pak alt skarpt eller knust ind, før du smider det ud."
 }
