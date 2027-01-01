@@ -250,3 +250,36 @@ describe('station auto-capture', () => {
         expect(SENSITIVITY.low).toBeGreaterThan(SENSITIVITY.high);
     });
 });
+
+describe('the marked part of the camera picture', () => {
+    const { cropRect } = require('../../next/station/presence.js');
+    const guide = (w, h) => ({ x: w * .2, y: h * .09, width: w * .6, height: h * .82 });
+    const camera = { videoWidth: 1280, videoHeight: 720 };
+
+    test('a view shaped like the camera: the guide plus a margin', () => {
+        expect(cropRect({ ...camera, viewWidth: 640, viewHeight: 360, guide: guide(640, 360) }))
+            .toEqual({ x: 218, y: 35, width: 844, height: 650 });
+    });
+
+    test('a tall view cuts the sides of the camera picture', () => {
+        const part = cropRect({ ...camera, viewWidth: 360, viewHeight: 720, guide: guide(360, 720), margin: 0 });
+        // The video is shown 1280 wide in a 360 wide view: 460 are hidden on each side.
+        expect(part).toEqual({ x: 532, y: 65, width: 216, height: 590 });
+    });
+
+    test('a wide view cuts top and bottom', () => {
+        const part = cropRect({ ...camera, viewWidth: 1280, viewHeight: 360, guide: guide(1280, 360), margin: 0 });
+        expect(part).toEqual({ x: 256, y: 212, width: 768, height: 296 });
+    });
+
+    test('a mirrored view takes the other side of the camera picture', () => {
+        const left = { ...camera, viewWidth: 1280, viewHeight: 720, guide: { x: 0, y: 0, width: 100, height: 100 }, margin: 0 };
+        expect(cropRect(left)).toMatchObject({ x: 1180, width: 100 });
+        expect(cropRect({ ...left, mirrored: false })).toMatchObject({ x: 0, width: 100 });
+    });
+
+    test('never outside the camera picture', () => {
+        expect(cropRect({ ...camera, viewWidth: 1280, viewHeight: 720, guide: { x: 0, y: 0, width: 1280, height: 720 } }))
+            .toEqual({ x: 0, y: 0, width: 1280, height: 720 });
+    });
+});
