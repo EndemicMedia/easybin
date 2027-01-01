@@ -509,6 +509,7 @@ test.describe('history and impact', () => {
         await mockAI(page, { items: [item('Milk carton', 'carton'), BATTERY] });
         await open(page);
         await scanOnce(page);
+        await expect(binName(page)).toBeVisible(); // Escape before the answer would cancel the scan
         await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'History' }).click();
         const things = page.locator('dialog .thing');
@@ -525,6 +526,7 @@ test.describe('history and impact', () => {
         }, HISTORY_KEY);
         await open(page);
         await scanOnce(page);
+        await expect(binName(page)).toBeVisible();
         await page.keyboard.press('Escape');
         await page.evaluate(() => window.EasyBin.store.save({ region: 'us' }));
         await page.reload();

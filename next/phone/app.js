@@ -12,6 +12,8 @@
         'electronics', 'hazardous', 'textile', 'residual', 'other'];
     const DAY_MS = 86400000;
 
+    const SEARCH_FILES = ['search/items.js', 'search/search.js', 'phone/search.js'];
+
     // The dialog "My bins" is fetched after the start, so the camera does not wait for it.
     const here = document.currentScript.src;
     let fetching = null;
@@ -685,12 +687,17 @@
             .then(() => setCopy('copied'), () => setCopy('copyFailed'));
 
         const openSheet = name => {
-            setGeo(null);
-            setLoadFailed(false);
-            setConfirmClear(false);
-            setTop(region);
-            setFilter('');
-            setSheet(name);
+            const show = failed => {
+                setGeo(null);
+                setLoadFailed(failed);
+                setConfirmClear(false);
+                setTop(region);
+                setFilter('');
+                setSheet(name);
+            };
+            // The item list is large, so it is read the first time someone searches.
+            if (name !== 'search' || window.EasyBin.ItemSearch) return show(false);
+            window.EasyBin.load(SEARCH_FILES).then(() => show(false), () => show(true));
         };
 
         const openMine = (of, category) => loadMyBins().then(() => {
@@ -1073,7 +1080,9 @@
                 <${window.EasyBin.CollectionReminders} language=${language} t=${t} bins=${binsFor(region).filter(bin => bin.kind === 'bin').map(bin => bin.name[language])} />
             </${Dialog}>`}
             ${sheet === 'search' && html`<${Dialog} title=${t('search')} look="at-top" closeLabel=${t('close')} onClose=${() => setSheet(null)}>
-                <${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />
+                ${window.EasyBin.ItemSearch
+                    ? html`<${window.EasyBin.ItemSearch} language=${language} region=${region} t=${t} Icon=${Icon} onPick=${showItem} />`
+                    : html`<p class="note" role="alert">${t('loadFailed')}</p>`}
             </${Dialog}>`}
             ${mine && html`<${Dialog} key="mine" title=${t('mine')} closeLabel=${t('close')} onClose=${() => setMine(null)}>
                 <${window.EasyBin.MyBins} region=${mine.region} category=${mine.category} language=${language} country=${country(mine.region)} t=${t} onChange=${() => setTick(n => n + 1)} />

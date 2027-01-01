@@ -1,12 +1,13 @@
 /* Starts the station or the personal app, which arranges itself for a phone or a desktop. */
 (async function () {
     const { mode, packs, store, i18n, load } = window.EasyBin;
-    // What only one of the two layouts needs, in the order it runs. All of it is in sw.js.
+    // What only one of the two layouts needs, in the order it runs. All of it is in sw.js,
+    // as are the files phone/app.js reads later (search, "My bins").
     const FILES = {
         phone: [
             '../src/js/impact.js', 'core/history.js', 'core/figures.js', 'shared/share.js',
-            'search/items.js', 'search/search.js', 'phone/search.js', 'modules/voice.js',
-            'modules/collection-reminders.js', 'phone/reminders.js', 'modules/country-from-timezone.js', 'phone/mybins.js', 'phone/app.js'
+            'modules/voice.js',
+            'modules/collection-reminders.js', 'phone/reminders.js', 'modules/country-from-timezone.js', 'phone/app.js'
         ],
         station: ['station/presence.js', 'station/app.js']
     };
