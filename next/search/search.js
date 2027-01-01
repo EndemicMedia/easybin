@@ -12,7 +12,7 @@
     const node = typeof module !== 'undefined' && module.exports;
     const LANGUAGES = ['en', 'de', 'it', 'pt'];
     // Languages whose names are loaded on demand.
-    const MORE = ['es', 'fr', 'nl', 'sv', 'nb', 'da', 'pl'];
+    const MORE = ['es', 'fr', 'nl', 'sv', 'nb', 'da', 'pl', 'tr'];
     const here = node ? null : (typeof document !== 'undefined' && document.currentScript?.src) || '';
     const DANGEROUS = ['hazardous', 'battery', 'electronics'];
     const FILLERS = new Set(('a an the of my il lo la le gli un uno una di del della dei de do da dos das um uma ' +
