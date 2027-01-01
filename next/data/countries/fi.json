@@ -93,7 +93,9 @@
       "publisher": "kierratys.info",
       "supports": [
         "residual",
-        "chip-bag"
+        "chip-bag",
+        "coffee-bag",
+        "pill-blister"
       ]
     }
   ],
@@ -300,7 +302,9 @@
     "bin": "pantti"
   },
   "exceptions": {
-    "chip-bag": "seka"
+    "chip-bag": "seka",
+    "coffee-bag": "seka",
+    "pill-blister": "seka"
   },
   "varies": [
     "paper",
@@ -395,6 +399,16 @@
       "source": "s4",
       "kind": "secondary",
       "quote": "Palauta pantilliset muovipullot kaupan palautusautomaattiin."
+    },
+    "coffee-bag": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "alumiinipinnoitetut muovit, kuten sipsipussit, kahvipaketit"
+    },
+    "pill-blister": {
+      "source": "s10",
+      "kind": "secondary",
+      "quote": "syvävedetyt myyntipakkaukset, kuten tablettien läpipainopakkaukset"
     }
   }
 }

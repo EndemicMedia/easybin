@@ -122,16 +122,8 @@
       "publisher": "MyWaste (Irish waste authorities)",
       "supports": [
         "empty-spray-can",
-        "empty-cream-can"
-      ]
-    },
-    {
-      "id": "s15",
-      "url": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/",
-      "publisher": "MyWaste (Irish waste authorities)",
-      "supports": [
-        "pizza-box",
-        "greasy-pizza-box"
+        "empty-cream-can",
+        "aerosol"
       ]
     },
     {
@@ -285,8 +277,8 @@
     "residual": "general"
   },
   "soiled": {
-    "paper": "general",
-    "cardboard": "general",
+    "paper": "brown",
+    "cardboard": "brown",
     "glass": "general",
     "plastic": "general",
     "metal": "general",
@@ -301,9 +293,7 @@
   },
   "exceptions": {
     "empty-spray-can": "hazardous",
-    "empty-cream-can": "hazardous",
-    "pizza-box": "recycling",
-    "greasy-pizza-box": "brown"
+    "empty-cream-can": "hazardous"
   },
   "varies": [
     "glass",
@@ -313,12 +303,11 @@
     {
       "when": "metal",
       "text": "step.noSprayCans"
-    },
-    {
-      "when": "pizza-box",
-      "text": "step.ie.pizzaBox"
     }
   ],
+  "kinds": {
+    "aerosol": "hazardous"
+  },
   "evidence": {
     "paper": {
       "source": "s1",
@@ -395,20 +384,15 @@
       "kind": "official",
       "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin"
     },
-    "pizza-box": {
-      "source": "s15",
-      "kind": "official",
-      "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin."
-    },
-    "greasy-pizza-box": {
-      "source": "s15",
-      "kind": "official",
-      "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin."
-    },
     "deposit": {
       "source": "s16",
       "kind": "official",
       "quote": "This should be returned through participating retail outlets."
+    },
+    "aerosol": {
+      "source": "s14",
+      "kind": "official",
+      "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin"
     }
   }
 }

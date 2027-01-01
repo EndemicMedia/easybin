@@ -244,6 +244,56 @@
    "note": "Clear bottles only; the app cannot see the colour, so the first step says it."
   }
  },
+ "exceptions": {
+  "bones": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  },
+  "eggshell": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  },
+  "nutshells": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  },
+  "fruit-pit": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  },
+  "tea-bag": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  },
+  "coffee-grounds": {
+   "bin": "general",
+   "evidence": "official",
+   "source": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
+   "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출",
+   "checked": "2027-01-01",
+   "note": "Named in the list under this heading."
+  }
+ },
  "deposit": {
   "exists": true,
   "applies_to": [

@@ -50,7 +50,8 @@
       "url": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
       "publisher": "Swiss Recycle",
       "supports": [
-        "metal"
+        "metal",
+        "pill-blister"
       ]
     },
     {
@@ -123,7 +124,8 @@
       "publisher": "Swiss Recycle",
       "supports": [
         "empty-spray-can",
-        "empty-cream-can"
+        "empty-cream-can",
+        "aerosol"
       ]
     }
   ],
@@ -330,10 +332,12 @@
   },
   "exceptions": {
     "empty-spray-can": "sonderabfall",
-    "empty-cream-can": "sonderabfall"
+    "empty-cream-can": "sonderabfall",
+    "pill-blister": "kehricht"
   },
   "kinds": {
-    "drink-bottle": "pet"
+    "drink-bottle": "pet",
+    "aerosol": "sonderabfall"
   },
   "varies": [
     "paper",
@@ -433,6 +437,16 @@
       "source": "s14",
       "kind": "secondary",
       "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden."
+    },
+    "aerosol": {
+      "source": "s14",
+      "kind": "secondary",
+      "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden."
+    },
+    "pill-blister": {
+      "source": "s5",
+      "kind": "secondary",
+      "quote": "Verbundverpackungen, die nur teilweise Aluminium enthalten und meist eine kunststoffbeschichtete Aluminiumfolie aufweisen: Suppen- und Stockibeutel, Butterpapiere, Fertiggerichte, Tablettenverpackungen, etc. (⇒ Hauskehricht)"
     }
   }
 }

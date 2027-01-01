@@ -65,7 +65,13 @@
       "url": "https://wasteguide.or.kr/front/dischargeMethod/typeItem.do?searchCnd=1102",
       "publisher": "생활폐기물 분리배출 누리집 (Ministry of Climate, Energy and Environment)",
       "supports": [
-        "organic"
+        "organic",
+        "bones",
+        "eggshell",
+        "nutshells",
+        "fruit-pit",
+        "tea-bag",
+        "coffee-grounds"
       ]
     },
     {
@@ -370,6 +376,20 @@
     "textile",
     "residual"
   ],
+  "exceptions": {
+    "bones": "general",
+    "eggshell": "general",
+    "nutshells": "general",
+    "fruit-pit": "general",
+    "tea-bag": "general",
+    "coffee-grounds": "general"
+  },
+  "notes": [
+    {
+      "when": "metal",
+      "text": "step.kr.sprayCans"
+    }
+  ],
   "evidence": {
     "paper": {
       "source": "s1",
@@ -445,6 +465,36 @@
       "source": "s2",
       "kind": "official",
       "quote": "빈용기반환 수집소 또는 무인회수기에 반환하여 보증금 환급"
+    },
+    "bones": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
+    },
+    "eggshell": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
+    },
+    "nutshells": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
+    },
+    "fruit-pit": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
+    },
+    "tea-bag": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
+    },
+    "coffee-grounds": {
+      "source": "s7",
+      "kind": "official",
+      "quote": "음식물류폐기물이 아닌 품목 - 일반종량제폐기물로 배출"
     }
   }
 }

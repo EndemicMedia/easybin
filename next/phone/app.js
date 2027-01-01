@@ -554,6 +554,9 @@
             document.querySelector('.phone dialog .close')?.focus();
         };
 
+        // "Only if it is completely empty" makes no sense where even the empty one is hazardous waste.
+        const isConditional = (item, bin) => Boolean(item.careful && item.note) && bin.id !== binFor({ category: 'hazardous' }, shownRegion).id;
+
         // ---- voice: a warning first, then the bin, then what to do ------
         function spokenAnswer() {
             const item = result.items[Math.min(index, result.items.length - 1)];
@@ -566,7 +569,7 @@
                 unknown ? '' : name(item),
                 danger && steps.shift(),
                 `${unknown || bin.ask ? '' : `${t(bin.kind === 'drop' ? 'takeTo' : 'goesIn')}: `}${bin.name[language]}`,
-                item.careful && item.note,
+                isConditional(item, bin) && item.note,
                 dirt ? dirt.question[language] : steps[0]
             ].filter(Boolean).map(text => (/[.!?:]$/.test(text) ? text : `${text}.`)).join(' ');
         }
@@ -753,7 +756,7 @@
                             <button type="button" class="secondary" onClick=${() => answerDirt(item, true)}>${t('no')}</button>
                         </div>`}
                         ${item.why && html`<p class="why">${item.why}</p>`}
-                        ${item.careful && html`<p class="careful"><${Icon} name="warn" />${item.note}</p>`}
+                        ${isConditional(item, bin) && html`<p class="careful"><${Icon} name="warn" />${item.note}</p>`}
                         <ol class="steps">${steps.slice(0, 2).map(step => html`<li>${step}</li>`)}</ol>
                         ${steps.slice(2).map(step => html`<p class="note">${step}</p>`)}
                         ${item.note && !item.careful && html`<p class="note">${item.note}</p>`}

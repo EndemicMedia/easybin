@@ -258,6 +258,24 @@
    "quote": "samt almindelige drikkeglas",
    "checked": "2027-01-01",
    "note": ""
+  },
+  "wine-glass": {
+   "bin": "glas",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/lta/2026/810/pdf",
+   "quote": "samt almindelige drikkeglas",
+   "checked": "2027-01-01",
+   "note": ""
+  }
+ },
+ "kinds": {
+  "aerosol": {
+   "bin": "farligt",
+   "evidence": "official",
+   "source": "https://www.retsinformation.dk/eli/retsinfo/2022/9793/pdf",
+   "quote": "Spraydåser (på genbrugsplads eller i farligt affald)",
+   "checked": "2027-01-01",
+   "note": "From the list of what must not go in metal, which is about emptied packaging; no exception for empty ones. Also named as hazardous waste in the waste order."
   }
  },
  "deposit": {

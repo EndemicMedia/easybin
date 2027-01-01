@@ -12,6 +12,7 @@
  *   bins     [{ id, name_local, name_local_seen_in_source, color, color_source, kind }]
  *   routes   { category: { bin, evidence: "official" | "secondary" | "unverified", source, quote, note } }
  *   kinds    { "drink-bottle": { bin, evidence, source, quote } }, optional: plastic drink bottles collected apart
+ *            { "aerosol": ... } likewise, only where even an empty spray can is hazardous waste
  *   deposit  { exists, bin, applies_to, evidence, source, quote }
  *
  * What happens to a route:

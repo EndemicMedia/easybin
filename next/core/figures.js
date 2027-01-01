@@ -6,9 +6,10 @@
     function shape(item, region) {
         const bin = binFor(item, region);
         const goesWith = category => bin.id === binFor({ category }, region).id;
-        // A spray can or cleaner that is not known to be empty goes where hazardous waste goes.
+        // A spray can or cleaner that is not known to be empty goes where hazardous waste goes;
+        // in some countries an empty one does too.
         const mayHoldDanger = ['cleaner', 'aerosol'].includes(item.kind) && item.dirty !== false;
-        if (['battery', 'electronics', 'hazardous'].includes(item.category) || mayHoldDanger) return { primaryBin: 'hazardous' };
+        if (['battery', 'electronics', 'hazardous'].includes(item.category) || mayHoldDanger || (!bin.ask && goesWith('hazardous'))) return { primaryBin: 'hazardous' };
         if (bin.ask || goesWith('unknown') || goesWith('residual')) return { primaryBin: 'general-waste' };
         if (goesWith('organic')) return { primaryBin: 'organic' };
         return { primaryBin: 'recyclable', material: item.category };

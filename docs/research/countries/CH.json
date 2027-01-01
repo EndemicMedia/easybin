@@ -220,6 +220,14 @@
    "quote": "Nur für PET-Getränkeflaschen gibt es ein Recycling-System.",
    "checked": "2027-01-01",
    "note": "Same page: every dealer selling them must take them back. swissrecycle.ch: \"Luft raus – Deckel drauf!\""
+  },
+  "aerosol": {
+   "bin": "sonderabfall",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
+   "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden.",
+   "checked": "2027-01-01",
+   "note": ""
   }
  },
  "exceptions": {
@@ -236,6 +244,14 @@
    "evidence": "secondary",
    "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/sonderabfall",
    "quote": "Da auch leere Spraydosen immer noch Treibgas enthalten und unter Druck stehen, können diese aus Sicherheitsgründen nicht an den Sammelstellen für Aluminium und/oder Stahlblech entgegengenommen werden.",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "pill-blister": {
+   "bin": "kehricht",
+   "evidence": "secondary",
+   "source": "https://swissrecycle.ch/de/wertstoffe-wissen/wertstoffe/aluminium",
+   "quote": "Verbundverpackungen, die nur teilweise Aluminium enthalten und meist eine kunststoffbeschichtete Aluminiumfolie aufweisen: Suppen- und Stockibeutel, Butterpapiere, Fertiggerichte, Tablettenverpackungen, etc. (⇒ Hauskehricht)",
    "checked": "2027-01-01",
    "note": ""
   }

@@ -219,6 +219,22 @@
    "quote": "alumiinipinnoitetut muovit, kuten sipsipussit, kahvipaketit",
    "checked": "2027-01-01",
    "note": ""
+  },
+  "coffee-bag": {
+   "bin": "seka",
+   "evidence": "secondary",
+   "source": "https://kierratys.info/sekajate",
+   "quote": "alumiinipinnoitetut muovit, kuten sipsipussit, kahvipaketit",
+   "checked": "2027-01-01",
+   "note": ""
+  },
+  "pill-blister": {
+   "bin": "seka",
+   "evidence": "secondary",
+   "source": "https://kierratys.info/sekajate",
+   "quote": "syvävedetyt myyntipakkaukset, kuten tablettien läpipainopakkaukset",
+   "checked": "2027-01-01",
+   "note": ""
   }
  },
  "deposit": {

@@ -75,12 +75,19 @@ describe.each(['ch', 'dk', 'ie'])('%s: even an empty spray can is hazardous wast
     });
 });
 
-test('what goes elsewhere than its material: pizza boxes, drinking glasses, foil bags', () => {
+test('what goes elsewhere than its material: pizza boxes, drinking glasses, foil bags, blisters, bones', () => {
     expect(packs.binFor({ category: 'cardboard', itemId: 'pizza-box' }, 'ie').id).toBe('ie-recycling');
-    expect(packs.binFor({ category: 'cardboard', itemId: 'greasy-pizza-box', dirty: true }, 'ie').id).toBe('ie-brown');
+    // The search calls a greasy pizza box a dirty pizza box.
+    expect(packs.binFor({ category: 'cardboard', itemId: 'pizza-box', dirty: true }, 'ie').id).toBe('ie-brown');
+    expect(packs.sourceFor({ category: 'cardboard', dirty: true }, 'ie').url).toMatch(/food-waste/);
+    expect(packs.sourceFor({ category: 'plastic', dirty: true }, 'ie').url).toMatch(/nappies/);
     expect(packs.binFor({ category: 'cardboard', itemId: 'pizza-box-clean' }, 'dk').id).toBe('dk-rest');
     expect(packs.binFor({ category: 'residual', itemId: 'drinking-glass' }, 'dk').id).toBe('dk-glas');
-    expect(packs.binFor({ category: 'wrapper', itemId: 'chip-bag' }, 'fi').id).toBe('fi-seka');
+    expect(packs.binFor({ category: 'residual', itemId: 'wine-glass' }, 'dk').id).toBe('dk-glas');
+    for (const itemId of ['chip-bag', 'coffee-bag', 'pill-blister']) expect(packs.binFor({ category: 'wrapper', itemId }, 'fi').id).toBe('fi-seka');
+    expect(packs.binFor({ category: 'wrapper', itemId: 'pill-blister' }, 'ch').id).toBe('ch-kehricht');
+    for (const itemId of ['bones', 'eggshell', 'tea-bag']) expect(packs.binFor({ category: 'organic', itemId }, 'kr').id).toBe('kr-general');
+    expect(packs.binFor({ category: 'metal' }, 'kr').steps.map(step => step.en).join()).toMatch(/only once no gas is left.*hazardous waste/);
 });
 
 test('deposit: back to the shop in Denmark, Finland and Ireland, glass only in South Korea, none in Switzerland', () => {

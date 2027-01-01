@@ -25,7 +25,9 @@
  *   soiled            { category: bin id } for dirty items
  *   deposit           { categories, bin } to send them back, or { categories, step } for a hint only
  *   exceptions        { item id: bin id }
- *   kinds             { "drink-bottle": bin id }, the bin for plastic drink bottles where they are collected apart
+ *   kinds             { "drink-bottle": bin id }, the bin for plastic drink bottles where they are collected apart;
+ *                     { "aerosol": bin id }, where even an empty spray can is hazardous waste: a drop-off point that
+ *                     takes no household category. Without it an empty can goes with its material
  *   varies            [categories that differ by town]
  *   notes             [{ when: category or key of exceptions or kinds, text }], an extra step for a category,
  *                     or the steps for an exception in place of the bin's own
@@ -38,8 +40,8 @@ const fs = require('fs');
 const path = require('path');
 const { CATEGORIES, DANGEROUS, SOILABLE, PALETTE, NEUTRAL, ID, phraseKeys } = require('../next/core/packs.js');
 
-// The other kinds follow a fixed rule for every country: hazardous waste until empty.
-const ROUTABLE_KINDS = ['drink-bottle'];
+// Otherwise a cleaner bottle or spray can follows a fixed rule for every country: hazardous waste until empty.
+const ROUTABLE_KINDS = ['drink-bottle', 'aerosol'];
 
 const DATA = path.join(__dirname, '../next/data');
 const ROUTABLE = CATEGORIES.filter(category => category !== 'unknown');
@@ -204,7 +206,11 @@ function validatePack(pack, { phrases, palette = PALETTE, today = new Date() }) 
     for (const [kind, binId] of Object.entries(kinds)) {
         need(ROUTABLE_KINDS.includes(kind), `kinds: "${kind}" cannot have its own bin`);
         need(own(exceptions, kind) === undefined, `kinds: "${kind}" is also an exception`);
-        destination(binId, `kinds.${kind}`);
+        if (destination(binId, `kinds.${kind}`) && kind === 'aerosol') {
+            need(binOf(binId).kind === 'drop', `kinds.aerosol: leads to a household bin ("${binId}")`);
+            const shared = Object.keys(routes).filter(category => !DANGEROUS.includes(category) && routes[category] === binId);
+            need(!shared.length, `kinds.aerosol: "${binId}" also takes ${shared.join(', ')}`);
+        }
     }
     for (const category of pack.varies || []) need(own(routes, category), `varies: "${category}" has no route`);
     for (const note of pack.notes || []) {

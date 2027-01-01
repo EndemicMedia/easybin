@@ -144,7 +144,7 @@
    "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/food-waste/",
    "quote": "This should be placed in the food waste recycling bin.",
    "checked": "2027-01-01",
-   "note": ""
+   "note": "Same page: food-soiled napkins, paper towels and parts of pizza boxes go in the brown bin. https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/ says \"Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin.\" Liners and paper bags: item/compostable-liners/."
   },
   "battery": {
    "bin": "battery",
@@ -203,22 +203,16 @@
    "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin",
    "checked": "2027-01-01",
    "note": ""
-  },
-  "pizza-box": {
-   "bin": "recycling",
+  }
+ },
+ "kinds": {
+  "aerosol": {
+   "bin": "hazardous",
    "evidence": "official",
-   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/",
-   "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin.",
+   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/aerosols/",
+   "quote": "aerosols fall into the category of hazardous waste and therefore cannot be placed in the household recycle bin",
    "checked": "2027-01-01",
-   "note": ""
-  },
-  "greasy-pizza-box": {
-   "bin": "brown",
-   "evidence": "official",
-   "source": "https://mywaste.ie/what-to-do-with-different-types-of-waste/item/pizza-boxes/",
-   "quote": "Greasy cardboard should be placed in the brown bin and clean cardboard should be placed in the recycling bin.",
-   "checked": "2027-01-01",
-   "note": ""
+   "note": "The page speaks of all aerosols and makes no exception for empty ones."
   }
  },
  "deposit": {

@@ -26,7 +26,8 @@
         "textile",
         "residual",
         "drinking-glass",
-        "color"
+        "color",
+        "wine-glass"
       ]
     },
     {
@@ -39,7 +40,8 @@
         "empty-cream-can",
         "pizza-box",
         "pizza-box-clean",
-        "deposit"
+        "deposit",
+        "aerosol"
       ]
     },
     {
@@ -276,7 +278,8 @@
     "empty-cream-can": "farligt",
     "pizza-box": "rest",
     "pizza-box-clean": "rest",
-    "drinking-glass": "glas"
+    "drinking-glass": "glas",
+    "wine-glass": "glas"
   },
   "varies": [
     "paper",
@@ -300,6 +303,9 @@
       "text": "step.dk.plasticFilm"
     }
   ],
+  "kinds": {
+    "aerosol": "farligt"
+  },
   "evidence": {
     "paper": {
       "source": "s1",
@@ -395,6 +401,16 @@
       "source": "s2",
       "kind": "official",
       "quote": "Overordnet gælder dog, at pantmærket plast skal afleveres til genanvendelse via pantsystemet"
+    },
+    "aerosol": {
+      "source": "s2",
+      "kind": "official",
+      "quote": "Spraydåser (på genbrugsplads eller i farligt affald)"
+    },
+    "wine-glass": {
+      "source": "s1",
+      "kind": "official",
+      "quote": "samt almindelige drikkeglas"
     }
   }
 }

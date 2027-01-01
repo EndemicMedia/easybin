@@ -20,6 +20,7 @@
 
     // What the model can add to a category: "drink-bottle" for packs that collect those apart (see `kinds`);
     // the other two can still hold something dangerous, so they are hazardous waste until a person says they are empty.
+    // Where even an empty spray can is hazardous waste, the pack names its bin under `kinds` too and nobody is asked.
     const KINDS = Object.freeze(['drink-bottle', 'cleaner', 'aerosol']);
     const CAREFUL_KINDS = Object.freeze(['cleaner', 'aerosol']);
 
@@ -245,21 +246,33 @@
     const soiledStep = category => (category === 'textile' ? 'step.soiledTextile'
         : category === 'paper' || category === 'cardboard' ? 'step.soiledPaper' : 'step.soiledContainer');
 
-    /** A cleaner bottle or spray can that nobody has called empty yet. What is dangerous anyway needs no question. */
-    const mayHoldDanger = item => Boolean(item) && has(CAREFUL_KINDS, item.kind) && item.dirty !== false
+    const isCareful = item => Boolean(item) && has(CAREFUL_KINDS, item.kind)
         && has(CATEGORIES, item.category) && item.category !== 'unknown' && !has(DANGEROUS, item.category);
+    /** The pack's own bin for spray cans, empty or not. Nothing else decides about them there, not even "My bins". */
+    const aerosolRoute = (pack, item) => (isCareful(item) && item.kind === 'aerosol' ? own(pack.kinds, 'aerosol') : undefined);
+    /** A cleaner bottle or spray can that nobody has called empty yet. What is dangerous anyway needs no question. */
+    const mayHoldDanger = (pack, item) => isCareful(item) && item.dirty !== false && !aerosolRoute(pack, item);
     const asHazardous = { category: 'hazardous' };
+
+    /** The pack's exception for an exact thing. The user's own bin comes first, except for what is hazardous waste there. */
+    function exceptionFor(pack, item, mine) {
+        const exception = own(pack.exceptions, item.itemId);
+        if (!exception || !allowed(pack, item.category, binOf(pack, exception))) return undefined;
+        return mine && exception !== own(pack.routes, 'hazardous') ? undefined : exception;
+    }
 
     /**
      * The bin for a parsed item. item.itemId, when search knows the exact thing ("pizza-box"),
-     * selects the pack's exceptions. Order: not yet empty, deposit, exception, dirt, the user's own bin,
+     * selects the pack's exceptions. Order: spray can with its own rule, not yet empty, deposit, exception, dirt, the user's own bin,
      * the pack's bin for this kind, the category's route. Throws when the country is not loaded.
      */
     function binFor(item, id) {
         const pack = loaded(id);
         const category = item && has(CATEGORIES, item.category) ? item.category : 'unknown';
         if (category === 'unknown') return result(`${id}-unknown`, 'bin', 'purple', 'bin.unknown', ['step.unknown'], null);
-        if (mayHoldDanger(item)) return binFor(asHazardous, id);
+        const aerosol = aerosolRoute(pack, item);
+        if (aerosol) return show(pack, aerosol, { category: 'hazardous' });
+        if (mayHoldDanger(pack, item)) return binFor(asHazardous, id);
 
         // There is no drink deposit on a cleaner bottle or a spray can, whatever the model saw.
         const deposit = item.deposit === true && !has(CAREFUL_KINDS, item.kind) && pack.deposit && has(pack.deposit.categories, category) ? pack.deposit : null;
@@ -268,8 +281,8 @@
 
         const notesFor = when => (pack.notes || []).filter(note => note.when === when).map(note => note.text);
         const mine = own(overrides(id), category);
-        const exception = own(pack.exceptions, item.itemId);
-        if (!mine && exception && allowed(pack, category, binOf(pack, exception))) return show(pack, exception, { category, only: notesFor(item.itemId) });
+        const exception = exceptionFor(pack, item, mine);
+        if (exception) return show(pack, exception, { category, only: notesFor(item.itemId) });
 
         // Only a person's word moves an item here: the model's `contaminated` is a question to ask (see dirtCheck).
         const soiled = item.dirty === true && own(pack.soiled, category);
@@ -292,13 +305,16 @@
      */
     function sourceFor(item, id) {
         const pack = loaded(id);
-        if (mayHoldDanger(item)) return sourceFor(asHazardous, id);
+        if (mayHoldDanger(pack, item)) return sourceFor(asHazardous, id);
         const bin = binFor(item, id);
         if (bin.ask || bin.id === `${id}-unknown`) return null;
-        const claim = pack.deposit && bin.id === `${id}-${pack.deposit.bin}` ? 'deposit'
-            : own(overrides(id), item.category) ? null
-                : own(pack.exceptions, item.itemId) && own(pack.evidence, item.itemId) ? item.itemId
-                    : item.dirty === true && own(pack.soiled, item.category) ? 'residual'
+        const mine = own(overrides(id), item.category);
+        const soiled = item.dirty === true && own(pack.soiled, item.category);
+        const claim = aerosolRoute(pack, item) ? item.kind
+            : pack.deposit && bin.id === `${id}-${pack.deposit.bin}` ? 'deposit'
+            : exceptionFor(pack, item, mine) ? item.itemId
+                : mine ? null
+                    : soiled ? (soiled === own(pack.routes, 'organic') ? 'organic' : 'residual')
                         : kindRoute(pack, item) ? item.kind : item.category;
         if (!claim) return null;
         const proof = own(pack.evidence, claim);
@@ -317,11 +333,12 @@
      * When the model saw dirt that would change the bin: the question for the user, and the same
      * as advice for a screen that does not ask. Null when there is nothing to ask.
      * For a cleaner bottle or spray can it asks whether it is empty, and the bin shown until then is
-     * the one for hazardous waste. Either way the answer is stored as item.dirty: false for "yes".
+     * the one for hazardous waste. No question where the pack has a bin for spray cans, empty or not. Either way the answer is stored as item.dirty: false for "yes".
      */
     function dirtCheck(item, id) {
         const pack = loaded(id);
-        if (mayHoldDanger(item)) {
+        if (aerosolRoute(pack, item)) return null;
+        if (mayHoldDanger(pack, item)) {
             if (item.dirty === true) return null;
             const [only, { name }] = [text('ask.onlyEmpty'), binFor({ ...item, dirty: false }, id)];
             const advice = Object.fromEntries(Object.keys(only).map(language => [language, `${only[language]} ${name[language]}.`]));
