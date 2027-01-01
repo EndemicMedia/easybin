@@ -13,7 +13,7 @@
     // The model can forget `kind`, so the name is read too. All languages at once, because a brand or a
     // label can be in another one than the app. Lower case without accents; no lookbehind, older Safari
     // would not read the whole file.
-    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen|pijpen|gezichts)reiniger|limpiador (facial|de pipas)|nettoyant (pour le )?(visage|corps|mains)|dentifrico blanqueador/g;
+    const HARMLESS = /ocean spray|(vacuum|pipe) cleaner|(staubsauger|pfeifen|pijpen|gezichts)reiniger|limpiador (facial|de pipas)|nettoyant (pour le )?(visage|corps|mains)|dentifrico blanqueador|ansi[gk]tsrengj?[oø]ring|ansi[gk]tsrens\w*|piprensare|yuz temizleyici|pipo temizleyici|czyszczenia (twarzy|fajki)|(чищення|очищення) (обличчя|шкіри|трубки)/g;
     const CLEANER = new RegExp([
         'cleaners?\\b|cleaning (agent|product|fluid|liquid|solution|spray|chemical)|\\bbleach\\b|disinfectant|descaler|degreaser|limescale|drain (opener|unblocker)|spray bottle',
         'reiniger|(reinigungs|putz|bleich|desinfektions)mittel|(chlor|javel)bleiche|entkalker|rohrfrei|scheuermilch|sprue?hflasche',
@@ -22,11 +22,16 @@
         'lejia|\\bhipoclorito|de limpido\\b|botella de cloro|limpiador(es)?\\b|limpia[- ]?(cristales|vidrios|hornos?|suelos?|pisos?|banos?|inodoros?)|desinfectante|blanqueador(es)?\\b|desatascador|destapa(dor|canos|canerias)|desengrasante|quitagrasas|antical\\b|desincrustante|sosa caustica|productos? de limpieza|(botella|frasco|envase) (con )?(pulverizador|atomizador)|pulverizador',
         '\\bnettoyants?\\b|desinfectant|deboucheur|degraissant|detartrant|anti-?calcaire|lave-?vitres?|decapant four|soude caustique|produits? (menagers?|d.entretien|de nettoyage)|(flacon|bouteille) (pulverisateur|vaporisateur|spray)',
         'schoonmaak(middel|product|spray)|schuurmiddel|bleek(middel|water)|chloorbleek|ontsmettingsmiddel|desinfectie(middel|spray)|ontstopper|ontvetter|ontkalker|(sproei|spuit|spray)(fles|flacon)|javelwater',
-        '\\bjavel\\b'
+        '\\bjavel\\b',
+        // Swedish, Norwegian, Danish (ø stays), Polish (ł stays), Turkish (ı stays), Ukrainian (й and ї lose their marks).
+        'rengj?[oø]ring|fonsterputs|ugnsrent|blekmedel|ble[kg]emiddel|klorin\\b|propplosare|desinfe[ck][st]|avkalk|afkalk|avl[oø]psapner|afl[oø]bsrens|avloppsrens|ovnsrens|toil?ett?a?rens',
+        'wybielacz|odkamieniacz|udrazniacz|odtłuszczacz|dezynfek|spryskiwacz|płyn do (wc|toalet|szyb|podłog|czyszczenia)|(srodek|mleczko|proszek|pianka|spray) (do czyszczenia|czyszczac)',
+        'temizleyici|temizlik (maddesi|urunu|spreyi)|camas[ıi]r suyu|dezenfektan|kirec (cozucu|onleyici)|(lavabo|gider) ac[ıi]c[ıi]|yag coz',
+        'чистяч|засіб (для (чищення|миття (вікон|скла|підлоги)|унітаз|вікон|скла|підлоги|ванн|плит|прочищення)|від накипу)|миючии засіб|відбілювач|дезинф|дезінф|антинакип|знежирювач|пульверизатор|розпилювач'
     ].join('|'));
-    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b|champu (en )?seco|laca (para|de|del) (el )?(pelo|cabello)|bombe (de |a )?(peinture|mousse|laque|chantilly|deodorant|insecticide)|spuit(bus|verf)|droogshampoo|haarlak/;
+    const AEROSOL = /spray|aeros+ol|sprue?h|bomboletta|dry shampoo|trockenshampoo|shampoo (a )?sec+o|haarlack|\blacca\b|\blaque\b|champu (en )?seco|laca (para|de|del) (el )?(pelo|cabello)|bombe (de |a )?(peinture|mousse|laque|chantilly|deodorant|insecticide)|spuit(bus|verf)|droogshampoo|haarlak|sprej|harlack|torrschampo|t[oø]rr?s[jh]h?ampoo?|aerozol|lakier do włosow|suchy szampon|sprey|kuru sampuan|спре[ию]|аерозол|лак для волосся|сухии шампунь|балончик/;
     // In metal these only come as spray cans.
-    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de (barbear|afeitar)|ambientador|\bbombe\b|desodorisant|mousse (a raser|coiffante)|gel a raser|luchtverfrisser|scheer(schuim|gel)/;
+    const METAL_AEROSOL = /\bdeo|desodorante|air freshener|(shaving|hair) (foam|gel|mousse)|rasier(schaum|gel)|schiuma da barba|espuma de (barbear|afeitar)|ambientador|\bbombe\b|desodorisant|mousse (a raser|coiffante)|gel a raser|luchtverfrisser|scheer(schuim|gel)|luftfraschare|luftfrisker|raklodder|rakskum|barberskum|odswiezacz powietrza|pianka do golenia|oda parfumu|t[ıi]ras (kopugu|jeli)|дезодорант|освіжувач повітря|піна для гоління/;
     // A box or a cloth for it is not the thing itself.
     const MAY_CONTAIN = ['glass', 'plastic', 'wrapper', 'metal', 'carton', 'residual'];
 

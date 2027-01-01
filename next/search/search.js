@@ -2,7 +2,7 @@
  * Typed item search: offline, no AI. Ignores accents and forgives small typos.
  * In a browser load items.js first. A result can be passed straight to binFor().
  *
- * Spanish, French and Dutch names are in names/<lang>.json and are read only when that
+ * The names in other languages are in names/<lang>.json and are read only when that
  * language is searched (loadSearchNames), so others do not pay for them.
  *
  * Every word typed must be found in one name of the item. That is deliberate:
@@ -20,7 +20,9 @@
 
     const clean = text => text.replace(/['’]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     const strip = text => text.normalize('NFD').replace(/\p{M}/gu, '');
-    const normalize = text => clean(strip(String(text).toLowerCase().replace(/ß/g, 'ss').replace(/œ/g, 'oe')));
+    // Letters that are not a base letter with an accent, so that they can be typed without their key.
+    const PLAIN = { 'ß': 'ss', 'œ': 'oe', 'æ': 'ae', 'ø': 'o', 'ł': 'l', 'ı': 'i', 'ʼ': "'" };
+    const normalize = text => clean(strip(String(text).toLowerCase().replace(/[ßœæøłıʼ]/g, letter => PLAIN[letter])));
     // German typed without umlaut keys: "muell" for "Müll".
     const transliterate = text => normalize(String(text).toLowerCase().normalize('NFC')
         .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'));
@@ -78,7 +80,8 @@
         items.forEach((item, order) => {
             for (const [lang, namesOf, fillers] of sources) {
                 namesOf(item).forEach((name, position) => {
-                    for (const form of new Set([normalize(name), transliterate(name)])) {
+                    // Turkish is not typed as "oe" for "ö", and reading it so makes words that are not there.
+                    for (const form of new Set([normalize(name), lang === 'tr' ? normalize(name) : transliterate(name)])) {
                         const list = words(form, fillers);
                         list.forEach(word => vocabulary.add(word));
                         terms.push({ item, order, lang, name, position, words: list, full: list.join(' '), joined: list.join('') });
