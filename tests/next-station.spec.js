@@ -1091,16 +1091,16 @@ test('a bad setup link changes nothing', async ({ page }) => {
 
 /* ---------- every public screen fits common monitors ---------- */
 
-for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080], [1080, 1920]]) {
-    test(`all screens fit ${width}x${height} in four languages`, async ({ page, context }) => {
+for (const [width, height] of [[1024, 768], [1280, 720], [1920, 1080], [1080, 1920]]) for (const shown of [ALL.languages, ['sv', 'nb', 'da'], ['pl', 'tr', 'uk']]) {
+    test(`all screens fit ${width}x${height} in ${shown.join(', ')}`, async ({ page, context }) => {
         test.setTimeout(120000);
         await page.setViewportSize({ width, height });
         const { errors } = await open(page, {
-            settings: { region: 'at', station: { ...ALL, autoCapture: false } },
+            settings: { region: 'at', language: shown[0], station: { languages: shown, autoCapture: false } },
             answer: [item('Newspaper', 'paper'), item('Bleach bottle', 'plastic', { kind: 'cleaner' }), item('AA battery', 'battery'), item('Paint can', 'hazardous')]
         });
         const languages = async name => {
-            for (const code of ['en', 'de', 'it', 'pt']) {
+            for (const code of shown) {
                 await page.locator(`.languages [data-lang="${code}"]`).click();
                 await page.waitForTimeout(100);
                 await shot(page, `${name}-${code}`);
