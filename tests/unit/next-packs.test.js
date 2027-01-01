@@ -480,8 +480,10 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
 
     test('where even an empty spray can is hazardous waste, nobody is asked and nothing moves it', () => {
         // Whoever adds a country says it in both places: for the camera and for the typed search.
-        expect(aerosolBin).toBe(['ch', 'dk', 'ie'].includes(id) ? all[id].routes.hazardous : undefined);
-        for (const itemId of ['empty-spray-can', 'empty-cream-can']) expect(all[id].exceptions?.[itemId]).toBe(aerosolBin);
+        expect(aerosolBin).toBe(['ch', 'dk', 'ie', 'no'].includes(id) ? all[id].routes.hazardous : undefined);
+        expect(all[id].exceptions?.['empty-spray-can']).toBe(aerosolBin);
+        // Norway takes food cans such as whipped cream with the metal.
+        expect(all[id].exceptions?.['empty-cream-can']).toBe(id === 'no' ? undefined : aerosolBin);
         if (!aerosolBin) return;
         const hazardous = packs.binFor({ category: 'hazardous' }, id);
         const quoted = all[id].sources.find(source => source.id === all[id].evidence.aerosol.source).url;
@@ -493,7 +495,7 @@ describe.each(Object.keys(all))('%s: not empty yet', id => {
                 expect(packs.dirtCheck(item, id)).toBeNull();
                 expect(packs.sourceFor(item, id).url).toBe(quoted);
             }
-            for (const itemId of ['empty-spray-can', 'empty-cream-can']) {
+            for (const itemId of ['empty-spray-can', 'empty-cream-can'].filter(itemId => all[id].exceptions[itemId])) {
                 expect(packs.binFor({ category: 'metal', itemId }, id).id).toBe(hazardous.id);
                 expect(packs.sourceFor({ category: 'metal', itemId }, id).url).toBe(quoted);
             }

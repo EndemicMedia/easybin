@@ -15,7 +15,7 @@
   {"id":"it","level":"B","checked":"2027-01-01","localLanguages":["it"],"timeZones":["Europe/Rome"]},
   {"id":"kr","level":"B","checked":"2027-01-01","localLanguages":["ko"],"timeZones":["Asia/Seoul"]},
   {"id":"nl","level":"B","checked":"2026-12-31","localLanguages":["nl"],"timeZones":["Europe/Amsterdam"]},
-  {"id":"no","level":"B","checked":"2026-12-31","localLanguages":["no"],"timeZones":["Europe/Oslo"]},
+  {"id":"no","level":"B","checked":"2027-01-01","localLanguages":["no"],"timeZones":["Europe/Oslo"]},
   {"id":"pt","level":"B","checked":"2027-01-01","localLanguages":["pt"],"timeZones":["Europe/Lisbon","Atlantic/Madeira","Atlantic/Azores"]},
   {"id":"se","level":"B","checked":"2026-12-31","localLanguages":["sv"],"timeZones":["Europe/Stockholm"]},
   {"id":"sg","level":"A","checked":"2027-01-01","localLanguages":["en","zh","ms","ta"],"timeZones":["Asia/Singapore"]},
