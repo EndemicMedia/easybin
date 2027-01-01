@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Only our own files, and the AI service for scans. A server can only add to this with a header:
+         frame-ancestors (who may frame the page) has no effect in a meta element. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://llm.endemicmedia.com; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#e9ecee">
     <meta name="robots" content="noindex">
@@ -13,6 +16,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="EasyBin">
+    <link rel="stylesheet" href="shared/boot.css">
     <link rel="stylesheet" href="phone/style.css">
     <link rel="stylesheet" href="station/style.css">
     <link rel="stylesheet" href="phone/desk.css">
@@ -23,30 +27,16 @@
     <script src="vendor/preact-htm.js"></script>
     <script src="../src/js/config.js"></script>
     <script src="../src/js/daily-limit.js"></script>
-    <script src="../src/js/impact.js"></script>
     <script src="../src/js/upgrade.js"></script>
+    <script src="shared/lazy.js"></script>
     <script src="i18n/i18n.js"></script>
     <script src="core/packs.js"></script>
     <script src="core/prompt.js"></script>
     <script src="core/parse.js"></script>
     <script src="core/scan.js"></script>
-    <script src="core/geo.js"></script>
     <script src="shared/store.js"></script>
     <script src="shared/mode.js"></script>
-    <script src="core/history.js"></script>
-    <script src="core/figures.js"></script>
-    <script src="shared/share.js"></script>
     <script src="shared/pieces.js"></script>
-    <script src="search/items.js"></script>
-    <script src="search/search.js"></script>
-    <script src="phone/search.js"></script>
-    <script src="modules/voice.js"></script>
-    <script src="modules/collection-reminders.js"></script>
-    <script src="phone/reminders.js"></script>
-    <script src="modules/country-from-timezone.js"></script>
-    <script src="phone/app.js"></script>
-    <script src="station/presence.js"></script>
-    <script src="station/app.js"></script>
     <script src="main.js"></script>
 </body>
 </html>

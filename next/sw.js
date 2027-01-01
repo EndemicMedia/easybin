@@ -2,16 +2,25 @@
  * Service worker of the new app (scope next/): keeps the app shell, so it opens offline.
  * The old app's ../sw.js deletes every cache starting with "easybin-" that is not its own,
  * so these caches must use another prefix.
+ *
+ * Saved files come first, so the app opens at once however bad the connection is. A release
+ * is taken whole: a new worker stores every file in a cache of its own, checks that together
+ * they are the release named below, and takes over. A page stays with the release it started
+ * with, also for the files it loads later: its cache notes the page and is kept while it is open.
  */
 const PREFIX = 'eb-next-';
-const CACHE = PREFIX + 'shell-v12';
+// A hash of all files below, written by tools/stamp-sw.js. Run it after every change to one of them.
+const VERSION = 'shell-76fad7e420ad';
+const CACHE = PREFIX + VERSION;
 
 // Every file the page needs, relative to this one. tests/next-install.spec.js checks index.html against it.
-const SHELL = [
+const FILES = [
     './',
     'index.html',
     'manifest.json',
     'install.js',
+    'shared/boot.css',
+    'shared/lazy.js',
     'main.js',
     'vendor/preact-htm.js',
     '../src/js/config.js',
@@ -73,24 +82,88 @@ const SHELL = [
     'icons/icon-512.png',
     'icons/icon-maskable-512.png',
     'icons/apple-touch-icon.png'
-].map(path => new URL(path, self.location).href);
+];
+const SHELL = FILES.map(path => new URL(path, self.location).href);
 
+const hex = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+
+async function install() {
+    const files = await Promise.all(SHELL.map(async (url, i) => {
+        // 'reload' skips the HTTP cache, so a new worker never stores stale files.
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (!response.ok) throw new Error(`Could not read ${url}: HTTP ${response.status}`);
+        return { path: FILES[i], url, headers: new Headers(response.headers), bytes: await response.arrayBuffer() };
+    }));
+    // The same sum as in tools/stamp-sw.js. A server in the middle of a release, or a stale
+    // copy on the way, gives another one: then nothing is kept and the browser tries again.
+    const sums = await Promise.all(files.map(async file => `${file.path} ${await hex(file.bytes)}\n`));
+    const found = `shell-${(await hex(new TextEncoder().encode(sums.join('')))).slice(0, 12)}`;
+    if (found !== VERSION) throw new Error(`The server holds ${found}, not ${VERSION}`);
+    const cache = await caches.open(CACHE);
+    await Promise.all(files.map(({ url, headers, bytes }) => {
+        headers.delete('Content-Encoding'); // the bytes are already unpacked
+        headers.delete('Content-Length');
+        // A new Response also forgets a redirect, which a navigation would refuse.
+        return cache.put(url, new Response(bytes, { headers }));
+    }));
+}
+
+// Takes over at once. Open pages do not notice: each one keeps its own release (below).
 self.addEventListener('install', event => {
-    // 'reload' skips the HTTP cache, so a new worker never stores stale files.
-    event.waitUntil(caches.open(CACHE)
-        .then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))));
+    event.waitUntil(install());
     self.skipWaiting();
 });
 
+// "This page started with this release" is an entry in the release's cache, dated.
+const MARK = new URL('~page/', self.location).href;
+const GRACE_MS = 60000; // a page that is still loading may not be listed as open yet
+
+const releases = async () => (await caches.keys()).filter(name => name.startsWith(PREFIX));
+const openPages = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+// A failed note (full storage) must not stop the page from loading.
+const pin = id => (id ? caches.open(CACHE).then(cache => cache.put(MARK + id, new Response(String(Date.now())))).catch(() => {})
+    : Promise.resolve());
+
+async function releaseOf(id) {
+    if (id) {
+        for (const name of await releases()) {
+            if (name !== CACHE && await (await caches.open(name)).match(MARK + id)) return name;
+        }
+    }
+    return CACHE;
+}
+
+/** Forgets closed pages, and the releases that none is left of. */
+async function tidy(starting) {
+    // A newer worker may be filling its cache right now.
+    if (self.registration.installing || self.registration.waiting) return;
+    const open = new Set((await openPages()).map(page => MARK + page.id).concat(MARK + starting));
+    for (const name of await releases()) {
+        const cache = await caches.open(name);
+        let used = name === CACHE;
+        for (const { url } of await cache.keys()) {
+            if (!url.startsWith(MARK)) continue;
+            const mark = await cache.match(url);
+            if (open.has(url) || (mark && Date.now() - Number(await mark.text()) < GRACE_MS)) used = true;
+            else await cache.delete(url);
+        }
+        if (!used) await caches.delete(name);
+    }
+}
+
 self.addEventListener('activate', event => {
-    event.waitUntil(caches.keys()
-        .then(names => Promise.all(names
-            .filter(name => name.startsWith(PREFIX) && name !== CACHE)
-            .map(name => caches.delete(name))))
-        .then(() => self.clients.claim()));
+    event.waitUntil((async () => {
+        // Pages that loaded before there was a worker to note them.
+        for (const page of await openPages()) {
+            if (page.url.startsWith(self.registration.scope) && await releaseOf(page.id) === CACHE) await pin(page.id);
+        }
+        await self.clients.claim();
+        await tidy();
+    })());
 });
 
-// Network first; the cache answers only when the network does not. Anything that is not
+// Cache first; the network only for a file that has gone missing. Anything that is not
 // part of the shell, the AI requests included, is left to the browser and never stored.
 self.addEventListener('fetch', event => {
     const { request } = event;
@@ -100,17 +173,11 @@ self.addEventListener('fetch', event => {
     url.hash = '';
     if (!SHELL.includes(url.href)) return;
 
+    const starting = request.mode === 'navigate';
     event.respondWith((async () => {
-        const cache = await caches.open(CACHE);
-        try {
-            // 'no-cache' revalidates, so a release is not half old for as long as the HTTP cache lasts.
-            const response = await fetch(request, { cache: 'no-cache' });
-            if (response.ok && !response.redirected) event.waitUntil(cache.put(url.href, response.clone()));
-            return response;
-        } catch (error) {
-            const cached = await cache.match(url.href);
-            if (cached) return cached;
-            throw error;
-        }
+        if (starting) await pin(event.resultingClientId);
+        const cache = await caches.open(starting ? CACHE : await releaseOf(event.clientId));
+        return await cache.match(url.href) || fetch(request);
     })());
+    if (starting) event.waitUntil(tidy(event.resultingClientId));
 });
