@@ -1,19 +1,17 @@
 {
   "name": "easybin",
   "version": "1.0.0",
-  "description": "Smart waste sorting application",
+  "description": "Shows which bin an item goes in, by the rules of the country",
   "main": "index.html",
   "scripts": {
-    "build:css": "tailwindcss -i src/css/tailwind.css -o src/css/utilities.css --minify",
     "test": "jest --testPathIgnorePatterns='.*\\.spec\\.js$' '/.claude/'",
     "eval": "node tools/eval-gold.js",
     "test:watch": "jest --watch --testPathIgnorePatterns='.*\\.spec\\.js$' '/.claude/'",
-    "test:e2e": "playwright test tests/e2e.spec.js",
-    "test:e2e:all": "playwright test",
+    "test:e2e": "playwright test",
     "test:ai": "EASYBIN_LIVE_API=1 playwright test --config=playwright.live.config.js",
     "test:performance": "node tools/performance-audit.js",
     "test:coverage": "jest --coverage --testPathIgnorePatterns='.*\\.spec\\.js$' '/.claude/'",
-    "test:all": "npm run test && npm run test:e2e:all",
+    "test:all": "npm run test && npm run test:e2e",
     "serve": "npx serve -s . -p 5050",
     "dev": "npx live-server --port=5050",
     "start": "node tools/server.js",
@@ -22,7 +20,8 @@
     "vision:list:gemini": "node tools/vision-api-tester.js list gemini",
     "vision:test:openrouter": "node tools/vision-api-tester.js test openrouter",
     "vision:test:gemini": "node tools/vision-api-tester.js test gemini",
-    "vision:speed:gemini": "node tools/vision-api-tester.js speed gemini"
+    "vision:speed:gemini": "node tools/vision-api-tester.js speed gemini",
+    "stamp": "node tools/stamp-sw.js"
   },
   "dependencies": {
     "compression": "^1.8.1",
@@ -35,23 +34,44 @@
     "axe-core": "^4.14.1",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
-    "playwright": "^1.54.1",
-    "tailwindcss": "^3.4.17"
+    "playwright": "^1.54.1"
   },
   "jest": {
     "collectCoverageFrom": [
+      "core/*.js",
+      "i18n/*.js",
+      "modules/*.js",
+      "search/*.js",
+      "shared/*.js",
       "src/js/*.js",
+      "station/*.js",
       "proxy/scan-proxy.js",
       "tools/server.js"
     ],
     "coverageThreshold": {
-      "./src/js/ai-response-parser.js": { "lines": 100, "branches": 95 },
-      "./src/js/relay-client.js": { "lines": 95, "branches": 85 },
-      "./src/js/impact.js": { "lines": 95, "branches": 80 },
-      "./proxy/scan-proxy.js": { "lines": 95, "branches": 80 },
-      "./src/js/upgrade.js": { "lines": 90, "branches": 70 },
-      "./src/js/daily-limit.js": { "lines": 100, "branches": 80 },
-      "./tools/server.js": { "lines": 85 }
+      "./src/js/relay-client.js": {
+        "lines": 95,
+        "branches": 85
+      },
+      "./src/js/impact.js": {
+        "lines": 95,
+        "branches": 80
+      },
+      "./proxy/scan-proxy.js": {
+        "lines": 95,
+        "branches": 80
+      },
+      "./src/js/upgrade.js": {
+        "lines": 90,
+        "branches": 70
+      },
+      "./src/js/daily-limit.js": {
+        "lines": 100,
+        "branches": 80
+      },
+      "./tools/server.js": {
+        "lines": 85
+      }
     },
     "testEnvironment": "jsdom",
     "setupFilesAfterEnv": [

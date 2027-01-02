@@ -6,7 +6,7 @@ Hex colours are approximations.
 
 ## CH, DK, FI, IE, KR: read on 2027-01-01
 
-These five files hold what the packs in `next/data/countries` use. Every page was opened that day and each quote was
+These five files hold what the packs in `data/countries` use. Every page was opened that day and each quote was
 searched in its text (line breaks ignored, also inside Danish PDF lines). Checked by a second reviewer
 the same day, see below.
 `official` is a public authority; `secondary` is a national recycling body (Swiss Recycle, Rinki, kierratys.info).

@@ -1,6 +1,7 @@
 # Scan quota proxy
 
-**Not deployed or used.** The 50-a-day limit is counted in the app. This stays
+**Not deployed or used, and not ready for the app as it is now:** it still asks with the prompt of the old app, whose
+answers the app cannot read. Move it to `core/prompt.js` and `core/scan.js` first. The 50-a-day limit is counted in the app. This stays
 only as an option if subscriptions need a server.
 
 The app calls Relay directly without a key. Relay's own limits are per project
@@ -15,7 +16,7 @@ Deploy (needs the Cloudflare account and a Relay key, so only the owner can):
 2. `npx wrangler secret put RELAY_API_KEY` and paste a Relay key limited to
    the scan project. The key stays in Cloudflare.
 3. Set `SCAN_ENDPOINT` in `src/js/config.js` to the Worker URL, add that URL to
-   `connect-src` in `tools/server.js` and `security-headers.conf`, and publish.
+   `connect-src` in `index.html`, `tools/server.js` and `security-headers.conf`, and publish.
 4. In the Relay console remove `https://endemicmedia.github.io` from the
    "Browser app, no key" project. Otherwise the limit can be bypassed by
    calling Relay directly.

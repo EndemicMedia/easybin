@@ -49,7 +49,7 @@ async function measure(browser, mobile) {
             }
         });
         await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-        await page.locator('#app-title-text').waitFor();
+        await page.locator('#app > *').first().waitFor();
         await page.waitForTimeout(5000);
         const metrics = await page.evaluate(() => {
             const nav = performance.getEntriesByType('navigation')[0];

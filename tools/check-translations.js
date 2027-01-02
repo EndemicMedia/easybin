@@ -1,16 +1,16 @@
 /*
  * Checks the machine translations of the next app:  node tools/check-translations.js
- * Builds on next/i18n/check.js (keys, placeholders, plural forms, em dash) and adds the rule
+ * Builds on i18n/check.js (keys, placeholders, plural forms, em dash) and adds the rule
  * phrases, leftover English, button length, the form of address and the safety texts.
  * It cannot judge meaning: a person or a second reviewer still has to read the texts.
- * Errors give exit code 1. Problems in de, it and pt outside next/i18n/check.js only warn.
+ * Errors give exit code 1. Problems in de, it and pt outside i18n/check.js only warn.
  */
 const fs = require('fs');
 const path = require('path');
-const { check } = require('../next/i18n/check.js');
-const { SHIPPED, FALLBACK } = require('../next/i18n/i18n.js');
+const { check } = require('../i18n/check.js');
+const { SHIPPED, FALLBACK } = require('../i18n/i18n.js');
 
-const NEXT = path.join(__dirname, '../next');
+const ROOT = path.join(__dirname, '..');
 const STRICT = ['es', 'fr', 'nl']; // the later ones are added by LATER below
 
 // Words that are the same as English, or English names that stay.
@@ -64,7 +64,7 @@ const SAFETY = {
     'station.notice': all(words(/sin caras/i, /pas de visages/i, /geen gezichten/i))
 };
 
-// The notes of the typed search (next/search/names), by the same rules.
+// The notes of the typed search (search/names), by the same rules.
 const SEARCH_SAFETY = {
     empty: all(ONLY, EMPTY),
     bigBattery: all(NEVER, words(/no la cargues/i, /ne la rechargez pas/i, /niet op/i)),
@@ -174,7 +174,7 @@ for (const [language, own] of Object.entries(LATER)) {
     STRICT.push(language);
 }
 
-const read = file => JSON.parse(fs.readFileSync(path.join(NEXT, file), 'utf8'));
+const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 const texts = entry => (typeof entry === 'string' ? [entry] : Object.values(entry));
 const placeholders = text => [...new Set(text.match(/\{\w+\}/g) || [])].sort().join();
 

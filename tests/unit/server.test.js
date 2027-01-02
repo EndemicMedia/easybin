@@ -27,8 +27,8 @@ describe('Local static server', () => {
     }
 
     test('compresses application JavaScript without changing content', async () => {
-        const plain = await request('/src/js/app.js');
-        const compressed = await request('/src/js/app.js', { 'Accept-Encoding': 'gzip' });
+        const plain = await request('/phone/app.js');
+        const compressed = await request('/phone/app.js', { 'Accept-Encoding': 'gzip' });
         expect(compressed.status).toBe(200);
         expect(compressed.headers['content-encoding']).toBe('gzip');
         expect(compressed.headers.vary).toContain('Accept-Encoding');

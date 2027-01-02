@@ -1,79 +1,50 @@
-# EasyBin: Smart Waste Separator
+# EasyBin: which bin does it go in?
 
-EasyBin is a progressive web application that uses AI to help users properly sort waste for recycling. Point your camera at any item, and EasyBin will identify it and provide sorting instructions based on your region's recycling rules.
+Point the camera at an item and EasyBin says which bin it goes in, by the rules of your country.
+Live at <https://endemicmedia.github.io/easybin/>.
 
-## Key Features
-- **AI-Powered Identification**: Uses AI to analyze items in photos and determine proper disposal methods
-- **Multi-Region Support**: Adapts sorting rules for United States, Germany, Italy, and Brazil
-- **Multi-Language Interface**: Supports English, German, Italian, and Portuguese (Brazil)
-- **Offline Shell**: The app and your history open offline; identifying needs a connection
-- **History Tracking**: Saves your scan history with images for reference
-- **No Sign-up or API Key**: Scanning works out of the box
-- **Impact Figures**: Items identified, a rough CO₂ estimate and your confirmed rate
+- **One app, three layouts:** phone, desktop, and a station (a screen at a recycling point that answers by itself).
+- **The AI only says what a thing is; fixed rules per country say which bin.** 21 countries, with their sources.
+- **13 languages.** All except English are machine translations that no native speaker has checked yet.
+- **Search by name** works without AI and offline. So do the rules, the history and "My bins".
+- **No account and no key.** 50 scans a day per browser.
+- Static files: no build step, no CDN.
 
-## Installation
-EasyBin is a Progressive Web App (PWA) that can be installed directly from the browser:
+What is done, measured, open and not verified: [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md).
 
-1. Open EasyBin in a modern web browser (Chrome, Firefox, Safari, Edge)
-2. When prompted, click "Install App" or use your browser's install option
-3. The app will be available on your home screen or desktop
+## Addresses
 
-## Usage
-1. **Select Your Language and Region**: Choose your preferred language and region from the dropdown menus
-2. **Allow Camera Access**: Grant permission for the camera when prompted
-3. **Scan an Item**: Point your camera at an item and click "Identify Item"
-4. **View Results**: See sorting instructions, confidence level, and additional information
-5. **Take Action**: Follow the provided instructions for proper waste disposal
+- `/easybin/` chooses the layout by the device; `?mode=phone`, `?mode=desktop` and `?mode=station` name one.
+- `/easybin/?mode=station&setup=1` is the operator's screen of a station.
+- `/easybin/next/`, the address of the preview, leads to `/easybin/` and keeps the query.
+
+## Files
+
+| Folder | What is in it |
+|---|---|
+| `index.html`, `main.js`, `install.js`, `sw.js`, `manifest.json` | start, installing, offline use |
+| `core/` | prompt, answer, rules, history |
+| `data/` | rules per country and their wording |
+| `phone/`, `station/` | the layouts (`phone/` also makes the desktop) |
+| `search/`, `modules/`, `shared/`, `i18n/`, `lib/` | search by name, extras, common parts, interface words, Preact and htm |
+| `src/js/` | settings, daily limit, totals, subscription key |
+| `next/` | leads the old preview address here. Keep it. |
+| `proxy/` | optional quota server, not deployed |
+| `tests/`, `tools/`, `docs/` | not part of the app |
+
+Do not add a top-level folder named `vendor`: GitHub Pages does not publish it.
 
 ## Development
 
-### Running Locally
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start the local server:
-   ```bash
-   npm start
-   ```
-3. Open http://localhost:5050.
-
-Scans go to Relay without any key: Relay recognises the published origin
-(`https://endemicmedia.github.io`). From `localhost` live scans are refused, so
-local tests use a mock. `npm run test:ai` runs two real scans and spends quota.
-Each browser gets 50 scans a day (`FREE_SCANS_PER_DAY` in `src/js/config.js`).
-The count lives in browser storage, so it is a fair-use limit, not a lock.
-
-Run the unit tests with:
 ```bash
-npm test
+npm install
+npm start          # http://localhost:5050
+npm test           # rules, parser, words
+npm run test:e2e   # browser, mocked AI; needs a full clone (it reads the old app from the history)
+npm run stamp      # after every change to a file of the app, or users keep the old files
 ```
 
-Use `npm run test:all` for unit tests and desktop/mobile Chromium regressions.
-Live API calls are separate and explicitly authorized; see
-[testing requirements](docs/contributing.md#testing-requirements).
+From `localhost` the AI service refuses scans; it knows the published address only. `npm run test:ai` and
+`npm run eval` send real photos and spend quota. More in [docs/contributing.md](docs/contributing.md).
 
-Styling is compiled locally rather than using the Tailwind browser CDN. After
-changing utility classes in HTML or JavaScript, run `npm run build:css` and include
-the generated `src/css/utilities.css` in the deployment. The build uses Tailwind
-v3 to match the existing UI's CDN syntax, with class-based dark mode.
-
-With the server running, `npm run test:performance` measures three cold loads
-each on desktop and throttled mobile Chromium. It reports lab paint, layout-shift,
-long-task, and resource timings, not a Lighthouse score or field INP.
-
-## Acknowledgments
-- Relay (DeepSeek V4.1 Flash) for image analysis
-- Tailwind CSS for the styling framework
-- Font Awesome for icons
-
-## Documentation
-Detailed documentation can be found in the [docs/](docs/) directory:
-- [Documentation index](docs/README.md)
-- [API Integration](docs/API-INTEGRATION.md)
-- [Scan quota proxy](proxy/README.md)
-- [Production Deployment](docs/PRODUCTION-DEPLOYMENT.md)
-- [Contribution Guidelines](docs/contributing.md)
-- [Style Guide](docs/style-guide.md)
-
-No license file is currently included in this repository.
+No licence file is included in this repository yet. Recognition by DeepSeek V4.1 Flash through Relay.

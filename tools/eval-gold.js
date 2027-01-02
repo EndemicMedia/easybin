@@ -12,8 +12,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { scan } = require('../next/core/scan');
-const { binFor, dirtCheck, load, list, DANGEROUS } = require('../next/core/packs');
+const { scan } = require('../core/scan');
+const { binFor, dirtCheck, load, list, DANGEROUS } = require('../core/packs');
 const config = require('../src/js/config');
 
 const option = name => (process.argv.find(a => a.startsWith(`--${name}=`)) || '').slice(name.length + 3);

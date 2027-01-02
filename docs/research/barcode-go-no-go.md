@@ -54,7 +54,7 @@ Most of these are gaps or mistakes in the data, which people fill in by hand. St
 - **Split:** 60 other codes (10 per country) were used to write the mapper. It was then frozen
   (SHA-256 `a8e2c410…c62995cc`) and never changed again.
 - **Truth:** the packaging was read from the product photos and recycling labels and written down before the mapper ran on those codes.
-  The bin is the one in our own country file (`next/data/countries/`).
+  The bin is the one in our own country file (`data/countries/`).
 - **Right** means: the part that carries the barcode is named with its right bin, and no other named part is missing in
   reality or sent to a wrong bin. Caps, lids, labels and seals do not count. "Ask locally" alone counts as no answer.
 - **Second batch:** 61 answers are too few to tell 95% from 89%. So before drawing more, it was written down that the mapper

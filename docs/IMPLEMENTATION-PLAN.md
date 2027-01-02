@@ -1,20 +1,21 @@
-# EasyBin: where the new app stands
+# EasyBin: where the app stands
 
-State of 1 January 2027, after the last check. The new app is in `next/` and published as a preview at
-<https://endemicmedia.github.io/easybin/next/>. The old app at `/easybin/` is unchanged and stays until the owner decides.
+State of 1 January 2027. The app at <https://endemicmedia.github.io/easybin/> is the one that was the preview in `next/`;
+the owner decided that it replaces the old app. What that means for visitors, and how to go back:
+[PRODUCTION-DEPLOYMENT.md](PRODUCTION-DEPLOYMENT.md).
 
 ## What it is
 
-One app, three layouts, one core. Static files, no build step, no CDN (Preact and htm are in `next/vendor/`).
+One app, three layouts, one core. Static files, no build step, no CDN (Preact and htm are in `lib/`).
 
 - **Phone and desktop:** one picture, one answer. Search by name works without AI and offline.
 - **Station:** a screen at a recycling point, set up once by an operator. It takes the picture by itself when an item is held still.
 - The layout comes from `?mode=phone|desktop|station`, a saved choice or the device. It never changes silently.
 
 **The AI only says what a thing is; fixed rules per country say which bin.** It answers with
-`{"items":[{name, category, kind, confidence, contaminated, deposit, why}]}`. The 14 categories are in `next/core/packs.js`.
+`{"items":[{name, category, kind, confidence, contaminated, deposit, why}]}`. The 14 categories are in `core/packs.js`.
 `kind` is `drink-bottle`, `cleaner`, `aerosol` or empty: cleaner bottles and spray cans count as hazardous waste until somebody says they are empty.
-Rules and their sources are in `next/data/countries/`, the format in `tools/validate-packs.js`.
+Rules and their sources are in `data/countries/`, the format in `tools/validate-packs.js`.
 
 ## Done
 
@@ -26,7 +27,7 @@ Rules and their sources are in `next/data/countries/`, the format in `tools/vali
 - Station: PIN, sends only the part inside the corner marks, buttons for common things without AI, setup link for more screens.
 - Opens from the saved copy in about 0.1 s, also offline or with 3 s delay per request. Content-Security-Policy in the page.
 - Automatic accessibility checks (axe), keyboard tests, 200% and 400% zoom, forced colours, reduced motion.
-- No CO2 figure in the new app: there is no official source per item.
+- No CO2 figure: there is no official source per item.
 - Barcode: measured and **not built** (92.6% right, 95% was needed), see `research/barcode-go-no-go.md`.
 - All 17 bugs of the big test round are fixed, except B12 (below).
 
@@ -71,15 +72,14 @@ Final prompt, `deepseek-v4.1-flash`, two runs on the same 59 photos, 118 request
 
 ## For the owner
 
-1. Try the preview on a real iPhone and a real Android phone, and the station on its real camera.
+1. Try the app on a real iPhone and a real Android phone, and the station on its real camera.
 2. Have a native speaker read each language, safety texts first, and one screen-reader user try the app.
-3. Decide when the preview replaces the old app.
-4. The AI service can be used by anyone with a script; only Relay or `proxy/` can stop that. A paid plan for stations needs it too.
-5. Choose a licence: the repository has no LICENSE file. 26 test photos stay under CC BY-SA 3.0.
-6. At a station people can be in the picture that is sent. Check whether local law asks for a sign.
+3. The AI service can be used by anyone with a script; only Relay or `proxy/` can stop that (`proxy/` has to learn the new prompt first). A paid plan for stations needs it too.
+4. Choose a licence: the repository has no LICENSE file. 26 test photos stay under CC BY-SA 3.0.
+5. At a station people can be in the picture that is sent. Check whether local law asks for a sign.
 
 ## Tests
 
 `npm test` (rules, parser, words), `npx playwright test` (browser, mocked AI), `npm run eval` (real photos, one request each),
-`node tools/validate-packs.js`, `node next/i18n/check.js`, `node tools/check-translations.js`.
-After a change under `next/` or `src/js/` run `node tools/stamp-sw.js`, or users keep the old files.
+`node tools/validate-packs.js`, `node i18n/check.js`, `node tools/check-translations.js`.
+After a change to a file of the app run `node tools/stamp-sw.js`, or users keep the old files.
