@@ -77,6 +77,7 @@ async function useOldApp(page) {
 
 for (const [when, maxAge] of [['within the 10 minutes a browser reuses files', 600], ['later', 0]]) {
     test(`from the old app to this one, a visit ${when}`, async ({ page }) => {
+        test.setTimeout(400000);
         site.maxAge = maxAge;
         await useOldApp(page);
         const before = await page.context().newCDPSession(page).then(cdp => cdp.send('Page.getAppId'));
@@ -86,7 +87,10 @@ for (const [when, maxAge] of [['within the 10 minutes a browser reuses files', 6
         await steady(page, async () => (await names(page)).includes(NEW_CACHE)).toBe(true);
         await page.goto(`${site.home}?mode=phone`);
         await newApp(page);
-        await steady(page, names).toEqual([NEW_CACHE]);
+        // Chromium replaces the old worker when it is idle: at once or after 30 s, but with a debugger
+        // attached, as here, sometimes only at its limit of 5 minutes. A worker that does not ask to
+        // take over (skipWaiting) never gets there while the page is open.
+        await expect.poll(() => names(page).catch(() => null), { timeout: 330000 }).toEqual([NEW_CACHE]);
         expect(await workers(page)).toEqual(['/easybin/ /easybin/sw.js']);
 
         // The same installed app for the browser, so its icon stays and opens this one.

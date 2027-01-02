@@ -16,7 +16,7 @@ release still shows the old files while the new ones arrive; the next start is n
 
 | Who comes | What happens |
 |---|---|
-| Had the old app in the browser | `sw.js` has the same address, so it replaces the old worker and deletes its caches (`easybin-static-…`, `easybin-dynamic-…`). The new app shows at the first or the second visit. |
+| Had the old app in the browser | `sw.js` has the same address, so it replaces the old worker and deletes its caches (`easybin-static-…`, `easybin-dynamic-…`). The new app shows at the first or the second visit. Chromium may keep the old worker for about 30 seconds more; the new app works meanwhile. |
 | Had installed the old app | The manifest keeps the identity (`/easybin/`) and the start address. The icon stays and opens the new app. |
 | Had scans in the old app | The history is copied; totals, today's count and a bought key are used as they are. The choice of dark mode is not. |
 | Used the preview at `/easybin/next/` | `next/sw.js` replaces its worker, deletes its files and sends the page to `/easybin/` with its query. Settings, history and station setup stay. |
